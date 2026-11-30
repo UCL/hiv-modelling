@@ -32,8 +32,10 @@ p_mm_prog_visit_36_3
 p_mm_prog_visit_36_4	
 ;run;
 
-proc means;var p_elig_onprep_mm_36_3 n_prep_any_mm_36_3 p_elig_onprep_36_3 n_onprep_36_3 n_onprep_exc_mm_36_3
-p_elig_onprep_mm_36_1 n_prep_any_mm_36_1 p_elig_onprep_36_1 n_onprep_36_1 n_onprep_exc_mm_36_1
+n_onprep_exc_mm_36_1  n_onprep_exc_mm_36_3
+
+proc means;var p_elig_onprep_mm_36_3 n_prep_any_mm_36_3 p_elig_onprep_36_3 n_onprep_36_3
+p_elig_onprep_mm_36_1 n_prep_any_mm_36_1 p_elig_onprep_36_1 n_onprep_36_1 
 ;run;
 
 proc means;var  n_onprep_36_1 n_onprep_36_3;run;
