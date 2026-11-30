@@ -37,9 +37,9 @@ libname a "&outputdir/";
 * proc printto log="C:\Loveleen\Synthesis model\unified_log";
   proc printto ; *   log="C:\Users\Toshiba\Documents\My SAS Files\outcome model\unified program\log";
 
-%let population = 10000 ; 
+%let population = 100000 ; 
 %let year_interv = 2028 ;
-%let hiv_print_people = 1; 		* procs - 1=proc print;
+%let hiv_print_people = 0; 		* procs - 1=proc print;
 
 /* Fixed base seed for reproducible comparison with the reworked version. */
 * %let _hiv_seed = 12345;
@@ -1357,7 +1357,7 @@ else if hivtest_type=4 then do; sens_primary=0.75; sens_vct=0.98; spec_vct=1; en
 prep_oral_drug_cost = (0.050 * 1.2) / 4 ; 				* cost per 3 months; * 1.2 is supply chain cost;
 prep_cab_drug_cost = (0.042 * 1.2) / 4 ; 				* cost per 3 months; * 1.2 is supply chain cost; * note cab used as art is also using this cost;
 prep_len_drug_cost = (0.025 * 1.2) / 4 ; 				* cost per 3 months; * 1.2 is supply chain cost; * note len used as art is also using this cost;
-prep_ami_drug_cost = (0.001 * 1.2) / 4 ; 				* cost per 3 months; * 1.2 is supply chain cost; * $1 ppy AIDS 2026;	* may vary cost in analysis;
+prep_ami_drug_cost = (0.010 * 1.2) / 4 ; 				* cost per 3 months; * 1.2 is supply chain cost; * $10 ppy - vary in analysis;
 prep_tld_drug_cost = (0.054 * 1.2) / 4 ; 				* cost per 3 months; * 1.2 is supply chain cost;
 cost_prep_oral_clinic = 0.010; 							*Clinic/Programme costs relating to PrEP use in HIV-negative individuals - 3-monthly visit (4 per year);
 cost_prep_cab_clinic = 1.5 * cost_prep_oral_clinic; 	*Clinic/Programme costs relating to PrEP use in HIV-negative individuals - cab is 1.5 times oral prep due to 6 visits per year;
@@ -1422,8 +1422,8 @@ art_init_cost = 0.010; *Cost of ART initiation - Mar2017;
 cost_switch_line_a = 0.020 ;
 cost_drug_level_test = 0.015; * assume tdf drug level test can be $15 ;
 circ_cost_a = 0.090;  *Jan21 - in consensus with modelling groups and PEPFAR;
-condom_dn_cost = 0.001  ; * average cost per adult aged 15-64 in population ; * note this is reduced by 75% in create wide file;
-sw_program_cost = 0.025 ; * based on SAPPHIRE cost of $132/year, reduced to $100 to account for setting scenarios;
+condom_dn_cost = 0.00025  ; * average cost per adult aged 15-64 in population ; 	* reduced by 75% from previous estimate, which was too high JAS Nov2026;
+sw_program_cost = 0.025 ; 	* based on SAPPHIRE cost of $132/year, reduced to $100 to account for setting scenarios;
 
 * HYPERTENSION costs (in thousands);
 cost_htn_link_voucher = .;
@@ -3390,6 +3390,8 @@ data r&da1(drop=
     s_prep_oral_ly_sw s_prep_oral_m s_prep_oral_msm s_prep_oral_past_year s_prep_oral_plw
     s_prep_oral_pwid s_prep_oral_restart s_prep_oral_sdc s_prep_oral_start s_prep_oral_sw
     s_prep_oral_w s_prep_oral_w_1524 s_prep_oral_willing s_prep_primary_prevented
+	s_prep_restart_untested s_prep_restart_untested_hivpos
+	s_prep_start_untested s_prep_start_untested_hivpos
     s_prepinfect_k65m s_prepinfect_k65m_p s_prepinfect_m184m s_prepinfect_m184m_p
     s_prepinfect_prep_r s_prepinfect_prep_r_p s_prepinfect_rm_p s_prepinfect_rtm
     s_prepinfect_tam s_prepinfect_tam_p s_preprestart s_prev_oth_dol_adv_birth_e
@@ -3822,6 +3824,7 @@ sw_tm2 = sw_tm1;
 
 tested_tm1=tested; tested=0;
 self_tested_tm1=self_tested; self_tested=0;
+tested_due_to_self_test=0;		* QUERY - Reset each period so s_tested_due_to_self_test is a per-period counter - JAS Nov2026;
 symp_hypertension_tm1 = symp_hypertension;			* Added JAS Feb 2026;
 visit_hypertension_tm1 = visit_hypertension;
 tested_bp_tm1 = tested_bp;
@@ -6354,6 +6357,7 @@ if t ge 2 and (registd ne 1) and caldate{t} >= date_prep_first_intro > . then do
       	if sw=1																				/* FSW */
 		or ( msm=1 and msm_random_this_period < prob_prep_elig_msm and 15 <= age < 65)		/* MSM - as in strategy 19 */
 		or ( pwid = 1 and r2_prep < prob_prep_elig_pwid )									/* PWID - as in strategy 19 - QUERY  do we need age restriction here (as for MSM)?  */
+		or ( plw=1 and ( newp ge 1 or newp_tm1 ge 1 or newp_tm2 ge 1 or ep=1 ) )			/* PLW - as in strategy 16 */
 		or ( agyw=1 and ( newp ge 1 or ep=1 ) )												/* AGYW */
 		then prep_any_elig=1; 
 	end;
@@ -6403,8 +6407,10 @@ tested_as_sw=.;
 tested_genpop=.;
 
 tested_prep_any_start=0; tested_prep_oral_start=0; tested_prep_cab_start=0;  tested_prep_len_start=0; tested_prep_ami_start=0;
-
 tested_prep_monitoring=0; tested_prep_restart=0;
+
+start_without_test=0;		* Reset every period - JAS Nov2026;
+
  
 if registd ne 1 and caldate{t} ge (date_start_testing+5.5) and tested ne 1  and self_tested ne 1 
 and ((testing_disrup_covid ne 1 or covid_disrup_affected ne 1 )) then do;
@@ -6469,9 +6475,7 @@ and ((testing_disrup_covid ne 1 or covid_disrup_affected ne 1 )) then do;
 	((testing_disrup_covid ne 1 or covid_disrup_affected ne 1)) and (pop_wide_tld_prep ne 1 or (pop_wide_tld_prep=1 and a < prob_test_pop_wide_tld_prep))  
 	then do;
 
-
-		** QUERY - correct place for this code? ; * JAS Nov2026;
-		start_without_test=0;
+		* Save testing info to restore for people who have an indication for a prep test but start prep without one (if prep_testing_policy = 1) - JAS Nov2026;
 		save_dt_last_test=dt_last_test; save_ever_tested=ever_tested; 		save_date1test=date1test;
 		save_np_lasttest=np_lasttest; 	save_newp_lasttest=newp_lasttest; 	save_nltp=newp_lasttest_tested_this_per;
 
@@ -6745,16 +6749,17 @@ if t ge 4 and not missing(date_prep_first_intro) and caldate{t} ge date_prep_fir
 	*it was tested_tm1=1 and hiv_tm1=0. Now changed to tested=1 and commented out hiv_tm1=0 because
 	we want people who are false negative to also start PrEP, this is the reason why hiv=0 is now commented out;
 
-	** QUERY - correct place for this code? ; * JAS Nov2026;  * AP_27nov26: do we need to actually set tested=0 ? if they tested for another reason we 
-	would not want to over-write this ?;
+	** QUERY - correct place for this code? ; * JAS Nov2026;  
+	* AP_27nov26: do we need to actually set tested=0 ? if they tested for another reason we would not want to over-write this ?;
+	* I think because it requires tested_prep_any_start=1 we are only overwriting it if they tested specifically to start prep - not if they tested for another reason;
 	if prep_testing_policy=1 and tested_prep_any_start=1 then do;
 		tested=0; start_without_test=1;
-		dt_last_test=save_dt_last_test; ever_tested=save_ever_tested; 		date1test=save_date1test;		** QUERY - these are suggested by claude, check update is correct ;
+		dt_last_test=save_dt_last_test; ever_tested=save_ever_tested; 		date1test=save_date1test;
 		np_lasttest=save_np_lasttest; 	newp_lasttest=save_newp_lasttest;	newp_lasttest_tested_this_per=save_nltp;
 	end;
 
-	if prep_any_ever ne 1 and (start_without_test=1 or (tested=1 and (hiv=0 or (hiv=1 and unisensprep > eff_sens_vct)))) then do;	*start_without_test addition JAS Nov2026;
-	* starting PrEP for the first time ever;
+	if prep_any_ever ne 1 and (start_without_test=1 or (tested=1 and tested_due_to_self_test ne 1 and (hiv=0 or (hiv=1 and unisensprep > eff_sens_vct)))) then do;	
+	* starting PrEP for the first time ever;			*start_without_test and tested_due_to_self_test ne 1 conditions added JAS Nov2026;
 	 
 		if prep_any_willing=1 and hard_reach ne 1 then do; 
 			* person has tested explicitly to start PrEP;
@@ -6837,12 +6842,15 @@ if t ge 4 and not missing(date_prep_first_intro) and caldate{t} ge date_prep_fir
 		end;
 	end;
 
- 	if prep_any_ever=1 and prep_any_current_start_date ne caldate{t} and (tested ne 1 or (tested=1 and (hiv=0 or (hiv=1 and unisensprep > eff_sens_vct)))) then do; * may17;
+ 	if prep_any_ever=1 and prep_any_current_start_date ne caldate{t} and (tested ne 1 or (tested=1 and tested_due_to_self_test ne 1 and (hiv=0 or (hiv=1 and unisensprep > eff_sens_vct)))) then do; * may17;
 	* person has used PrEP before but has not started use this period, and has either not tested this period, or tested and is not infected or false negative;
 	*** QUERY - why is tested ne 1 specified here? I think this is allowing people who have self-tested into the loop below for continuing prep or switching method 
-	(not for restarting prep). Is this what is intended at baseline? If so, change to self_tested=1 to be explicit? JAS Nov2026 ;
+	(not for restarting prep). Is this what is intended at baseline? If so, change to self_tested=1 to be explicit? Note this is within :
+	t ge 4 and not missing(date_prep_first_intro) and caldate{t} ge date_prep_first_intro and registd ne 1 and (prep_any_elig=1 or len_protected=1)
+	JAS Nov2026 ;
 	* AP 27nov26: I actually cant recall why we have this - it suggests we were already allowing people not to have tested ? - I wonder if this was brought in
 	for the enabled self care paper ? ;
+	* Added tested_due_to_self_test ne 1 to exclude people who have had confirmed positive self-test - JAS Nov2026;
 
 		* Continuing PrEP use;
 		* dependent_on_time_step_length;
@@ -7045,7 +7053,7 @@ if t ge 4 and not missing(date_prep_first_intro) and caldate{t} ge date_prep_fir
 			* prep_xxx_restart_date_choice		date of PrEP restart following decision to stop PrEP (previously dt_prep_xxx_rs);
 			* prep_xxx_restart_date_eligible	date of PrEP restart following pause due to ineligibility (np=0) (previously dt_prep_xxx_c);
 
-			if tested=1 or prep_testing_policy=1 then do; * dependent_on_time_step_length;		** QUERY - added JAS Nov2026;
+			if tested=1 or prep_testing_policy=1 then do; * dependent_on_time_step_length;		* QUERY prep_testing_policy=1 added JAS Nov2026;
 				if stop_prep_any_choice=1 then do;				* person previously chose to discontinue PrEP;
 					r=rand('uniform'); 
 					select;			
@@ -15292,13 +15300,15 @@ cost_sw_program=0; if sw_program_visit=1 then cost_sw_program = sw_program_cost;
 
 cost_self_test=0; if self_tested=1 then cost_self_test=self_test_cost;
 
-cost =  max(0,art_cost) + adc_cost + cd4_cost + vl_cost + vis_cost + non_tb_who3_cost + cot_cost + tb_cost + res_cost
-+ max(0,t_adh_int_cost) + cost_test + max(0, cost_circ) + max(0, cost_switch_line) + max(0, cost_prep_oral) + max(0, cost_prep_cab) + max(0, cost_prep_len) 
-+ max(0, cost_prep_ami) + max(0, cost_prep_visit)+ max(0,cost_avail_self_test)+ max(0,drug_level_test_cost) + max(0,cost_condom_dn) + max(0, cost_sw_program)
-+ max(0, tb_lam_cost) + max(0, tb_proph_cost ) + max(0, crag_cost ) + max(0, crypm_proph_cost) + max(0, sbi_proph_cost ) + max(0,cost_lencab_return)
-+ max(0, self_test_cost); 
-* QUERY - check costs are consistent with the latest create wide file, both for undicounted and discounted costs ;
-
+cost =  max(0,art_cost) + max(0,adc_cost) + max(0,cd4_cost) + max(0,vl_cost) + max(0,vis_cost) + max(0,non_tb_who3_cost) + max(0,cot_cost) + max(0,tb_cost) + max(0,res_cost)
++ max(0,t_adh_int_cost) + max(0,cost_test) + max(0, cost_circ) + max(0, cost_switch_line)
++ max(0, cost_prep_oral) + max(0, cost_prep_cab) + max(0, cost_prep_len) + max(0, cost_prep_ami) + max(0, cost_prep_visit)
++ max(0,cost_avail_self_test)+ max(0,drug_level_test_cost) + max(0,cost_condom_dn) + max(0, cost_sw_program)
++ max(0, tb_lam_cost) + max(0, tb_proph_cost) + max(0, crag_cost) + max(0, crypm_proph_cost) + max(0, sbi_proph_cost ) + max(0,cost_lencab_return)
++ max(0, cost_self_test) + max(0, cost_non_aids_pre_death) ;			* QUERY - check - added these costs JAS Nov2026; 
+* NB - cost_avail_self_test only used for pop wide TLD;
+* NB - missing cost_child_hiv (can use cost_child_hiv_at_child_inf or cost_child_hiv_mo_art);
+* NB - missing hypertension costs (htn_cost_scr, s_htn_cost_drug, s_htn_cost_clin, s_htn_cost_cvd) - these are added in create wide file;
 
 cost_onart=0; if onart=1 then cost_onart = max(0, art_cost) + max(0, cd4_cost) + max(0, vl_cost) + max(0, vis_cost)
 + max (0, adc_cost) + max (0, non_tb_who3_cost) + max (0, tb_cost) + max(0, cot_cost) +  max(0, res_cost) + max(0,t_adh_int_cost)
@@ -17980,6 +17990,18 @@ prep_cab_restart=0; if prep_cab_restart_date_choice = caldate&j  then prep_cab_r
 prep_len_restart=0; if prep_len_restart_date_choice = caldate&j  then prep_len_restart=1;
 prep_ami_restart=0; if prep_ami_restart_date_choice = caldate&j  then prep_ami_restart=1;
 
+* PrEP starts and restarts without a test, under prep_testing_policy=1 - JAS Nov2026;
+prep_start_untested=0; prep_start_untested_hivpos=0;
+prep_restart_untested=0; prep_restart_untested_hivpos=0;
+if prep_any_start=1 and start_without_test=1 then do;
+	prep_start_untested=1;							* started PrEP untested;
+	if hiv=1 then prep_start_untested_hivpos=1;		* started PrEP untested with undiagnosed HIV;
+end;
+if prep_any_restart=1 and prep_testing_policy=1 and tested ne 1 then do;
+	prep_restart_untested=1;						* restarted PrEP untested;
+	if hiv=1 then prep_restart_untested_hivpos=1;	* restarted PrEP untested with undiagnosed HIV;
+end;
+
 age_prepstart=.; ep_prepstart=.; newp_prepstart=.;
 if prep_any_start=1 then do;
 	age_prepstart=age;
@@ -18140,7 +18162,6 @@ if (infected_prep_cab=1 or infected_prep_len=1 or infected_prep_oral=1 or infect
 end;
 
 
-* QUERY add ami outputs here and below? ;  * A: I guess maybe good for completeness but not really needed I dont think;
 if o_cab ne 1 then time_hiv_cab=0;
 if hiv=1 and o_cab=1 and (primary=1 or prep_cab_first_start_date = caldate&j) then time_hiv_cab=0.25;
 if hiv=1 and o_cab=1 and (primary ne 1 and prep_cab_first_start_date ne caldate&j) then time_hiv_cab=time_hiv_cab+0.25;
@@ -20991,6 +21012,10 @@ if 15 <= age      and (death = . or caldate&j = death ) then do;
 	s_prep_any_start + prep_any_start ; s_age_prepstart + age_prepstart; s_preprestart + preprestart ; 
 	s_prep_oral_start + prep_oral_start ; 		s_prep_cab_start + prep_cab_start ;  	s_prep_len_start + prep_len_start ;  		s_prep_ami_start + prep_ami_start ;
 	s_prep_oral_restart + prep_oral_restart ;	s_prep_cab_restart + prep_cab_restart ;	s_prep_len_restart + prep_len_restart ;  	s_prep_ami_restart + prep_ami_restart ; 
+
+	s_prep_start_untested + prep_start_untested;		s_prep_start_untested_hivpos + prep_start_untested_hivpos;
+	s_prep_restart_untested + prep_restart_untested;	s_prep_restart_untested_hivpos + prep_restart_untested_hivpos;
+
 	s_ever_stopped_prep_oral_choice + ever_stopped_prep_oral_choice ; 
 
 	s_inf_prep_adhg80 + inf_prep_adhg80 ; 		s_inf_prep_adh5080 + inf_prep_adh5080 ;		s_inf_prep_adhl50 + inf_prep_adhl50 ; 
@@ -22688,8 +22713,9 @@ s_rt65m_9_prep  s_rt184m_9_prep  s_rtm_9_prep  s_rt65m_12_prep  s_rt184m_12_prep
 s_rt65m_18_prep s_rt184m_18_prep s_rtm_18_prep  
 s_onprep_3  s_onprep_6  s_onprep_9  s_onprep_12  s_onprep_18  
 
-s_prep_any_start	s_prep_oral_start	s_prep_cab_start	s_prep_len_start	s_prep_ami_start  
-s_preprestart		s_prep_oral_restart	s_prep_cab_restart s_prep_len_restart	s_prep_ami_restart 
+s_prep_any_start		s_prep_oral_start				s_prep_cab_start			s_prep_len_start		s_prep_ami_start  
+s_preprestart			s_prep_oral_restart				s_prep_cab_restart 			s_prep_len_restart		s_prep_ami_restart 
+s_prep_start_untested	s_prep_start_untested_hivpos	s_prep_restart_untested		s_prep_restart_untested_hivpos
 s_ever_stopped_prep_oral_choice   
 s_age_prepstart
 
@@ -23900,8 +23926,9 @@ s_rt65m_9_prep  s_rt184m_9_prep  s_rtm_9_prep  s_rt65m_12_prep  s_rt184m_12_prep
 s_rt65m_18_prep s_rt184m_18_prep s_rtm_18_prep  
 s_onprep_3  s_onprep_6  s_onprep_9  s_onprep_12  s_onprep_18  
 
-s_prep_any_start	s_prep_oral_start	s_prep_cab_start	s_prep_len_start	s_prep_ami_start  
-s_preprestart		s_prep_oral_restart	s_prep_cab_restart s_prep_len_restart	s_prep_ami_restart 
+s_prep_any_start		s_prep_oral_start				s_prep_cab_start			s_prep_len_start		s_prep_ami_start  
+s_preprestart			s_prep_oral_restart				s_prep_cab_restart 			s_prep_len_restart		s_prep_ami_restart 
+s_prep_start_untested	s_prep_start_untested_hivpos	s_prep_restart_untested		s_prep_restart_untested_hivpos
 s_ever_stopped_prep_oral_choice   
 s_age_prepstart
 
@@ -24543,7 +24570,7 @@ s_prop_pwid_vlg1	s_prop_pwid_vlg2	s_prop_pwid_vlg3	s_prop_pwid_vlg4	s_prop_pwid_
 s_m_newp   s_w_newp
 
 
-/* s_ variables in drop but not keep statements */			/* QUERY - should these be added to keep statements? */
+/* s_ variables in drop but not keep statements */
 
 s_ai_naive_no_pmtct_c_r_	s_ai_naive_no_pmtct_e_nnm_   	s_ai_naive_no_pmtct_e_pim_  
 s_ai_naive_no_pmtct_e_r_    s_ai_naive_no_pmtct_e_rt184m_   s_ai_naive_no_pmtct_e_rt65m_	s_ai_naive_no_pmtct_e_rttams_ 
@@ -25271,8 +25298,9 @@ s_rt65m_9_prep  s_rt184m_9_prep  s_rtm_9_prep  s_rt65m_12_prep  s_rt184m_12_prep
 s_rt65m_18_prep s_rt184m_18_prep s_rtm_18_prep  
 s_onprep_3  s_onprep_6  s_onprep_9  s_onprep_12  s_onprep_18  
 
-s_prep_any_start	s_prep_oral_start	s_prep_cab_start	s_prep_len_start	s_prep_ami_start  
-s_preprestart		s_prep_oral_restart	s_prep_cab_restart s_prep_len_restart	s_prep_ami_restart 
+s_prep_any_start		s_prep_oral_start				s_prep_cab_start			s_prep_len_start		s_prep_ami_start  
+s_preprestart			s_prep_oral_restart				s_prep_cab_restart 			s_prep_len_restart		s_prep_ami_restart 
+s_prep_start_untested	s_prep_start_untested_hivpos	s_prep_restart_untested		s_prep_restart_untested_hivpos
 s_ever_stopped_prep_oral_choice   
 s_age_prepstart
 

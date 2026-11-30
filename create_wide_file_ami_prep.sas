@@ -142,12 +142,13 @@ defa_cost = s_dcost_efa * sf * 4 / 1000;
 ddol_cost = s_dcost_dol * sf * 4 / 1000;
 dcab_cost = s_dcost_cab * sf * 4 / 1000;
 dlen_cost = s_dcost_len * sf * 4 / 1000;
+dami_cost = s_dcost_ami * sf * 4 / 1000;	*JAS Nov2026;
 
 if s_dart_cost=. then s_dart_cost=0;
 if s_dcost_prep_oral=. then s_dcost_prep_oral=0;
 
 if s_dcost_prep_visit=. then s_dcost_prep_visit=0;
-if s_dcost_prep_ad_adh=. then s_dcost_prep_ad_adh=0;
+if s_dcost_prep_ad_adh=. then s_dcost_prep_ad_adh=0;	* QUERY - cant see this in model code;
 if s_dcost_circ=. then s_dcost_circ=0;
 if s_dcost_condom_dn=. then s_dcost_condom_dn=0;
 
@@ -158,10 +159,10 @@ s_dcost_prep_visit = s_dcost_prep_visit_oral + s_dcost_prep_visit_cab + s_dcost_
 * ts1m - 12 instead of 4; 
 dvis_cost = s_dvis_cost * sf * 4 / 1000;
 
-dvis_cost_no_lencab = s_dvis_cost_no_lencab * sf * 4 / 1000;
+dvis_cost_no_lencab = s_dvis_cost_no_lencab * sf * 4 / 1000;	* NB - these 2 should sum to dvis_cost JAS Nov2026 ;
 dvis_cost_lencab = s_dvis_cost_lencab * sf * 4 / 1000;
 
-dart_1_cost = s_dart_1_cost * sf * 4 / 1000;
+dart_1_cost = s_dart_1_cost * sf * 4 / 1000;	* NB - these 3 should sum to dart_cost JAS Nov2026 ;
 dart_2_cost = s_dart_2_cost * sf * 4 / 1000;
 dart_3_cost = s_dart_3_cost * sf * 4 / 1000;
 dart_cost = s_dart_cost * sf * 4 / 1000;
@@ -176,16 +177,16 @@ dcot_cost = s_dcot_cost * sf * 4 / 1000;
 dres_cost = s_dres_cost * sf * 4 / 1000;
 d_t_adh_int_cost = s_d_t_adh_int_cost * sf * 4 / 1000;  
 dcost_prep = s_dcost_prep * sf * 4 / 1000; 
-dcost_prep_cab = s_dcost_prep_cab * sf * 4 / 1000; 
+dcost_prep_cab = s_dcost_prep_cab * sf * 4 / 1000; 	* NB - these 4 should sum to dcost_prep JAS Nov2026 ;
 dcost_prep_len = s_dcost_prep_len * sf * 4 / 1000; 
 dcost_prep_ami = s_dcost_prep_ami * sf * 4 / 1000; 
 dcost_prep_oral = s_dcost_prep_oral * sf * 4 / 1000; 
 dcost_prep_visit  = s_dcost_prep_visit * sf * 4 / 1000; 	
-dcost_prep_visit_cab  = s_dcost_prep_visit_cab * sf * 4 / 1000; 	
+dcost_prep_visit_cab  = s_dcost_prep_visit_cab * sf * 4 / 1000; 	 	* NB - these 4 should sum to dcost_prep_visit JAS Nov2026 ;
 dcost_prep_visit_len  = s_dcost_prep_visit_len * sf * 4 / 1000; 	
 dcost_prep_visit_ami  = s_dcost_prep_visit_ami * sf * 4 / 1000; 	
 dcost_prep_visit_oral  = s_dcost_prep_visit_oral * sf * 4 / 1000; 	 
-dcost_prep_ad_adh = s_dcost_prep_ad_adh * sf * 4 / 1000; 
+dcost_prep_ad_adh = s_dcost_prep_ad_adh * sf * 4 / 1000; 	* QUERY - cant see this in model code;
 
 dtb_lam_cost =  s_dtb_lam_cost  * sf * 4 / 1000;  
 dtb_proph_cost = s_dtb_proph_cost * sf * 4 / 1000;  
@@ -200,13 +201,13 @@ dcost_lencab_return = 0; * since assume $60 per year for clinic costs for lencab
 dont think we need to have an extra cost here.
 
 
-* note this below can be used if outputs are from program beyond 1-1-20;
+* note this below can be used if outputs are from program beyond 1-1-20;	* QUERY - this line repeated? ;
   dcost_non_aids_pre_death = s_dcost_non_aids_pre_death * sf * 4 / 1000;
   dcost_non_aids_pre_death = s_dcost_non_aids_pre_death * sf * 4 / 1000; * each death from dcause 2 gives 0.25 dalys and costs 1 ($1000) ;
 
-dfullvis_cost = s_dfull_vis_cost * sf * 4 / 1000;
+dfullvis_cost = s_dfull_vis_cost * sf * 4 / 1000;		* Note - this excludes additional cost of lencab treatment. There is also vis_cost_sv and full_vis_cost_sv ;
 dcost_circ = s_dcost_circ * sf * 4 / 1000; 
-dcost_condom_dn = s_dcost_condom_dn * sf * 4 * 0.25 / 1000; * 0.25 because cost was overestimated in model program;
+dcost_condom_dn = s_dcost_condom_dn * sf * 4 / 1000; 	* Note - removed * 0.25 because adjustment is now in model program JAS Nov2026;
 dswitchline_cost = s_dcost_switch_line * sf * 4 / 1000;
 if dswitchline_cost=. then dswitchline_cost=0;
 if s_dcost_drug_level_test=. then s_dcost_drug_level_test=0;
@@ -230,7 +231,7 @@ dhtn_cost_cvd = s_dhtn_cost_cvd * 4 / 1000 * sf;
 dhtn_cost_total = (dhtn_cost_scr + dhtn_cost_drug + dhtn_cost_clin + dhtn_cost_cvd) ; 
 
 * sens analysis;
-dart_cost_y = dzdv_cost + dten_cost + d3tc_cost + dnev_cost + dlpr_cost + ddar_cost + dtaz_cost +  defa_cost + ddol_cost + dcab_cost + dlen_cost;
+dart_cost_y = dzdv_cost + dten_cost + d3tc_cost + dnev_cost + dlpr_cost + ddar_cost + dtaz_cost +  defa_cost + ddol_cost + dcab_cost + dlen_cost + dami_cost;
 
 dcost = dart_cost_y + dadc_cost + dcd4_cost + dvl_cost + dvis_cost + dnon_tb_who3_cost + 
 					dcot_cost + dtb_cost + dres_cost + dtest_cost + d_t_adh_int_cost + dswitchline_cost + 
