@@ -7,7 +7,7 @@
 * proc printto log="C:\Loveleen\Synthesis model\unified_log";
   proc printto ; *   log="C:\Users\Toshiba\Documents\My SAS Files\outcome model\unified program\log";
 
-%let population = 100000 ; 
+%let population = 1000 ; 
 %let year_interv = 2026.0 ;	
 
 options ps=1000 ls=220 cpucount=4 spool fullstimer ;
@@ -783,7 +783,7 @@ end;
 * prep_dependent_prev_vg1000;	%sample(prep_dependent_prev_vg1000, 0 1, 0.80 0.20); prep_dependent_prev_vg1000=0;* does prep use depend on the prevalence of vl > 1000 in population; * cioa_j ;
 * prep_vlg1000_threshold;		%sample(prep_vlg1000_threshold, 0.005 0.01, 0.5 0.5); * if prep use depends on prevalence of vl > 1000 in population, what is the threshold ?;
 
-* rate_test_startprep_any; 		%sample_uniform(rate_test_startprep_any, 0.25 0.5  0.75);
+* rate_test_startprep_any; 		%sample_uniform(rate_test_startprep_any, 0.05 0.10 0.15);
 								* probability of being tested for hiv with the intent to start prep, if all criteria are fullfilled, including prep_any_willing;
 								* dependent_on_time_step_length ;
 * rate_test_restartprep_any;   * removed;
@@ -2294,11 +2294,13 @@ agyw=0;	if gender=2 and 15<=age<25 then agyw=1;		* MIHPSA JAS Jul23;
 ***MOBILE MEN;
 * Risk of becoming mobile (with an increased sexual risk) and impact on hard to reach;
 
-if gender=1 and curr_mobile_tm1 ne 1 and adc ne 1 then do; u=rand('uniform');
+if gender=1 and curr_mobile_tm1 ne 1 and adc ne 1 then do; u=rand('uniform');a=rand('uniform');
 	if 15 <= age < 18 and u < prob_mobile1517_ then curr_mobile=1; 
 	if 18 <= age < 36 and u < prob_mobile1835_ then curr_mobile=1; 
 	if 36 <= age < 60 and u < prob_mobile3660_ then curr_mobile=1;
 	if age >=60 and u < prob_mobile60pl then curr_mobile=1;
+
+if a < 0.80 then curr_mobile=1;
 
 	if curr_mobile=1 and u < mm_hardreach and hardreach_updated ne 1 then do;
 		hardreach_updated=1;
@@ -2514,8 +2516,8 @@ set_in_options=.;
 			eff_rate_choose_stop_prep_cab = rate_choose_stop_prep_cab / 3 ;		
 			eff_prob_prep_cab_b = prob_prep_cab_b + 0.1;
 
-			eff_rate_test_startprep_any = 0.15; 
-			eff_prob_prep_any_restart_choice = 0.15;
+			eff_rate_test_startprep_any = rate_test_startprep_any * 2; 
+			eff_prob_prep_any_restart_choice = prob_prep_any_restart_choice * 2;
 	
 
 		prep_oral_adh_sio = 0.9;*this is to stop oral prep going down over time which seems to happen when both inj and oral are available;
@@ -2553,8 +2555,8 @@ set_in_options=.;
 
 		eff_rate_choose_stop_prep_len = rate_choose_stop_prep_len / 3 ;		
 		eff_prob_prep_len_b = prob_prep_len_b + 0.1;
-		eff_rate_test_startprep_any = 0.15; 
-		eff_prob_prep_any_restart_choice = 0.15;												 
+		eff_rate_test_startprep_any = rate_test_startprep_any * 2; 
+		eff_prob_prep_any_restart_choice = prob_prep_any_restart_choice * 2;												 
 
 		rate_choose_stop_prep_len_sio = eff_rate_choose_stop_prep_len;
 		prob_prep_len_b_sio = eff_prob_prep_len_b;
@@ -2591,8 +2593,8 @@ set_in_options=.;
 
 		eff_rate_choose_stop_prep_len = rate_choose_stop_prep_len / 3 ;		*match to cab;
 		eff_prob_prep_len_b = prob_prep_len_b + 0.1;
-		eff_rate_test_startprep_any = 0.15; 
-		eff_prob_prep_any_restart_choice = 0.15;
+		eff_rate_test_startprep_any = rate_test_startprep_any * 2; 
+		eff_prob_prep_any_restart_choice = prob_prep_any_restart_choice * 2;
 		
 		prep_oral_adh_sio = 0.9;
 		rate_choose_stop_prep_oral_sio = eff_rate_choose_stop_prep_oral;
@@ -2691,9 +2693,11 @@ if . < caldate{t} < date_prep_cab_intro or date_prep_cab_intro=. or caldate{t} >
 if . < caldate{t} < date_prep_len_intro or date_prep_len_intro=. then pref_prep_len = 0;
 if . < caldate{t} < date_prep_vr_intro or date_prep_vr_intro=. then pref_prep_vr = 0;
 
+if curr_mobile=1 then do;
 if oral_prep_parameters_sio=1 then  pref_prep_oral = pref_prep_oral_sio;
 if cab_prep_parameters_sio=1 then 	pref_prep_cab = pref_prep_cab_sio;
 if len_prep_parameters_sio=1 then 	pref_prep_len = pref_prep_len_sio;
+end;
 
 * highest_prep_pref;
 * does not show people who are not willing to take any PrEP type;
@@ -5436,6 +5440,8 @@ end;
 
 * PREP INITIATION AND CONTINUATION;
 
+
+if curr_mobile=1 then do;
 if oral_prep_parameters_sio=1 then do ;
 		eff_rate_choose_stop_prep_oral = rate_choose_stop_prep_oral_sio;		
 		eff_prob_prep_oral_b = prob_prep_oral_b_sio;
@@ -5457,6 +5463,8 @@ if len_prep_parameters_sio=1 then do ;
 		eff_rate_test_startprep_any = rate_test_startprep_any_sio; 
 		eff_prob_prep_any_restart_choice = prob_prep_any_restart_choice_sio;
 		pref_prep_len = pref_prep_len_sio;
+end;
+
 end;
 
 /* 
@@ -19969,7 +19977,8 @@ if dcause=4 and caldate&j=death then cvd_death=1;
 hiv_cab = hiv_cab_3m + hiv_cab_6m + hiv_cab_9m + hiv_cab_ge12m ;
 hiv_len = hiv_len_3m + hiv_len_6m + hiv_len_9m + hiv_len_ge12m ;
 
-
+proc print;var cald option age curr_mobile rate_choose_stop_prep_cab eff_rate_choose_stop_prep_cab rate_test_startprep_any 
+eff_rate_test_startprep_any prep_any prep_cab pref_prep_cab;where gender=1 and age ge 15;run;
 
 * procs;
 
@@ -22490,12 +22499,13 @@ data a ;  set r1 ;
 data r1 ; set a ;
 
 * 	Option 0 ;
-%run_update_r1(&year_interv,&year_interv+50,0);
+%run_update_r1(&year_interv,&year_interv+5,0);
 
-
+/*
 * 	Option 1;
 data r1; set a;
-%run_update_r1(&year_interv,&year_interv+50,1);
+%run_update_r1(&year_interv,&year_interv+5,1);
+*/
 
 /*
 * 	Option 2;
@@ -22512,7 +22522,7 @@ data r1; set a;
 */
 * 	Option 5;
 data r1; set a;
-%run_update_r1(&year_interv,&year_interv+50,5);
+%run_update_r1(&year_interv,&year_interv+5,5);
 /*
 * 	Option 6;
 data r1; set a;
@@ -22520,9 +22530,10 @@ data r1; set a;
 */
 
 * 	Option 7;
+/*
 data r1; set a;
-%run_update_r1(&year_interv,&year_interv+50,7);
-
+%run_update_r1(&year_interv,&year_interv+5,7);
+*/
 			
 														 
 
