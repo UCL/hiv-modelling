@@ -363,6 +363,14 @@ s_alive = s_alive_m + s_alive_w ;
 * n_prep_len_mm;				n_prep_len_mm = s_prep_len_mm * sf;
 
 
+proc means; var p_1564mm_onoral p_1564mm_oncab s_prep_cab_mm s_prep_oral_mm s_prep_any_mm_1564
+n_prep_any_mm n_prep_oral_mm n_prep_cab_mm
+;where option=0 and 2036.0 <= cald < 2037.0; run;
+
+proc print;var p_1564mm_onoral p_1564mm_oncab s_prep_cab_mm s_prep_oral_mm s_prep_any_mm_1564 ;
+where option=0 and 2036.0 <= cald < 2037.0; run;
+
+
 * n_prep_ever_mm;				n_prep_ever_mm = s_prep_any_ever_mm * sf;
 * p_prep_any_ever_mm;			if  s_alive1564mm > 0 then p_prep_any_ever_mm = s_prep_any_ever_mm / s_alive1564mm;
 
@@ -452,10 +460,11 @@ if run in (
 94160925
 167815355
 174915359
+378518763
 457337174 
+464406853 
 702627196
 )
-
 
 then delete;
 run;
@@ -488,7 +497,7 @@ set y;
 proc sort; by cald run ;run;
 data b;set b;count_csim+1;by cald ;if first.cald then count_csim=1;run;***counts the number of runs;
 proc means max data=b;var count_csim;run; ***number of runs - this is manually inputted in nfit below;
-%let nfit = 72;
+%let nfit = 124;
 %let year_end = 2045.00 ;
 run;
 proc sort;by cald option ;run;
