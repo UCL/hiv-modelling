@@ -1,7 +1,7 @@
 
 * NOTE: can search 'HYPERTENSION' (case sensitive) to find relevant hypertension sections;
 /*
-* run search_010;
+* run search_011;
 * Matt local machine input;
 libname a 'C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026';
 %let tmpfilename = out;
@@ -3741,7 +3741,6 @@ end;
 a_prob_htn_link = prob_htn_link;
 if sbp_comm_m >= telehealth_sbp_thresh and telehealth_intervention = 1 then do; * higher prob of linkage if eligible for telehealth;
 	a_prob_htn_link = prob_htn_link + addprob_htn_link_htnsev;
-	telehealth_eligible = 1;
 end;
 if sbp_comm_m >=140 then do;
 	if a_htn_link < a_prob_htn_link then tested_bp = 1;
@@ -3806,8 +3805,7 @@ if visit_hypertension=1 then tested_bp=1;
 if tested_bp = 1 then do;
 	sbp_m = sbp + (measurement_error_var_sbp*rand('normal')); sbp_m = round(sbp_m, 1);
 	if sbp_m >= 140 then visit_hypertension = 1;
-	if sbp_m < 140 and on_tx_htn = 0 then last_bp_ge140 = 0;
-	if sbp_m >= telehealth_sbp_thresh and telehealth_intervention = 1 then telehealth_eligible = 1;											 
+	if sbp_m < 140 and on_tx_htn = 0 then last_bp_ge140 = 0;										 
 																														  
 	if visit_hypertension=1 then date_last_visit_hypertension=caldate{t};
 	 
@@ -3890,6 +3888,9 @@ end;
 if on_tx_htn ge 1 and visit_hypertension = 1 then do;
 	htn_visit_count =  htn_visit_count + 1;
 end;
+
+* telehealth eligibility (determines follow-up);
+if sbp_m >= 140 and (sbp_m >= telehealth_sbp_thresh or sbp_comm_m >= telehealth_sbp_thresh) and telehealth_intervention = 1 then telehealth_eligible = 1;	
 
 *highest SBP reached;
 max_sbp = max(sbp, sbp_last_start_anti_hyp);
@@ -19110,10 +19111,9 @@ htn_true_ge18 = 0; htn_true_1524 = 0; htn_true_2534 = 0; htn_true_3544 = 0; htn_
 normotensive_ge18 = 0; normotensive_1524 = 0; normotensive_2534 = 0; normotensive_3544 = 0; normotensive_4554 = 0; normotensive_5564 = 0; normotensive_ge65 = 0;
 htn_true_dx_ge18 = 0; htn_true_dx_1524 = 0; htn_true_dx_2534 = 0; htn_true_dx_3544 = 0; htn_true_dx_4554 = 0; htn_true_dx_5564 = 0; htn_true_dx_ge65 = 0;
 htn_over_dx_ge18 = 0; htn_over_dx_1524 = 0; htn_over_dx_2534 = 0; htn_over_dx_3544 = 0; htn_over_dx_4554 = 0; htn_over_dx_5564 = 0; htn_over_dx_ge65 = 0;
-sbp_max_over_ge18 = 0; sbp_over_ge18 = 0; telehealth_eligible_ge40 = 0;
-																																				
-																																				
-																		
+sbp_max_over_ge18 = 0; sbp_over_ge18 = 0; 
+telehealth_pop_ge40 = 0; telehealth_htn_ge40 = 0; telehealth_sevhtn_ge40 = 0;
+																																						
 
 hypertens160_ge18 = 0; hypertens160_1524 = 0; hypertens160_2534 = 0; hypertens160_3544 = 0; hypertens160_4554 = 0; hypertens160_5564 = 0; hypertens160_ge65 = 0; 
 htn_true160_ge18 = 0; htn_true160_1524 = 0; htn_true160_2534 = 0; htn_true160_3544 = 0; htn_true160_4554 = 0; htn_true160_5564 = 0; htn_true160_ge65 = 0;
@@ -19424,9 +19424,23 @@ if 65 <= age 	 then do;
 	if cva_this_per_modsev=1 then cva_inc_all_modsev_ge65 = 1;
 end;
 
-* telehealth;
+* telehealth and 40+;
 if 40 <= age then do;
-	if telehealth_eligible = 1 then telehealth_eligible_ge40 = 1;
+	if telehealth_eligible = 1 then telehealth_pop_ge40 = 1;
+	if telehealth_eligible = 1 and htn_true = 1 then telehealth_htn_ge40 = 1;
+	if telehealth_eligible = 1 and htn_true160 = 1 then telehealth_sevhtn_ge40 = 1;
+
+	if htn_true160 = 1 then htn_true160_ge40 = 1;
+
+	if dx_htn = 1 then dx_htn_ge40 = 1;
+	if htn_true_dx = 1 then htn_true_dx_ge40 = 1;
+
+	if htn_true = 1 then do;
+		htn_true_ge40 = 1;
+		if on_tx_htn ge 1 then on_tx_htn_ge40 = 1;
+		if ever_on_anti_hyp ge 1 then ever_tx_htn_ge40 = 1;
+		if htn_control = 1 then htn_control_ge40 = 1;
+	end;
 end;
 
 * CVD event and mortality incidence age groupings (added 6-feb-24 for lancet gh reviews);
@@ -20206,7 +20220,16 @@ if 15 <= age      and (death = . or caldate&j = death ) then do;
 	s_htn_over_dx_ge18 + htn_over_dx_ge18 ; s_htn_over_dx_2534 + htn_over_dx_2534 ; s_htn_over_dx_3544 + htn_over_dx_3544 ;
 	s_htn_over_dx_4554 + htn_over_dx_4554 ; s_htn_over_dx_5564 + htn_over_dx_5564 ; s_htn_over_dx_ge65 + htn_over_dx_ge65 ;
 
-	s_telehealth_eligible_ge40 + telehealth_eligible_ge40;
+	s_telehealth_pop_ge40 + telehealth_pop_ge40;
+	s_telehealth_htn_ge40 + telehealth_htn_ge40;
+	s_telehealth_sevhtn_ge40 + telehealth_sevhtn_ge40;
+	s_htn_true160_ge40 + htn_true160_ge40;
+	s_dx_htn_ge40 + dx_htn_ge40 ;
+	s_htn_true_dx_ge40 + htn_true_dx_ge40 ;
+	s_htn_true_ge40 + htn_true_ge40 ;
+	s_on_tx_htn_ge40 + on_tx_htn_ge40 ;
+	s_ever_tx_htn_ge40 + ever_tx_htn_ge40 ;
+	s_htn_control_ge40 + htn_control_ge40 ;
 
 	s_sbp_max_over_ge18 + sbp_max_over_ge18; 
 	s_sbp_over_ge18 + sbp_over_ge18 ;
@@ -22039,7 +22062,8 @@ s_htn_over_dx_ge18 s_htn_over_dx_2534 s_htn_over_dx_3544 s_htn_over_dx_4554 s_ht
 
 s_sbp_max_over_ge18 s_sbp_over_ge18
 																				  
-s_telehealth_eligible_ge40																				  
+s_telehealth_pop_ge40 s_telehealth_htn_ge40 s_telehealth_sevhtn_ge40
+s_htn_true160_ge40 s_dx_htn_ge40 s_htn_true_dx_ge40 s_htn_true_ge40 s_on_tx_htn_ge40 s_ever_tx_htn_ge40 s_htn_control_ge40
 																				  
 																				
 
@@ -23205,8 +23229,8 @@ s_htn_over_dx_ge18 s_htn_over_dx_2534 s_htn_over_dx_3544 s_htn_over_dx_4554 s_ht
 
 s_sbp_max_over_ge18 s_sbp_over_ge18
 																				  
-s_telehealth_eligible_ge40																				  
-																				  
+s_telehealth_pop_ge40 s_telehealth_htn_ge40 s_telehealth_sevhtn_ge40																				  
+s_htn_true160_ge40 s_dx_htn_ge40 s_htn_true_dx_ge40 s_htn_true_ge40 s_on_tx_htn_ge40 s_ever_tx_htn_ge40 s_htn_control_ge40						  
 																				
 
 s_hypertens160_ge18 s_hypertens160_2534 s_hypertens160_3544 s_hypertens160_4554 s_hypertens160_5564 s_hypertens160_ge65 
@@ -24276,8 +24300,8 @@ s_htn_over_dx_ge18 s_htn_over_dx_2534 s_htn_over_dx_3544 s_htn_over_dx_4554 s_ht
 
 s_sbp_max_over_ge18 s_sbp_over_ge18
 																				  
-s_telehealth_eligible_ge40																				  
-																				  
+s_telehealth_pop_ge40 s_telehealth_htn_ge40 s_telehealth_sevhtn_ge40																				  
+s_htn_true160_ge40 s_dx_htn_ge40 s_htn_true_dx_ge40 s_htn_true_ge40 s_on_tx_htn_ge40 s_ever_tx_htn_ge40 s_htn_control_ge40
 																				
 
 s_hypertens160_ge18 s_hypertens160_2534 s_hypertens160_3544 s_hypertens160_4554 s_hypertens160_5564 s_hypertens160_ge65 
@@ -24295,7 +24319,7 @@ s_dhtn_cost_scr s_dhtn_cost_drug s_dhtn_cost_clin s_dhtn_cost_cvd
 
 	s_ihd_inc_all_modsev_ge18m s_ihd_inc_all_modsev_ge18w
 	s_cva_inc_all_modsev_ge18m s_cva_inc_all_modsev_ge18w
-	s_ihd_inc_all_modsev_2039 s_ihd_inc_all_modsev_2039m s_ihd_inc_all_modsev_2039w
+	s_ihd_inc_all_modsev_2039m s_ihd_inc_all_modsev_2039w
 	s_cva_inc_all_modsev_2039m s_cva_inc_all_modsev_2039w
 	s_ihd_inc_all_modsev_4049m s_ihd_inc_all_modsev_4049w 
 	s_cva_inc_all_modsev_4049m s_cva_inc_all_modsev_4049w 
