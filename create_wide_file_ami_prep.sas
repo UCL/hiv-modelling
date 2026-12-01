@@ -1,8 +1,9 @@
 
-libname b "C:\Users\w3sth\Dropbox (UCL)\hiv synthesis ssa unified program\output files\alimatravir_2\";
+/*libname b "C:\Users\w3sth\Dropbox (UCL)\hiv synthesis ssa unified program\output files\alimatravir_2\";*/
+libname b "C:\Users\rmjlja9\Dropbox (UCL)\hiv synthesis ssa unified program\output files\alimatravir_01Dec\";
 
 data b.alimatravir;  
-  set b._ami_reworked_:; 
+  set b.dec01_ami_reworked_:; 
 
 proc sort data=b.alimatravir out=work.ami_sorted;
    by run cald option;
@@ -1923,6 +1924,7 @@ proc freq; tables cald option; where cald=2027.50;
 proc freq; tables cald option; where cald=2027.75;
 proc freq; tables cald option; where cald=2028.00;
 proc freq; tables cald option; where cald=2028.25;
+proc freq; tables cald option; where cald=2028.50;
 run;
 
 
