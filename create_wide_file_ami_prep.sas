@@ -3,28 +3,30 @@
 libname b "C:\Users\rmjlja9\Dropbox (UCL)\hiv synthesis ssa unified program\output files\alimatravir_01Dec\";
 
 data b.alimatravir;  
-  set b.dec01_ami_reworked_:; 
+  set b.dec01_ami_reworked_:; 			* Update date ;
+run;
 
 proc sort data=b.alimatravir out=work.ami_sorted;
    by run cald option;
 run;
 
+proc freq data=ami_sorted; table run cald option; where cald=2030; run;	* show the contents of the input SAS file; 
+
 
 
 * calculate the scale factor for the run, based on 1000000 / s_alive in 2019 ;
 data sf;
-set work.ami_sorted ;
+	set work.ami_sorted ;
 
+	if cald=2026   ;
+	s_alive = s_alive_m + s_alive_w ;
+	sf_2026 = 10000000 / s_alive;
+	sf = sf_2026;
 
-if cald=2026   ;
-s_alive = s_alive_m + s_alive_w ;
-sf_2026 = 10000000 / s_alive;
-sf = sf_2026;
+	keep run sf sf_2026 ;
 
-keep run sf sf_2026 ;
-
-
-proc sort; by run;
+	proc sort; by run;
+run;
 
 
 
@@ -72,8 +74,8 @@ s_i_w_newp = s_i_age1_w_newp + s_i_age2_w_newp + s_i_age3_w_newp + s_i_age4_w_ne
 
 * ================================================================================= ;
 
-ly = s_ly * sf;
-dly = s_dly * sf;
+ly = s_ly * sf;   *life years;
+dly = s_dly * sf; *discounted life years;
 
 s_ddaly = s_dead_ddaly + s_live_ddaly;
 
@@ -468,6 +470,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * n_prep_w_2534  ;				n_prep_w_2534   =  s_prep_any_w_2534       * sf;
 * n_prep_w_3544  ;				n_prep_w_3544   = s_prep_any_w_3544  * sf;
 
+
 * av_prep_oral_eff_non_res_v;  	if s_prep_oral > 0 then av_prep_oral_eff_non_res_v = s_prep_oral_effect_non_res_v  / s_prep_oral;								  
 																	 
 * prop_art_or_prep;				prop_art_or_prep =  ( s_prep_any + s_onart - max(s_onart_as_tld_prep,0)) / s_alive ;
@@ -581,7 +584,11 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * n_prep_cab_start;				n_prep_cab_start = s_prep_cab_start * sf; 
 * n_prep_len_start;				n_prep_len_start = s_prep_len_start * sf; 
 * n_prep_ami_start;				n_prep_ami_start = s_prep_ami_start * sf; 
-* n_prep_vr_start;				n_prep_vr_start = s_prep_vr_start * sf; 
+
+* n_prep_start_untested;			n_prep_start_untested = s_prep_start_untested * sf;		* QUERY - needs *4? JAS Nov2026;
+* n_prep_start_untested_hivpos; 	n_prep_start_untested_hivpos = s_prep_start_untested_hivpos * sf;
+* n_prep_restart_untested;			n_prep_restart_untested = s_prep_restart_untested * sf;	
+* n_prep_restart_untested_hivpos;	n_prep_restart_untested_hivpos = s_prep_restart_untested_hivpos * sf;
 
 * n_start_restart_prep_cab; 		n_start_restart_prep_cab = s_start_restart_prep_cab * sf ;
 * n_start_restart_prep_cab_prim; 	n_start_restart_prep_cab_prim = s_start_restart_prep_cab_prim * sf ;
@@ -1630,6 +1637,8 @@ prev_cva_ge80w = (s_cva_prev_ge80w) / (s_ageg8084w + s_ageg85plw) ;
 * n_cd4_lt50;					n_cd4_lt50 = s_cd4_g1 * sf; 
 * n_hiv;						n_hiv = s_hivge15 * sf;
 * n_alive;						n_alive = s_alive * sf;
+* n_alive_m;					n_alive_m = s_alive_m * sf;
+* n_alive_w;					n_alive_w = s_alive_w * sf;
 
 * n_art_initiation;				n_art_initiation = s_art_initiation * 4 * sf;
 * n_restart;					n_restart = s_restart * 4 * sf;
@@ -1690,13 +1699,15 @@ pr_ev_prep_cab_res_cab_hiv pr_ev_prep_len_res_cab_hiv prop_cab_res_o_cab    prop
 prop_prep_cab_at_inf_diag prop_prep_len_at_inf_diag prop_prep_ami_at_inf_diag   of_all_o_cab_prop_dur_3m of_all_o_cab_prop_dur_6m   p_prep_cab_hiv p_prep_cab_hiv  prop_cab_dol_res_attr_cab   
 n_cur_res_cab  n_cur_res_dol  n_emerge_inm_res_cab  n_switch_prep_from_oral n_switch_prep_from_cab n_switch_prep_from_len n_switch_prep_from_ami  n_switch_prep_to_oral 
 n_switch_prep_to_cab  n_switch_prep_to_len n_switch_prep_to_ami  p_adh_hi
-n_prep_any_start n_prep_oral_start  n_prep_cab_start n_prep_len_start n_prep_ami_start n_prep_vr_start n_prep_any prop_elig_on_prep p_elig_prep  p_hiv1_prep  prop_onprep_newpge1 
+n_prep_any_start n_prep_oral_start  n_prep_cab_start n_prep_len_start n_prep_ami_start 
+n_prep_start_untested n_prep_start_untested_hivpos n_prep_restart_untested n_prep_restart_untested_hivpos
+n_prep_any prop_elig_on_prep p_elig_prep  p_hiv1_prep  prop_onprep_newpge1 
 p_prep_elig_past_year p_prep_newp prop_sw_onprep  p_em_inm_res_ever_prep_cab p_em_inm_res_ever_prep_len n_o_cab_at_3m    n_o_cab_at_6m    n_o_cab_at_9m   n_o_cab_at_ge12m 
 ddaly ddaly_5p ddaly_ad_mtct p_emerge_inm_res_cab  p_emerge_inm_res_cab_tail of_all_o_cab_prop_dur_9m of_all_o_cab_prop_dur_ge12m
 s_em_inm_res_o_cab_off_3m  s_o_cab_or_o_cab_tm1_no_r   s_emerge_inm_res_cab_tail   s_cur_in_prep_cab_tail_no_r   s_cur_in_prep_len_tail_no_r  p_emerge_inm_res_cab 
 p_cabr_start_rest_prep_cab p_cabr_start_rest_prep_len p_emerge_inm_res_cab_tail  n_death_hiv n_death_hiv_age_1524 death_rate_onart n_birth_with_inf_child  p_u_vfail1_this_period n_infection
  p_emerge_inm_res_cab_prim  n_prep_primary_prevented  p_prep_primary_prevented ddaly_ad_ntd_mtct
-dcost_prep  n_art_initiation  n_restart  dcost_prep_oral  dcost_prep_cab  dcost_prep_len dcost_prep_ami  n_line1_fail_this_period  n_need_cd4m  n_alive
+dcost_prep  n_art_initiation  n_restart  dcost_prep_oral  dcost_prep_cab  dcost_prep_len dcost_prep_ami  n_line1_fail_this_period  n_need_cd4m  n_alive n_alive_m n_alive_w
  ddaly_gbd
 
 prop_1564_hivneg_onprep  p_newp_prep_hivneg cost n_cd4_lt200 n_cd4_lt200 aids_death_rate  death_rate_onart  death_rate_artexp  
@@ -1928,7 +1939,12 @@ proc freq; tables cald option; where cald=2028.50;
 run;
 
 
-data    b.l_alimatravir; set y;  
+data    b.l_alimatravir; set y;  run;
+proc freq data=b.l_alimatravir; table option; where cald=2030;run;
+
+
+/* STOP HERE TO GO TO GRAPHS FILE */
+
 
 data y ; set b.l_alimatravir; 
 
@@ -2010,7 +2026,7 @@ drop _NAME_ _TYPE_ _FREQ_;
 %var(v=p_vl1000_art_12m); %var(v=p_vl1000_art_12m_onart); 
 * %var(v=p_onart_m); * %var(v=p_onart_w); 
 %var(v=p_onart_vl1000_w); %var(v=p_onart_vl1000_m); %var(v= p_onart_vl1000_1524); * %var(v=p_onart_vl1000_sw);
-* %var(v=prev_vg1000_newp_m); * %var(v=prev_vg1000_newp_w);  %var(v= p_startedline2) ;  %var(v=n_alive);
+* %var(v=prev_vg1000_newp_m); * %var(v=prev_vg1000_newp_w);  %var(v= p_startedline2) ;  %var(v=n_alive);  %var(v=n_alive_m);  %var(v=n_alive_w);
 * %var(v=p_tle);  * %var(v=p_tld);  * %var(v=p_zld);  * %var(v=p_zla);  * %var(v=p_otherreg);   %var(v=p_drug_level_test); %var(v=p_linefail_ge1);
 * %var(v=aids_death_rate);    %var(v=death_rate_onart);     %var(v=dcost);  %var(v=dcost_5p);  %var(v= dart_cost_y);  
   %var(v=dadc_cost);     %var(v=dcd4_cost);     %var(v=dvl_cost);     %var(v=dvis_cost);      %var(v=dcot_cost);     %var(v=dtb_cost);   
@@ -2041,7 +2057,7 @@ drop _NAME_ _TYPE_ _FREQ_;
 %var(v=p_iime); %var(v=n_iime); %var(v=n_infected_inm);  %var(v=p_pime); * %var(v=p_nnme);   *  %var(v=n_pregnant_ntd); *  %var(v=n_preg_odabe);
   %var(v=n_birth_with_inf_child);  %var(v=n_tested); %var(v=n_tested_sw); %var(v=test_prop_positive);
 %var(v=p_vlg1000_onart_65m);   %var(v=p_vlg1000_onart_184m);   %var(v=p_elig_prep); %var(v=prop_elig_on_prep);   * %var(v= n_hiv1_prep);
-* %var(v= n_hiv1_prep_inj); * %var(v= n_hiv1_prep_oral);
+* %var(v= n_hiv1_prep_cab); * %var(v= n_hiv1_prep_len); * %var(v= n_hiv1_prep_oral);
   %var(v= n_prep_any); * %var(v=n_covid); * %var(v=n_death_covid);  %var(v=n_death);   %var(v=n_death_hiv); %var(v=n_death_hiv_age_1524);  %var(v= n_hiv);
 %var(v=p_prep_any_ever); %var(v=p_hiv1_prep);  %var(v=p_hiv1_prep_cab);  %var(v=p_hiv1_prep_len); %var(v=p_hiv1_prep_ami); %var(v=p_hiv1_prep_oral); %var(v=incidence1524w);   * %var(v=incidence1524m) ;
 * %var(v=incidence2534w);   * %var(v=incidence2534m) ; * %var(v=incidence3544w);   * %var(v=incidence3544m) ;* %var(v=incidence4554w);   * %var(v=incidence4554m) ;
@@ -2094,7 +2110,7 @@ drop _NAME_ _TYPE_ _FREQ_;
 %var(v=n_cur_res_dol);  
 %var(v=n_emerge_inm_res_cab);  %var(v=n_switch_prep_from_oral); %var(v=n_switch_prep_from_cab);  %var(v=n_switch_prep_from_len); %var(v=n_switch_prep_from_ami);  %var(v=n_switch_prep_to_oral);  
 %var(v=n_switch_prep_to_cab); %var(v=n_switch_prep_to_len); %var(v=n_switch_prep_to_ami);  %var(v=n_prep_any_start); %var(v=n_prep_oral_start);  %var(v=n_prep_cab_start);  %var(v=n_prep_len_start); %var(v=n_prep_ami_start); 
-%var(v=n_prep_vr_start);
+%var(v=n_prep_start_untested); %var(v=n_prep_start_untested_hivpos); %var(v=n_prep_restart_untested);  %var(v=n_prep_restart_untested_hivpos);
 %var(v=n_prep_any); %var(v=prop_elig_on_prep); %var(v=p_elig_prep);  %var(v=prop_onprep_newpge1); %var(v=p_prep_elig_past_year); 
 %var(v=p_prep_newp); %var(v=prop_sw_onprep);  %var(v=p_em_inm_res_ever_prep_cab);   %var(v=p_cabr_start_rest_prep_cab);
  %var(v=p_lenr_start_rest_prep_len);
@@ -2257,7 +2273,7 @@ dzdv_cost dten_cost  d3tc_cost  dnev_cost  dlpr_cost  ddar_cost  defa_cost
  ddol_cost  dcab_cost  dlen_cost  cost
 p_tested_incl_self  p_tested
 dcost_prep_visit_oral dcost_prep_visit_cab dcost_prep_visit_len dcost_prep_visit_ami   dcost_prep  dcost_clin_care  dcost_non_aids_pre_death  dcost_child_hiv  dnon_tb_who3_cost
-dadc_cost       dcd4_cost       dvl_cost       dvis_cost        dcot_cost       dtb_cost  dcost_drug_level_test n_hiv n_alive  p_drug_level_test
+dadc_cost       dcd4_cost       dvl_cost       dvis_cost        dcot_cost       dtb_cost  dcost_drug_level_test n_hiv n_alive n_alive_m n_alive_w p_drug_level_test
 n_tested_m p_tested_past_year_1549m   p_tested_past_year_1549w  p_mcirc  prop_w_1549_sw prop_w_1564_sw prop_w_ever_sw prop_sw_hiv 
 prop_sw_program_visit prop_w_1524_onprep prop_1564_onprep prop_sw_onprep prevalence1549m prevalence1549w prevalence1549 
 prevalence_vg1000 prevalence_vg1000_1549 incidence1549  incidence1564  prevalence1524w prevalence_sw incidence1549w  incidence1549m  incidence_sw incidence_onprep
@@ -2277,7 +2293,9 @@ prop_prep_cab_at_inf_diag prop_prep_len_at_inf_diag prop_prep_ami_at_inf_diag   
 prop_cab_dol_res_attr_cab   
 n_cur_res_cab  n_cur_res_dol  n_emerge_inm_res_cab  n_switch_prep_from_oral n_switch_prep_from_cab  n_switch_prep_from_len n_switch_prep_from_ami  n_switch_prep_to_oral 
 n_switch_prep_to_cab  n_switch_prep_to_len n_switch_prep_to_ami  
-n_prep_any_start n_prep_oral_start  n_prep_cab_start n_prep_len_start n_prep_ami_start n_prep_vr_start n_prep_any prop_elig_on_prep p_elig_prep  prop_onprep_newpge1 
+n_prep_any_start n_prep_oral_start  n_prep_cab_start n_prep_len_start n_prep_ami_start 
+n_prep_start_untested n_prep_start_untested_hivpos n_prep_restart_untested n_prep_restart_untested_hivpos
+n_prep_any prop_elig_on_prep p_elig_prep  prop_onprep_newpge1 
 p_prep_elig_past_year p_prep_newp prop_sw_onprep  p_em_inm_res_ever_prep_cab  n_o_cab_at_3m    n_o_cab_at_6m    n_o_cab_at_9m   n_o_cab_at_ge12m 
 ddaly ddaly_5p ddaly_gbd  p_emerge_inm_res_cab  p_emerge_inm_res_cab_tail of_all_o_cab_prop_dur_9m of_all_o_cab_prop_dur_ge12m  ddaly_ad_mtct
 s_em_inm_res_o_cab_off_3m  s_o_cab_or_o_cab_tm1_no_r   s_emerge_inm_res_cab_tail   s_cur_in_prep_cab_tail_no_r  s_cur_in_prep_len_tail_no_r  p_emerge_inm_res_cab 
@@ -2441,7 +2459,7 @@ keep
 run cald 
 
 sf sex_beh_trans_matrix_m sex_beh_trans_matrix_w sex_age_mixing_matrix_m sex_age_mixing_matrix_w p_rred_p
-p_hsb_p newp_factor eprate conc_ep ch_risk_diag ch_risk_diag_newp  n_alive
+p_hsb_p newp_factor eprate conc_ep ch_risk_diag ch_risk_diag_newp  n_alive n_alive_m n_alive_w
 ych_risk_beh_newp ych2_risk_beh_newp ych_risk_beh_ep exp_setting_lower_p_vl1000
 external_exp_factor rate_exp_set_lower_p_vl1000 prob_pregnancy_base fold_change_w
 fold_change_yw fold_change_sti tr_rate_undetec_vl super_infection_pop  super_inf_res  an_lin_incr_test
