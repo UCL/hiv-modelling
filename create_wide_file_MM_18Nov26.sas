@@ -352,16 +352,16 @@ s_alive = s_alive_m + s_alive_w ;
 * p_elig_onprep_cab_mm;			if s_elig_prep_any_mm_1564_ > 0 then p_elig_onprep_cab_mm = s_prep_cab_mm / s_elig_prep_any_mm_1564_ ;
 * p_elig_onprep_len_mm;			if s_elig_prep_any_mm_1564_ > 0 then p_elig_onprep_len_mm = s_prep_len_mm / s_elig_prep_any_mm_1564_ ;
 
+if s_prep_any_mm_1564 gt 0 then do;
 * p_1564mm_oncab;				p_1564mm_oncab=0; if s_prep_any_mm_1564 > 0 then p_1564mm_oncab =   max(s_prep_cab_mm, 0) / s_prep_any_mm_1564;
 * p_1564mm_onlen;				p_1564mm_onlen=0; if s_prep_any_mm_1564 > 0 then p_1564mm_onlen =   max(s_prep_len_mm, 0) / s_prep_any_mm_1564 ;
 * p_1564mm_onoral;				p_1564mm_onoral=0; if s_prep_any_mm_1564 > 0 then p_1564mm_onoral =   max(s_prep_oral_mm, 0) / s_prep_any_mm_1564 ;
-
+end;
 
 * n_prep_any_mm;				n_prep_any_mm = s_prep_any_mm_1564 * sf;
 * n_prep_oral_mm;				n_prep_oral_mm = s_prep_oral_mm * sf;
 * n_prep_cab_mm;				n_prep_cab_mm = s_prep_cab_mm * sf;
 * n_prep_len_mm;				n_prep_len_mm = s_prep_len_mm * sf;
-
 
 * n_prep_ever_mm;				n_prep_ever_mm = s_prep_any_ever_mm * sf;
 * p_prep_any_ever_mm;			if  s_alive1564mm > 0 then p_prep_any_ever_mm = s_prep_any_ever_mm / s_alive1564mm;
@@ -420,6 +420,7 @@ hivrel_death_rate	 n_death_hivrel;
 ; 
 run;
 
+
 proc sort data=y1;by run option;run;
 
 proc means;var dcost dcost1 dcost2;where option=5 and cald=2036;run;
@@ -434,6 +435,9 @@ where option=5 and 2026 le cald lt 2046;run;
 
 proc means n p50 mean p5 p95 lclm uclm; var n_death_hivrel;where option=0 and 2026 le cald lt 2076;run;
 proc means n p50 mean p5 p95 lclm uclm; var n_death_hivrel;where option=5 and 2026 le cald lt 2076;run;
+
+
+
 
 
 proc freq;table prevalence1549_;where option=0 and cald=2026;run;
