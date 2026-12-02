@@ -967,17 +967,19 @@ label median_n_prep_cab_start_4 = "Number starting CAB-LA when both oral and CAB
 label median_n_prep_oral_start_1 = "Number starting oral PrEP when only oral available (Op 1)";
 label median_n_prep_cab_start_2 = "Number starting CAB-LA when only CAB-LA available (Op 2)";
 
-series  x=cald y=median_n_prep_oral_start_4/	lineattrs = (color=green thickness = 2);
-band    x=cald lower=p5_n_prep_oral_start_4 	upper=p95_n_prep_oral_start_4  / transparency=0.9 fillattrs = (color=green) legendlabel= "Model 90% range";
+series  x=cald y=median_n_prep_oral_start_5/	lineattrs = (color=green thickness = 2);
+band    x=cald lower=p5_n_prep_oral_start_5 	upper=p95_n_prep_oral_start_5  / transparency=0.9 fillattrs = (color=green) legendlabel= "Model 90% range";
 
-series  x=cald y=median_n_prep_cab_start_4/	lineattrs = (color=red thickness = 2);
-band    x=cald lower=p5_n_prep_cab_start_4 	upper=p95_n_prep_cab_start_4  / transparency=0.9 fillattrs = (color=red) legendlabel= "Model 90% range";
+series  x=cald y=median_n_prep_cab_start_5/	lineattrs = (color=red thickness = 2);
+band    x=cald lower=p5_n_prep_cab_start_5 	upper=p95_n_prep_cab_start_5  / transparency=0.9 fillattrs = (color=red) legendlabel= "Model 90% range";
 
+/*
 series  x=cald y=median_n_prep_oral_start_1/	lineattrs = (color=green thickness = 2 pattern=dash);
 band    x=cald lower=p5_n_prep_oral_start_1 	upper=p95_n_prep_oral_start_1  / transparency=0.9 fillattrs = (color=green) legendlabel= "Model 90% range";
 
 series  x=cald y=median_n_prep_cab_start_2/	lineattrs = (color=red thickness = 2 pattern=dash);
 band    x=cald lower=p5_n_prep_cab_start_2 	upper=p95_n_prep_cab_start_2  / transparency=0.9 fillattrs = (color=red) legendlabel= "Model 90% range";
+*/
 run;quit;
 
 ods rtf close;
