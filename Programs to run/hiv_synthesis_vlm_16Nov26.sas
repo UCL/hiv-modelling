@@ -2587,7 +2587,7 @@ who may be dead and hence have caldate{t} missing;
 	end;
 
 
-***Options 12-16: 20% reduction in treatment availability;
+***Options 12-17: 20% reduction in treatment availability;
 *rate_int_choice sampled at the outset from 0.001, 0.004, 0.008, 0.012;
 
  	*Option 12: No VLM;
@@ -23377,6 +23377,8 @@ data r1 ; set a ;
 *    Option 11;
 data r1 ; set a ;
 %run_update_r1(&year_interv,&year_interv+50,11);
+
+/*
 *    Option 12;
 data r1 ; set a ;
 %run_update_r1(&year_interv,&year_interv+50,12);
@@ -23395,7 +23397,7 @@ data r1 ; set a ;
 *    Option 17;
 data r1 ; set a ;
 %run_update_r1(&year_interv,&year_interv+50,17);
-
+*/
 
 
 
