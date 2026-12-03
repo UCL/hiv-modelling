@@ -16,57 +16,20 @@ proc freq data=b.l_alimatravir;table option;run;
 data b;
 set b.l_alimatravir;
 
-p_onart_vl1000_all = .;
+	*Extra outputs;
+	log_gender_r_newp  = log(gender_r_newp);
+	loggender_r_newp = log(gender_r_newp+0.0001);
 
-
-
-* NB: note lines below, because variable names cannot end with a number;
-n_sw_1564_ = n_sw_1564;*VCFeb2023;
-n_not_on_art_cd4050_ = n_not_on_art_cd4050;*VCFeb2023;
-n_not_on_art_cd450200_ = n_not_on_art_cd450200;*VCFeb2023;
-n_not_on_art_cd4200350_ = n_not_on_art_cd4200350;*VCFeb2023;
-n_not_on_art_cd4350500_ = n_not_on_art_cd4350500;*VCFeb2023;
-n_not_on_art_cd4ge500_  = n_not_on_art_cd4ge500;*VCFeb2023;
-
-prevalence1549_ = prevalence1549;
-incidence1549_ = incidence1549;
-incidence1564_ = incidence1564;
-
-p_onart_vl1000_ = p_onart_vl1000;
-p_onart_vl1000_1524_ = p_onart_vl1000_1524;*VCFeb2023;
-p_vl1000_ = p_vl1000;
-p_vg1000_ = p_vg1000;
-prevalence_vg1000_ = prevalence_vg1000;
-n_w1524_newp_ge1_ = n_w1524_newp_ge1;
-p_newp_ge1_ = p_newp_ge1 ;
-p_newp_ge5_ = p_newp_ge5 ;
-p_1524_newp_ge1_ = p_1524_newp_ge1;
-
-p_diag_m1524_ = p_diag_m1524;
-p_diag_w1524_ = p_diag_w1524;
-
-n_new_inf1549_ = n_new_inf1549;
-n_everpregn_w1524_ = n_everpregn_w1524;
-n_everpregn_hiv_w1524_ = n_everpregn_hiv_w1524;
-
-*Shorten variable names;
-p_on_artexp_w1524evpreg = p_onart_artexp_w1524evpreg;
-n_hivnegw_sdpartoffart = n_hivnegw_sdpartneroffart;
-
-*Extra outputs;
-log_gender_r_newp  = log(gender_r_newp);
-loggender_r_newp = log(gender_r_newp+0.0001);
-
-logw15r = log(w15r+0.0001);
-logw25r = log(w25r+0.0001);
-logw35r = log(w35r+0.0001);
-logw45r = log(w45r+0.0001);
-logw55r = log(w55r+0.0001);
-logm15r = log(m15r+0.0001);
-logm25r = log(m25r+0.0001);
-logm35r = log(m35r+0.0001);
-logm45r = log(m45r+0.0001);
-logm55r = log(m55r+0.0001);
+	logw15r = log(w15r+0.0001);
+	logw25r = log(w25r+0.0001);
+	logw35r = log(w35r+0.0001);
+	logw45r = log(w45r+0.0001);
+	logw55r = log(w55r+0.0001);
+	logm15r = log(m15r+0.0001);
+	logm25r = log(m25r+0.0001);
+	logm35r = log(m35r+0.0001);
+	logm45r = log(m45r+0.0001);
+	logm55r = log(m55r+0.0001);
 
 run;
 
