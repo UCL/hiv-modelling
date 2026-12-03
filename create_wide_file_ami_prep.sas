@@ -314,8 +314,8 @@ s_alive = s_alive_m + s_alive_w ;
 
 /* hiv */
 * n_hiv;						n_hiv = s_hivge15 * sf;
-* n_hiv1549;					n_hiv1549 = s_hiv1549 * sf;
-* n_hiv1564;					n_hiv1564 = s_hiv1564 * sf;
+* n_hiv1549_;					n_hiv1549_ = s_hiv1549 * sf;
+* n_hiv1564_;					n_hiv1564_ = s_hiv1564 * sf;
 * n_hiv1549w;					n_hiv1549w = s_hiv1549w * sf;
 * n_hiv1564w;					n_hiv1564w = s_hiv1564w * sf;
 * n_hiv1549m;					n_hiv1549m = s_hiv1549m * sf;
@@ -364,8 +364,8 @@ s_alive = s_alive_m + s_alive_w ;
 * incidence1549_;				incidence1549_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);			* per 100 py;
 * incidence1549w;				incidence1549w = 100 * (s_primary1549w * 4) / (s_alive1549_w  - s_hiv1549w  + s_primary1549w);
 * incidence1549m;				incidence1549m = 100 * (s_primary1549m * 4) / (s_alive1549_m  - s_hiv1549m  + s_primary1549m);
-* incidence1564;                incidence1564 = 100 * (s_primary * 4) / (s_alive1564  - s_hiv1564  + s_primary);
-* incidence1524;				incidence1524 = 100 * ( (s_primary1519w + s_primary2024w + s_primary1519m + s_primary2024m) * 4) / 
+* incidence1564_;               incidence1564_ = 100 * (s_primary * 4) / (s_alive1564  - s_hiv1564  + s_primary);
+* incidence1524_;				incidence1524_ = 100 * ( (s_primary1519w + s_primary2024w + s_primary1519m + s_primary2024m) * 4) / 
 									(s_ageg1519w + s_ageg2024w + s_ageg1519m + s_ageg2024m - s_hiv1519w - s_hiv2024w  - s_hiv1519m - s_hiv2024m 
 										+ s_primary1519w + s_primary2024w+ s_primary1519m + s_primary2024m);
 * incidence1524w;				incidence1524w = 100 * ( (s_primary1519w + s_primary2024w) * 4) / 
@@ -487,6 +487,10 @@ s_alive = s_alive_m + s_alive_w ;
 * n_vmmc1549_;					n_vmmc1549_ = s_vmmc1549m * 4 * sf;
 * p_vmmc;						p_vmmc = s_vmmc / s_alive_m ;
 * p_vmmc_1549m;					p_vmmc_1549m = s_vmmc1549m / s_ageg1549m ;
+
+
+/* dalys */
+* QUERY - add daly outputs here? or are they above? ;
 
 
 /* costs */
@@ -650,11 +654,11 @@ keep
 
 run cald option
 n_alive n_alive_w n_alive_m p_hard_reach 
-n_hiv n_hiv1549 n_hiv1564 n_hiv1549w n_hiv1564w n_hiv1549m n_hiv1564m
+n_hiv n_hiv1549_ n_hiv1564_ n_hiv1549w n_hiv1564w n_hiv1549m n_hiv1564m
 gender_r_newp p_newp_ge1_ p_newp_ge5_ av_newp_ge1_ av_newp_ge1_non_sw p_newp_ge1_age1549_ p_m_newp_ge1_age1549_ p_w_newp_ge1_age1549_ p_1524_newp_ge1_ p_ep
 prevalence1549_ prevalence1549m prevalence1549w prevalence15pl prevalence1524w prevalence1524m prevalence_sw prevalence_hiv_preg prevalence_vg1000_ prevalence_vg1000_1549_
 n_infection n_infection_incl_mtct n_new_inf1549m n_new_inf1549w n_new_inf1549_ 
-incidence1549_ incidence1549w incidence1549m incidence1564 incidence1524 incidence1524w incidence1524m incidence_sw
+incidence1549_ incidence1549w incidence1549m incidence1564_ incidence1524_ incidence1524w incidence1524m incidence_sw
 n_death n_death_hiv n_death_hiv_w n_death_hiv_m n_dead_hivrel_onart aids_death_rate death_rate_onart death_rate_hiv death_rate_hiv_w death_rate_hiv_m
 n_give_birth_w_hiv p_w_giv_birth_this_per n_mtct n_birth_with_inf_child p_mtct_birth p_mtct_breastfeeding p_mtct
 n_tested n_tested_m n_tested_w n_tested_sw p_tested p_tested_incl_self p_tested_past_year_1549m p_tested_past_year_1549w n_self_tested test_prop_positive
