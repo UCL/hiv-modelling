@@ -55,70 +55,41 @@ proc sort;by cald option ;run;
 
 *INCLUDE ONLY STOCK VARIABLE AND VARIABLES THAT WE WANT TO GRAPH;
 %let var =  
-/* demography */
-n_alive n_alive_m n_alive_w 
-/*n_alive_1014m n_alive_1524m n_alive_1524w n_alive_2549m n_alive_2549w n_alive0_ n_alive_014_ 	n_alive_1524_	 n_alive_2564_		n_alive_65pl*/
-/* hiv */
-n_hivge15m n_hivge15w n_hiv1524m n_hiv1524w n_hiv2549m n_hiv2549w n_hiv_sw
-prevalence1549m prevalence1549w
-prevalence1549_ prevalence_sw prevalence_hiv_preg prevalence1549preg prevalence1524preg prevalence_vg1000_  incidence1549_ incidence1549m incidence1549w incidence1564_ 
-incidence1524w incidence1524m incidence2534w incidence2534m incidence3544w incidence3544m incidence4554w incidence4554m 
-incidence5564w incidence5564m incidence_sw 
-n_new_inf1549_ n_new_inf1524m	n_new_inf1524w  n_new_inf2549m  n_new_inf2549w	
-/* testing */
-p_tested_past_year_1549m p_tested_past_year_1549w 
-n_tested n_tested_m n_tested_w n_tested_sw n_tested_as_sw n_tested_swprog n_tested_anc 
-n_tested_m_sympt n_tested_w_sympt n_tested_m_sympt_test n_tested_w_sympt_test
-n_tested_m_circ n_tested_symptoms_not_hiv n_tested_w_non_anc n_tested_w_labdel n_tested_w_pd
-n_tested_tb n_tested_general n_tested_startprep n_tested_onprep n_tested_rsprep n_tested_prep
-n_tested1st_anc n_tested1st_labdel n_tested1st_pd n_tested_anc_prevdiag
-n_self_tested 	n_self_tested_m  n_self_tested_w  n_tested_due_to_st	
-/* 95s */
-p_diag  		p_diag_w   		p_diag_m		p_diag_m1524_ 		p_diag_w1524_		p_diag_all_sw		p_diag_sw	
-p_onart_diag	p_onart_diag_w	p_onart_diag_m	p_onart_diag_1524_	p_onart_diag_w1524_	p_onart_diag_sw		   
-/* vmmc */
-p_mcirc_1549m	p_mcirc_1049m	n_new_vmmc1549m 	n_new_vmmc1049m  n_new_vmmc1014m	n_new_birth_circ n_new_mcirc n_new_mcirc_1549m 	n_new_mcirc_1049m
-p_vmmc_1549m	p_vmmc_1049m
-/* sw */
-n_sw_1564_		prev_sti_sw  
-prop_w_1549_sw	prop_w_ever_sw 	prop_sw_hiv 	
-n_sw_program_visit 
-prop_sw_program_visit n_diag_progsw n_diag_sw
-/* prep */
-prop_w_1524_onprep  p_w1524newpge1_onprep prop_1564_onprep 	
-n_prep n_prep_1524w n_prep_ever
-n_init_prep_oral_1524w	n_init_prep_oral_sw		n_init_prep_oral_sdc	n_init_prep_oral_plw
-n_init_prep_cab_1524w	n_init_prep_cab_sw		n_init_prep_cab_sdc		n_init_prep_cab_plw
-n_init_prep_len_1524w	n_init_prep_len_sw		n_init_prep_len_sdc		n_init_prep_len_plw
-n_init_prep_ami_1524w	n_init_prep_ami_sw		n_init_prep_ami_sdc		n_init_prep_ami_plw
-n_prep_oral_1524w 		n_prep_oral_sw			n_prep_oral_sdc			n_prep_oral_plw
-n_prep_cab_1524w		n_prep_cab_sw			n_prep_cab_sdc			n_prep_cab_plw
-n_prep_len_1524w		n_prep_len_sw			n_prep_len_sdc			n_prep_len_plw
-n_prep_ami_1524w		n_prep_ami_sw			n_prep_ami_sdc			n_prep_ami_plw
-
-n_hivneg_sdpartner n_hivneg_sdpartneroffart n_hivnegw_sdpartner n_hivnegw_sdpartoffart
-n_not_on_art_cd4050_ n_not_on_art_cd450200_ n_not_on_art_cd4200350_ n_not_on_art_cd4350500_ n_not_on_art_cd4ge500_ 
-n_asympt_Undiag n_asympt_diagoffart n_asympt_diagonart n_sympt_notaids n_sympt_aids
-n_birth n_give_birth_w_hiv p_w_giv_birth_this_per 
-n_w1524_newp_ge1_ p_newp_ge1_ p_newp_ge5_ p_1524_newp_ge1_ p_ep p_m_npge1_ p_w_npge1_ p_w1524_npge1_ p_sw_npge1_
-log_gender_r_newp  
-n_pmtct
-p_anc 
-n_diagnosed n_diag_anc n_diag_labdel n_diag_pd n_diag_sympt n_diag_self_test
-test_prop_positive test_proppos_sympt
-p_inf_vlsupp  p_inf_newp  p_inf_ep  p_inf_diag  p_inf_naive  p_inf_primary
-mtct_prop 	
-n_cm n_vm p_vm_ly_onart n_pcp_p
-p_ai_no_arv_c_nnm 				p_artexp_diag  
-p_efa 	p_taz		p_ten 	p_zdv	p_dol	p_3tc 	p_lpr 	p_nev 
-p_onart_vl1000_   p_onart_vl1000_1524_ p_vl1000_ 	p_vg1000_ 	p_vg1000_all	
-p_onart_vl1000_all	p_onart p_onart_m 	p_onart_w  p_onart_w1524_ p_onart_1524_ p_onart_sw
-p_onart_artexp 	p_onart_artexp_m 	p_onart_artexp_w 	p_onart_artexp_1524_ 	p_onart_artexp_sw 	p_on_artexp_w1524evpreg
-p_onart_vl1000_w				p_onart_vl1000_m  p_onart_vl1000_w1524evpr logm15r logm25r logm35r logm45r logm55r logw15r logw25r logw35r logw45r logw55r 
-n_onart 		n_onart_m	n_onart_w n_onart_1524_ n_art_start_y
-n_total_yllag 	n_dyll_GBD
-
-
+n_alive n_alive_w n_alive_m p_hard_reach 
+n_hiv n_hiv1549_ n_hiv1564_ n_hiv1549w n_hiv1564w n_hiv1549m n_hiv1564m
+gender_r_newp p_newp_ge1_ p_newp_ge5_ av_newp_ge1_ av_newp_ge1_non_sw p_newp_ge1_age1549_ p_m_newp_ge1_age1549_ p_w_newp_ge1_age1549_ p_1524_newp_ge1_ p_ep
+prevalence1549_ prevalence1549m prevalence1549w prevalence15pl prevalence1524w prevalence1524m prevalence_sw prevalence_hiv_preg prevalence_vg1000_ prevalence_vg1000_1549_
+n_infection n_infection_incl_mtct n_new_inf1549m n_new_inf1549w n_new_inf1549_ 
+incidence1549_ incidence1549w incidence1549m incidence1564_ incidence1524_ incidence1524w incidence1524m incidence_sw
+n_death n_death_hiv n_death_hiv_w n_death_hiv_m n_dead_hivrel_onart aids_death_rate death_rate_onart death_rate_hiv death_rate_hiv_w death_rate_hiv_m
+n_give_birth_w_hiv p_w_giv_birth_this_per n_mtct n_birth_with_inf_child p_mtct_birth p_mtct_breastfeeding p_mtct
+n_tested n_tested_m n_tested_w n_tested_sw p_tested p_tested_incl_self p_tested_past_year_1549m p_tested_past_year_1549w n_self_tested test_prop_positive
+p_diag p_diag_w p_diag_m p_diag_sw prop_diag_infection_1yr
+n_onart n_onart_w n_onart_m p_onart p_onart_w p_onart_m p_onart_sw p_onart_diag p_onart_diag_w p_onart_diag_m p_onart_diag_sw n_art_initiation n_restart
+n_adc n_pcp_p n_cd4_lt200_ n_cd4_lt50_
+p_onart_vl1000_ p_onart_vl1000_w p_onart_vl1000_m p_onart_vl1000_sw p_vl1000_art_12m p_vl1000_art_12m_onart
+p_vg1000_ p_vl1000_ p_vg1000_w p_vl1000_w p_vg1000_m p_vl1000_m p_diag_vl1000_
+n_sw_1564_ n_sw_1549_ prop_w_1549_sw prop_w_1564_sw prop_w_ever_sw prop_sw_program_visit
+n_mcirc1549_ p_mcirc p_mcirc_1549m n_vmmc1549_ p_vmmc p_vmmc_1549m
+/* costs on this line */ cost dcost dcost_per_person
+n_prep_any n_prep_oral n_prep_cab n_prep_len n_prep_ami n_prep_ever n_prep_w_1524_
+prop_1564_onprep prop_1564m_onprep prop_1564w_onprep prop_1549_onprep prop_w_1524_onprep prop_sw_onprep prop_1564_hivneg_onprep prop_hivneg_onprep 
+prop_prep_oral prop_prep_cab prop_prep_len prop_prep_ami p_prep_newp p_prep_any_ever
+n_prep_any_start n_prep_oral_start n_prep_cab_start n_prep_len_start n_prep_ami_start n_started_prep_any_hiv 
+n_started_prep_oral_hiv n_started_prep_cab_hiv n_started_prep_len_hiv n_started_prep_ami_hiv 
+n_start_restart_prep_oral n_start_restart_prep_cab n_start_restart_prep_len n_start_restart_prep_ami 
+n_start_rest_prep_oral_hiv n_start_rest_prep_cab_hiv n_start_rest_prep_len_hiv n_start_rest_prep_ami_hiv 
+n_start_restart_prep_oral_prim n_start_restart_prep_cab_prim n_start_restart_prep_len_prim n_start_restart_prep_ami_prim 
+n_prep_start_untested n_prep_start_untested_hpos n_prep_rest_untested n_prep_rest_untested_hpos
+inc_prep_any_start inc_prep_any_start_w inc_prep_any_start_m inc_prep_ami_start inc_prep_ami_start_w inc_prep_ami_start_m
+n_switch_prep_from_oral n_switch_prep_from_cab n_switch_prep_from_len n_switch_prep_from_ami n_switch_prep_to_oral n_switch_prep_to_cab n_switch_prep_to_len n_switch_prep_to_ami
+p_elig_prep p_prep_elig_past_year p_prep_elig_past_5year prop_elig_on_prep prop_elig_on_prep_ami p_elig_all_prep_criteria p_elig_prep_cri_hivneg p_elig_hivneg_onprep 
+p_prep_elig_onprep_oral p_prep_elig_onprep_cab p_prep_elig_onprep_len p_prep_elig_onprep_ami
+n_elig_prep_w_1524_ 
+p_newp_this_per_prep p_newp_prep p_newp_prep_hivneg n_prep_primary_prevented p_prep_primary_prevented
+n_hiv1_prep n_hiv1_prep_oral n_hiv1_prep_cab n_hiv1_prep_len n_hiv1_prep_ami p_hiv1_prep p_hiv1_prep_oral p_hiv1_prep_cab p_hiv1_prep_len p_hiv1_prep_ami 
+n_infected_on_prep_any n_infected_on_prep_oral n_infected_on_prep_cab n_infected_on_prep_len n_infected_on_prep_ami 
+incidence_prep_elig incidence_prep_elig_nu incidence_onprep
 ;
 run;
 
@@ -156,38 +127,9 @@ run;
 
 
 *We need the same number of simulations for each option;
-%let nfit=137;
+%let nfit=155;
 %option_(0);
 %option_(1);
-%option_(2);
-%option_(4);
-%option_(5);
-%option_(7);
-%option_(8);
-%option_(10);
-%option_(11);
-%option_(12);
-%option_(13);
-%option_(14);
-%option_(15);
-%option_(16);
-%option_(18);
-%option_(19);
-%option_(20);
-%option_(21);
-%option_(22);
-%option_(23);
-%option_(24);
-%option_(25);
-%option_(27);
-%option_(28);
-%option_(29);
-%option_(30);
-%option_(32);
-%option_(33);
-%option_(38);
-%option_(39);
-%option_(40);
 run;
 
 
