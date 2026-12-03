@@ -127,7 +127,7 @@ run;
 
 
 *We need the same number of simulations for each option;
-%let nfit=155;
+%let nfit=164;
 %option_(0);
 %option_(1);
 run;
