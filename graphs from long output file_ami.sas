@@ -92,7 +92,7 @@ proc sort;by cald option ;run;
 
 *INCLUDE ONLY STOCK VARIABLE AND VARIABLES THAT WE WANT TO GRAPH;
 %let var =  
-/* demographics */
+/* demography */
 n_alive n_alive_m n_alive_w 
 /*n_alive_1014m n_alive_1524m n_alive_1524w n_alive_2549m n_alive_2549w n_alive0_ n_alive_014_ 	n_alive_1524_	 n_alive_2564_		n_alive_65pl*/
 /* hiv */

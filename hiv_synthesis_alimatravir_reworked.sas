@@ -6745,21 +6745,23 @@ if t ge 4 and not missing(date_prep_first_intro) and caldate{t} ge date_prep_fir
 	if caldate{t}-infection = 0.25 and hivtest_type_1_init_prep_cab ne 1 and hivtest_type_1_init_prep_len ne 1 then eff_sens_vct = sens_primary_testtype3; 
 	* eff_sens_vct changed from sens_vct for lapr37;
 
-	*if prep_any_ever ne 1 and hiv=0 and tested=1 then do;
-	*it was tested_tm1=1 and hiv_tm1=0. Now changed to tested=1 and commented out hiv_tm1=0 because
-	we want people who are false negative to also start PrEP, this is the reason why hiv=0 is now commented out;
-
 	** QUERY - correct place for this code? ; * JAS Nov2026;  
 	* AP_27nov26: do we need to actually set tested=0 ? if they tested for another reason we would not want to over-write this ?;
-	* I think because it requires tested_prep_any_start=1 we are only overwriting it if they tested specifically to start prep - not if they tested for another reason;
+	* JAS 01dec26: I think because it requires tested_prep_any_start=1 we are only overwriting for people who would have tested specifically to start prep - 
+	not if they tested for another reason;
 	if prep_testing_policy=1 and tested_prep_any_start=1 then do;
 		tested=0; start_without_test=1;
 		dt_last_test=save_dt_last_test; ever_tested=save_ever_tested; 		date1test=save_date1test;
 		np_lasttest=save_np_lasttest; 	newp_lasttest=save_newp_lasttest;	newp_lasttest_tested_this_per=save_nltp;
 	end;
 
+	*if prep_any_ever ne 1 and hiv=0 and tested=1 then do;
+	*it was tested_tm1=1 and hiv_tm1=0. Now changed to tested=1 and commented out hiv_tm1=0 because
+	we want people who are false negative to also start PrEP, this is the reason why hiv=0 is now commented out;
+
 	if prep_any_ever ne 1 and (start_without_test=1 or (tested=1 and tested_due_to_self_test ne 1 and (hiv=0 or (hiv=1 and unisensprep > eff_sens_vct)))) then do;	
 	* starting PrEP for the first time ever;			*start_without_test and tested_due_to_self_test ne 1 conditions added JAS Nov2026;
+		* QUERY - check if we need to exclude tested_due_to_self_test here ;
 	 
 		if prep_any_willing=1 and hard_reach ne 1 then do; 
 			* person has tested explicitly to start PrEP;
@@ -21372,7 +21374,7 @@ if 15 <= age      and (death = . or caldate&j = death ) then do;
 	s_started_lencab_vmgt1000 + started_lencab_vmgt1000 ; s_started_lencab + started_lencab ; s_started_lencab_offart + started_lencab_offart;
 	s_offered_return_lencab_this_per + offered_return_lencab_this_per;
 
-	s_o_len_plw + o_len_plw ;  s_hiv_breastfeeding + hiv_breastfeeding;
+	s_o_len_plw + o_len_plw ;
 
 
 	/* *HYPERTENSION* */
@@ -21811,8 +21813,9 @@ if 15 <= age      and (death = . or caldate&j = death ) then do;
 	s_pregnant_onart_vl_vhigh + pregnant_onart_vl_vhigh ; s_pregnant_onart_vl_vvhigh + pregnant_onart_vl_vvhigh ; 
 	s_birth_with_inf_child + birth_with_inf_child ; s_child_with_resistant_hiv + child_with_resistant_hiv ; s_give_birth_with_hiv + give_birth_with_hiv ;
 	s_onart_birth_with_inf_child_res + onart_birth_with_inf_child_res ; s_onart_birth_with_inf_child + onart_birth_with_inf_child ;	 
-	s_breastfeeding + breastfeeding ; s_onart_breastfeeding	+ onart_breastfeeding; s_child_infected_breastfeeding + child_infected_breastfeeding;
-	 s_plw + plw;
+	s_breastfeeding + breastfeeding ; s_hiv_breastfeeding + hiv_breastfeeding ; s_onart_breastfeeding + onart_breastfeeding ; 
+	s_child_infected_breastfeeding + child_infected_breastfeeding ; 
+	s_plw + plw ;
 
 
 	/*circumcision*/
@@ -22980,7 +22983,7 @@ s_dol_pi_failed
 s_dead_dol_r_uvl2  s_second_vlg1000_first  s_second_vlg1000_first_dol_r 
 
 s_vl1000_onart_1524m  s_vl1000_onart_1524w  s_vl1000_1524m  s_vl1000_1524w 	 s_started_lencab_vmgt1000  s_started_lencab s_started_lencab_offart
-s_offered_return_lencab_this_per   s_o_len_plw   s_hiv_breastfeeding 
+s_offered_return_lencab_this_per   s_o_len_plw
 
 
 /* note s_ variables below are for up to age 80 */
@@ -23211,7 +23214,7 @@ s_want_no_more_children   s_pregnant_ntd  s_pregnant_vlg1000  s_pregnant_o_dol  
 s_pregnant_onart_vl_vhigh s_pregnant_onart_vl_vvhigh  
 s_birth_with_inf_child  s_child_with_resistant_hiv  s_give_birth_with_hiv   s_onart_birth_with_inf_child_res 
 s_onart_birth_with_inf_child     
-s_breastfeeding s_plw  s_onart_breastfeeding	s_child_infected_breastfeeding 
+s_breastfeeding s_hiv_breastfeeding s_onart_breastfeeding s_child_infected_breastfeeding s_plw
 
 /*circumcision*/
 s_mcirc  s_mcirc_1519m  s_mcirc_2024m  s_mcirc_2529m  s_mcirc_3034m  s_mcirc_3539m  s_mcirc_4044m  s_mcirc_4549m 
@@ -24193,7 +24196,7 @@ s_dol_pi_failed
 s_dead_dol_r_uvl2  s_second_vlg1000_first  s_second_vlg1000_first_dol_r 
 
 s_vl1000_onart_1524m  s_vl1000_onart_1524w  s_vl1000_1524m  s_vl1000_1524w 	 s_started_lencab_vmgt1000  s_started_lencab s_started_lencab_offart
-s_offered_return_lencab_this_per   s_o_len_plw   s_hiv_breastfeeding 
+s_offered_return_lencab_this_per   s_o_len_plw 
 
 
 /* note s_ variables below are for up to age 80 */
@@ -24424,7 +24427,7 @@ s_want_no_more_children   s_pregnant_ntd  s_pregnant_vlg1000  s_pregnant_o_dol  
 s_pregnant_onart_vl_vhigh s_pregnant_onart_vl_vvhigh  
 s_birth_with_inf_child  s_child_with_resistant_hiv  s_give_birth_with_hiv   s_onart_birth_with_inf_child_res 
 s_onart_birth_with_inf_child     
-s_breastfeeding s_plw  s_onart_breastfeeding	s_child_infected_breastfeeding 
+s_breastfeeding s_hiv_breastfeeding s_onart_breastfeeding s_child_infected_breastfeeding s_plw
 
 /*circumcision*/
 s_mcirc  s_mcirc_1519m  s_mcirc_2024m  s_mcirc_2529m  s_mcirc_3034m  s_mcirc_3539m  s_mcirc_4044m  s_mcirc_4549m 
@@ -25565,7 +25568,7 @@ s_dol_pi_failed
 s_dead_dol_r_uvl2  s_second_vlg1000_first  s_second_vlg1000_first_dol_r 
 
 s_vl1000_onart_1524m  s_vl1000_onart_1524w  s_vl1000_1524m  s_vl1000_1524w 	 s_started_lencab_vmgt1000  s_started_lencab s_started_lencab_offart
-s_offered_return_lencab_this_per   s_o_len_plw   s_hiv_breastfeeding 
+s_offered_return_lencab_this_per   s_o_len_plw 
 
 
 /* note s_ variables below are for up to age 80 */
@@ -25796,7 +25799,7 @@ s_want_no_more_children   s_pregnant_ntd  s_pregnant_vlg1000  s_pregnant_o_dol  
 s_pregnant_onart_vl_vhigh s_pregnant_onart_vl_vvhigh  
 s_birth_with_inf_child  s_child_with_resistant_hiv  s_give_birth_with_hiv   s_onart_birth_with_inf_child_res 
 s_onart_birth_with_inf_child     
-s_breastfeeding s_plw  s_onart_breastfeeding	s_child_infected_breastfeeding 
+s_breastfeeding s_hiv_breastfeeding s_onart_breastfeeding s_child_infected_breastfeeding s_plw
 
 /*circumcision*/
 s_mcirc  s_mcirc_1519m  s_mcirc_2024m  s_mcirc_2529m  s_mcirc_3034m  s_mcirc_3539m  s_mcirc_4044m  s_mcirc_4549m 
