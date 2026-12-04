@@ -2591,8 +2591,8 @@ set_in_options=.;
 
 		eff_rate_choose_stop_prep_len = rate_choose_stop_prep_len / 3 ;		*match to cab;
 		eff_prob_prep_len_b = prob_prep_len_b + 0.1;
-		eff_rate_test_startprep_any = rate_test_startprep_any * 2; 
-		eff_prob_prep_any_restart_choice = prob_prep_any_restart_choice * 2;
+		eff_rate_test_startprep_any = rate_test_startprep_any * 2.5; 
+		eff_prob_prep_any_restart_choice = prob_prep_any_restart_choice * 2.5;
 		
 		prep_oral_adh_sio = 0.9;
 		rate_choose_stop_prep_oral_sio = eff_rate_choose_stop_prep_oral;
@@ -2667,6 +2667,7 @@ else if caldate{t} >= (date_prep_vr_intro + dur_prep_vr_scaleup) and set_in_opti
 * PrEP preference between different modalities (oral, injectable, vaginal ring) based on beta distribution ;	
 * Individuals values for each PrEP type are currently independent of one another - we may want to correlate preferences for different types in future ;
 
+if oral_prep_parameters_sio ne 1 and cab_prep_parameters_sio ne 1 and len_prep_parameters_sio ne 1 then do;
 yy = rand('beta',pref_prep_cablen_beta_s1,5); * this is the preference for cab or len, whichever is available;
 
 if (caldate{t} = date_prep_oral_intro > . and age ge 15) or (age = 15 and caldate{t} >= date_prep_oral_intro > .) then do;
@@ -2706,6 +2707,7 @@ else if pref_prep_len > pref_prep_oral and pref_prep_len > pref_prep_vr then hig
 else if pref_prep_vr > pref_prep_oral and pref_prep_vr > max(pref_prep_cab, pref_prep_len) then highest_prep_pref=4;	* 4=preference for vaginal ring;			
 * lapr - encode no preference between types? / no type acceptable? ;
 
+end;
 
 * willingness to take prep if offered;
 

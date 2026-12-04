@@ -2,7 +2,7 @@
 libname a "C:\Users\Loveleen\UCL Dropbox\Loveleen bansi-matharu\hiv synthesis ssa unified program\output files\Mobile Men\";
 
 data a;
-set a.mm_30nov26; 
+set a.mm_02Dec26; 
 
 if run=. then delete; 
 
@@ -448,29 +448,11 @@ proc freq;table run;where high_prev=1 and option=0 and cald=2026;run;
 
 if run in (
 
-94160925
-167815355
-174915359
-378518763
-457337174 
-464406853 
-702627196
 )
 
 then delete;
 run;
 
-
-data y2;
-set y;
-
-/*
-proc freq;table p_elig_onprep_mm;where cald=2036 and option=5;run;
-*/
-if cald=2036 and p_elig_onprep_mm < 0.20 then low_prep_mm=1;
-proc freq;table low_prep_mm=1;run;
-
-proc freq;table run;where low_prep_mm;run;
 
 ***SCROLL DOWN TO PAST THE GRAPHS TO GENERATE WIDE DATASET;
 
@@ -488,7 +470,7 @@ set y;
 proc sort; by cald run ;run;
 data b;set b;count_csim+1;by cald ;if first.cald then count_csim=1;run;***counts the number of runs;
 proc means max data=b;var count_csim;run; ***number of runs - this is manually inputted in nfit below;
-%let nfit = 184;
+%let nfit = 56;
 %let year_end = 2045.00 ;
 run;
 proc sort;by cald option ;run;
@@ -951,10 +933,6 @@ series  x=cald y=median_p_elig_onprep_mm_7/	lineattrs = (color=black thickness =
 band    x=cald lower=p5_p_elig_onprep_mm_7 	upper=p95_p_elig_onprep_7  / transparency=0.9 fillattrs = (color=black) legendlabel= "Model 90% range";
 
 run;quit;
-
-proc freq;table median_p_elig_onprep_mm_2 median_p_elig_onprep_mm_3 median_p_elig_onprep_mm_4 median_p_elig_onprep_mm_5 median_p_elig_onprep_mm_6;
-where cald=2030;run;
-
 
 
 proc sgplot data=d; 
