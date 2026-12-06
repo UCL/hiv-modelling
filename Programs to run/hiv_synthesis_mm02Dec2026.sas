@@ -2667,7 +2667,7 @@ else if caldate{t} >= (date_prep_vr_intro + dur_prep_vr_scaleup) and set_in_opti
 * PrEP preference between different modalities (oral, injectable, vaginal ring) based on beta distribution ;	
 * Individuals values for each PrEP type are currently independent of one another - we may want to correlate preferences for different types in future ;
 
-if oral_prep_parameters_sio ne 1 and cab_prep_parameters_sio ne 1 and len_prep_parameters_sio ne 1 then do;
+*if oral_prep_parameters_sio ne 1 and cab_prep_parameters_sio ne 1 and len_prep_parameters_sio ne 1 then do;
 yy = rand('beta',pref_prep_cablen_beta_s1,5); * this is the preference for cab or len, whichever is available;
 
 if (caldate{t} = date_prep_oral_intro > . and age ge 15) or (age = 15 and caldate{t} >= date_prep_oral_intro > .) then do;
@@ -2707,7 +2707,7 @@ else if pref_prep_len > pref_prep_oral and pref_prep_len > pref_prep_vr then hig
 else if pref_prep_vr > pref_prep_oral and pref_prep_vr > max(pref_prep_cab, pref_prep_len) then highest_prep_pref=4;	* 4=preference for vaginal ring;			
 * lapr - encode no preference between types? / no type acceptable? ;
 
-end;
+*end;
 
 * willingness to take prep if offered;
 
