@@ -3923,7 +3923,7 @@ who may be dead and hence have caldate{t} missing;
 		* Introduce ami prep from 2028;
 		date_prep_ami_intro=2028;
 
-		* Select prep_any_strategy for all prep types;
+		* (A) Select prep_any_strategy for all prep types;
 		select (change_prep_any_strategy);
 			when (2) prep_any_strategy=20; * 20% runs: FSW;
 			when (3) prep_any_strategy=21; * 10% runs: FSW, MSM, PWID, PLW;
@@ -3931,7 +3931,7 @@ who may be dead and hence have caldate{t} missing;
 			otherwise;	* (1) 60% runs: no change;
 		end;
 
-		* Select future availability of ami prep (from 5 years after introduction);
+		* (B) Select future availability of ami prep (from 5 years after introduction);
 		select (change_prep_ami_avail);
 			when (1) rel_prep_ami_avail=1; 		* 70% runs: no change;
 			when (2) rel_prep_ami_avail=0.75;	* 10% runs: 25% reduction;
@@ -3940,7 +3940,7 @@ who may be dead and hence have caldate{t} missing;
 			otherwise rel_prep_ami_avail=1;		* default no change;
 		end;
 
-		* Select testing policy for prep;
+		* (C) Select testing policy for prep;
 		select (change_prep_testing_policy);
 			when (0) prep_testing_policy=0;		* 80% runs: continue existing testing policy (3-monthly rapid Ab test delivered by health worker);
 			when (1) prep_testing_policy=1;		* 20% runs: self-test is recommended but not required to start, continue or switch PrEP ;
