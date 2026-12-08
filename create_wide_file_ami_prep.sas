@@ -651,11 +651,11 @@ s_alive = s_alive_m + s_alive_w ;
 
 /* split options */
 
-** (A) prep_any_strategy;			* outputs: incidence, number of tests, number of self-tests, number on ami prep, total number on prep;
+** (A) prep_any_strategy;		* outputs: incidence, number of tests, number of self-tests, number on ami prep, total number on prep;
 
 ** (B) relative ami availability;
 
-** (C) testing policy;				* outputs: incidence, number of tests, number of self-tests, number on ami prep, total number on prep;
+** (C) testing policy;			* outputs: incidence, number of tests, number of self-tests, number on ami prep, total number on prep;
 * incidence1549_C0_;			if prep_testing_policy=0 then incidence1549_C0_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
 * incidence1549_C1_;			if prep_testing_policy=1 then incidence1549_C1_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
 
