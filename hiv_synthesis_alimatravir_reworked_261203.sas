@@ -914,7 +914,7 @@ and prep_any_willing = 1 and pref_prep_oral > pref_prep_cab / pref_prep_len and 
 * dur_prep_len_scaleup;			dur_prep_len_scaleup=5;						* Assume 5 years to scale up injectable len prep;
 
 * prob_prep_cab_b;				%sample_uniform(prob_prep_cab_b, 0.01 0.05 0.1 0.3);  
-* prob_prep_len_b;				%sample_uniform(prob_prep_len_b, 0.01 0.05 0.1 0.3);  
+* prob_prep_len_b;				%sample_uniform(prob_prep_len_b, 0.01 0.05 0.1 0.3);  	* note wider distribution and higher mean than _oral (uses 0.05 0.1);
 								* probability of starting cab or len PrEP in people (who are eligible and willing to take the specific prep) 
 								tested for HIV according to the base rate of testing;	
 * prob_prep_cab_restart_choice; %sample_uniform(prob_prep_cab_restart_choice, 0.05 0.10 0.20);
@@ -931,7 +931,7 @@ and prep_any_willing = 1 and pref_prep_oral > pref_prep_cab / pref_prep_len and 
 								rate_choose_stop_prep_len = rel_rate_choose_stop_prep_len * rate_choose_stop_prep_oral;
 								* dependent_on_time_step_length ;
 
-* cablen_extra_pref;			%sample_uniform(cablen_extra_pref,      0.5 0.7 1) ; 
+* cablen_extra_pref;			%sample_uniform(cablen_extra_pref,      0.5 0.7 1) ; 	* QUERY - wider spread? sample from same dist as ami? ;
 * pref_prep_cablen_beta_s1;		pref_prep_cablen_beta_s1 = pref_prep_oral_beta_s1 + cablen_extra_pref ; * tends to be more preference for inj ;
 
 * prep_cab_effect_inm_partner;	%sample_uniform(prep_cab_effect_inm_partner, 0.0 0.25 0.5 );				
@@ -1025,11 +1025,11 @@ end;
 
 * annual_testing_prep_ami;		annual_testing_prep_ami=0.25;	* frequency of HIV testing for people on MK-8527 PrEP (1=annual, 0.5= every 6 months, 0.25=every 3 months); 
 
-* rate_choose_stop_prep_ami; 	%sample_uniform(rel_rate_choose_stop_prep_ami, 0.2 0.33 0.67);
+* rate_choose_stop_prep_ami; 	%sample_uniform(rel_rate_choose_stop_prep_ami, 0.2 0.33 0.67);	* note higher on average than _len (0.2 0.33);
 								rate_choose_stop_prep_ami = rel_rate_choose_stop_prep_ami * rate_choose_stop_prep_oral;
 								* dependent_on_time_step_length ;
 
-* add_pref_prep_ami;			%sample_uniform(add_pref_prep_ami, 0.1 0.2 0.3);
+* add_pref_prep_ami;			%sample_uniform(add_pref_prep_ami, 0.1 0.2 0.3); 	* QUERY - wider spread? sample from same dist as cablen (currently 0.5 0.7 1)? ;
 * pref_prep_ami_beta_s1;		pref_prep_ami_beta_s1 = pref_prep_oral_beta_s1 + add_pref_prep_ami ; 		* assume ami is more preferable than daily oral pill;
 
 * prep_ami_effect_res_partner;	prep_ami_effect_res_partner=1;												* Relative effect, 1 = no effect. Initially no impact of resistant virus in partner on ami PrEP efficacy;	
@@ -2563,7 +2563,7 @@ data r&da1(drop=
 	circ_inc_15_19 circ_inc_rate
     circ_inc_rate_year_i circ_red_10_14 circ_red_20_30 circ_red_30_50 clinic_not_aw_int_frac
     cm_1stvis_return_vlmg1000 conc conc_ep condom_change_year_i condom_disrup_covid
-    continuous_prep_oral_ge1yr cotrim_disrup_covid cov_death_risk_mult crag_cd4_l100
+    cont_prep_oral_ge1yr cotrim_disrup_covid cov_death_risk_mult crag_cd4_l100
     crag_cd4_l200 crag_eff_prob_diag_l crag_measured_this_per_crypm crypm_base_prob_diag_l
     crypm_dead crypm_proph_crypm crypm_proph_dead crypm_tcur3m_cd4t0l100
     crypm_tcur3m_cd4t0l200 crypm_tcur6m_cd4t0l100 crypm_tcur6m_cd4t0l200 cum_ratio_newp_mw
@@ -2982,7 +2982,7 @@ data r&da1(drop=
     s_cd4_per2_art_int_100200 s_cd4_per2_art_int_lt100 s_cd4art_started_this_period
     s_cd4diag_diag_this_period s_ceb_w1524 s_ceb_w2534 s_ceb_w3544 s_ceb_w4549
     s_child_infected_breastfeeding s_child_with_resistant_hiv s_cl100 s_cl200 s_cl350 s_cl50
-    s_cm_this_per s_com_test s_continuous_prep_oral_ge1yr s_cost s_cost_3tc s_cost_ami s_cost_art_init
+    s_cm_this_per s_com_test s_cont_prep_oral_ge1yr s_cost s_cost_3tc s_cost_ami s_cost_art_init
     s_cost_avail_self_test s_cost_cab s_cost_child_hiv_at_child_inf s_cost_child_hiv_mo_art
     s_cost_circ s_cost_condom_dn s_cost_dar s_cost_dol s_cost_efa s_cost_isl s_cost_len
     s_cost_lencab_return s_cost_lpr s_cost_nev s_cost_non_aids_pre_death s_cost_ole
@@ -3914,25 +3914,25 @@ who may be dead and hence have caldate{t} missing;
 
 		* Select prep_any_strategy for all prep types;
 		select (change_prep_any_strategy);
-			when (2) prep_any_strategy=20; * FSW;
-			when (3) prep_any_strategy=21; * FSW, MSM, PWID, PLW;
-			when (4) prep_any_strategy=22; * FSW, MSM, PWID, PLW, AGYW;
-			otherwise;	* (1) = no change;
+			when (2) prep_any_strategy=20; * 20% runs: FSW;
+			when (3) prep_any_strategy=21; * 10% runs: FSW, MSM, PWID, PLW;
+			when (4) prep_any_strategy=22; * 10% runs: FSW, MSM, PWID, PLW, AGYW;
+			otherwise;	* (1) 60% runs: no change;
 		end;
 
 		* Select future availability of ami prep (from 5 years after introduction);
 		select (change_prep_ami_avail);
-			when (1) rel_prep_ami_avail=1; 		* no change;
-			when (2) rel_prep_ami_avail=0.75;	* 75%;
-			when (3) rel_prep_ami_avail=0.50;	* 50%;
-			when (4) rel_prep_ami_avail=0.25;	* 25%;
+			when (1) rel_prep_ami_avail=1; 		* 70% runs: no change;
+			when (2) rel_prep_ami_avail=0.75;	* 10% runs: 25% reduction;
+			when (3) rel_prep_ami_avail=0.50;	* 10% runs: 50% reduction;
+			when (4) rel_prep_ami_avail=0.25;	* 10% runs: 75% reduction;
 			otherwise rel_prep_ami_avail=1;		* default no change;
 		end;
 
 		* Select testing policy for prep;
 		select (change_prep_testing_policy);
-			when (0) prep_testing_policy=0;		* continue existing testing policy (3-monthly rapid Ab test delivered by health worker);
-			when (1) prep_testing_policy=1;		* self-test is recommended but not required to start, continue or switch PrEP ;
+			when (0) prep_testing_policy=0;		* 80% runs: continue existing testing policy (3-monthly rapid Ab test delivered by health worker);
+			when (1) prep_testing_policy=1;		* 20% runs: self-test is recommended but not required to start, continue or switch PrEP ;
 			otherwise prep_testing_policy=0;	* default no change;
 		end;
 
@@ -7236,7 +7236,7 @@ if prep_len = 1 then prep_len_ever=1;
 if prep_ami = 1 then prep_ami_ever=1;
 if prep_any = 1 then prep_any_ever=1;
 
-* note that restart means restarting after stopping due to choice, not continuation of risk informed prep becuase there is a new period pf risk;
+* note that restart means restarting after stopping due to choice, not continuation of risk informed prep becuase there is a new period of risk;
 * QUERY - add restart due to eligibility? or as separate output? ;
 start_restart_prep_oral = 0;	if caldate{t} = prep_oral_first_start_date or	caldate{t} = prep_oral_restart_date_choice 	then start_restart_prep_oral = 1;
 start_restart_prep_cab = 0; 	if caldate{t} = prep_cab_first_start_date or 	caldate{t} = prep_cab_restart_date_choice 	then start_restart_prep_cab = 1;
@@ -18195,13 +18195,12 @@ if time_hiv_len ge 1 then hiv_len_ge12m = 1;
 
 *Adherence to oral PrEP at time of infection;
 if caldate&j = infection > . then do;
-
-
-* ts1m: note that when ts1m primary infection lasts 1 month ;
-inf_prep_adhg80 =0;	if prep_oral=1 and        adh gt 0.8	then inf_prep_adhg80 =primary;
-inf_prep_adh5080=0;	if prep_oral=1 and 0.5 lt adh le 0.8	then inf_prep_adh5080=primary;
-inf_prep_adhl50 =0;	if prep_oral=1 and  .  lt adh le 0.5	then inf_prep_adhl50 =primary;
+	* ts1m: note that when ts1m primary infection lasts 1 month ;
+	inf_prep_adhg80 =0;	if prep_oral=1 and        adh gt 0.8	then inf_prep_adhg80 =primary;
+	inf_prep_adh5080=0;	if prep_oral=1 and 0.5 lt adh le 0.8	then inf_prep_adh5080=primary;
+	inf_prep_adhl50 =0;	if prep_oral=1 and  .  lt adh le 0.5	then inf_prep_adhl50 =primary;
 end;
+
 *Adherence to oral PrEP;
 prep_adhg80 =0;	if prep_oral=1 and        adh gt 0.8	then prep_adhg80 =1;
 prep_adh5080=0;	if prep_oral=1 and 0.5 lt adh le 0.8	then prep_adh5080=1;
@@ -18435,8 +18434,6 @@ if infected_prep_any=1 and infected_prep_r_e=1 then hiv_prep_reason_3=1;
 if infected_prep_any=1 and infected_prep_no_r_e=1 then hiv_prep_reason_4=1;
 end;
 
-
-
 * so can calculate proportion of newp with person on prep;
 newp_prep_any = 0; 	if prep_any=1 then newp_prep_any=newp;
 newp_prep_oral = 0;	if prep_oral=1 then newp_prep_oral=newp;
@@ -18449,8 +18446,27 @@ if 0 <= caldate&j - date_most_recent_prep_any_elig < 1 then prep_any_elig_past_y
 if 0 <= caldate&j - date_most_recent_prep_any_elig < 3 then prep_any_elig_past_3year=1;
 if 0 <= caldate&j - date_most_recent_prep_any_elig < 5 then prep_any_elig_past_5year=1;
 
+* continuous prep use;			* does not include periods of ineligibility;
+cont_prep_oral_ge1yr=0; if prep_oral=1 and continuous_prep_oral_use >= 1 then cont_prep_oral_ge1yr=1;
+cont_prep_oral_ge5yr=0; if prep_oral=1 and continuous_prep_oral_use >= 5 then cont_prep_oral_ge5yr=1;
+cont_prep_oral_ge10yr=0; if prep_oral=1 and continuous_prep_oral_use >= 10 then cont_prep_oral_ge10yr=1;
 
-continuous_prep_oral_ge1yr=0; if prep_oral=1 and continuous_prep_oral_use >= 1 then continuous_prep_oral_ge1yr=1;
+cont_prep_cab_ge1yr=0; if prep_cab=1 and continuous_prep_cab_use >= 1 then cont_prep_cab_ge1yr=1;
+cont_prep_cab_ge5yr=0; if prep_cab=1 and continuous_prep_cab_use >= 5 then cont_prep_cab_ge5yr=1;
+cont_prep_cab_ge10yr=0; if prep_cab=1 and continuous_prep_cab_use >= 10 then cont_prep_cab_ge10yr=1;
+
+cont_prep_len_ge1yr=0; if prep_len=1 and continuous_prep_len_use >= 1 then cont_prep_len_ge1yr=1;
+cont_prep_len_ge5yr=0; if prep_len=1 and continuous_prep_len_use >= 5 then cont_prep_len_ge5yr=1;
+cont_prep_len_ge10yr=0; if prep_len=1 and continuous_prep_len_use >= 10 then cont_prep_len_ge10yr=1;
+
+cont_prep_ami_ge1yr=0; if prep_ami=1 and continuous_prep_ami_use >= 1 then cont_prep_ami_ge1yr=1;
+cont_prep_ami_ge5yr=0; if prep_ami=1 and continuous_prep_ami_use >= 5 then cont_prep_ami_ge5yr=1;
+cont_prep_ami_ge10yr=0; if prep_ami=1 and continuous_prep_ami_use >= 10 then cont_prep_ami_ge10yr=1;
+
+cont_prep_any_ge1yr=0; if prep_any=1 and continuous_prep_any_use >= 1 then cont_prep_any_ge1yr=1;
+cont_prep_any_ge5yr=0; if prep_any=1 and continuous_prep_any_use >= 5 then cont_prep_any_ge5yr=1;
+cont_prep_any_ge10yr=0; if prep_any=1 and continuous_prep_any_use >= 10 then cont_prep_any_ge10yr=1;
+
 
 
 infected_ep_w=0; if gender=2 and infected_ep=1 then infected_ep_w=infected_ep;
@@ -19835,6 +19851,8 @@ if hiv ne 1 then do;
 	if gender=2 and 15 <= age < 50 and (prep_any ne 1 or adh < 0.8) then do;  susc_np_1549_w = newp + ep;   end;
 end;
 
+
+* total years on prep;
 if tot_yrs_prep_oral > 1  then tot_yrs_prep_oral_gt_1  = 1;
 if tot_yrs_prep_oral > 5  then tot_yrs_prep_oral_gt_5  = 1;
 if tot_yrs_prep_oral > 10 then tot_yrs_prep_oral_gt_10 = 1;
@@ -21092,7 +21110,7 @@ if 15 <= age      and (death = . or caldate&j = death ) then do;
 	s_pop_wide_tld_prep + pop_wide_tld_prep ;  s_tld_notest_notprepelig_pos + tld_notest_notprepelig_pos;   s_tld_notest_notprepelig_neg + tld_notest_notprepelig_neg; 
 	s_prep_any_elig_past_year + prep_any_elig_past_year ; s_prep_any_elig_past_3year + prep_any_elig_past_3year ; s_prep_any_elig_past_5year + prep_any_elig_past_5year ;
 	s_newp_prep_any + newp_prep_any ; s_newp_prep_oral + newp_prep_oral ; s_newp_prep_cab + newp_prep_cab ; s_newp_prep_len + newp_prep_len ; s_newp_prep_ami + newp_prep_ami ;     
-	s_continuous_prep_oral_ge1yr + continuous_prep_oral_ge1yr;
+	s_cont_prep_oral_ge1yr + cont_prep_oral_ge1yr;
 	s_newp_this_per_hivneg_m  +  newp_this_per_hivneg_m ; s_newp_this_per_hivneg_w +  newp_this_per_hivneg_w ;   
 	s_newp_this_per_hivneg_age1524w + newp_this_per_hivneg_age1524w  ;  s_newp_this_per_hivneg_sw +  newp_this_per_hivneg_sw ;  
 	s_newp_this_per_hivneg_m_prep + newp_this_per_hivneg_m_prep ;   s_newp_this_per_hivneg_w_prep +  newp_this_per_hivneg_w_prep  ;
@@ -22783,14 +22801,15 @@ s_prep_newp 	s_prep_newpg0  	s_prep_newpg1  	s_prep_newpg2  	s_prep_newpg3  	s_p
 s_newp_this_per_age1524w_onprep s_newp_this_per_age1524w  	s_prep_any_ever_w_1524  s_prep_any_ever_w
 s_test_gt_per1_on_prep_oral  s_test_gt_per1_on_prep_oral_pos  s_test_per1_on_prep_oral  s_test_per1_on_prep_oral_pos  
 
-s_prep_oral_past_year s_tot_yrs_prep_oral_gt_5  s_tot_yrs_prep_oral_gt_10   s_tot_yrs_prep_oral_gt_20
+s_prep_oral_past_year 
+s_tot_yrs_prep_oral_gt_5  	s_tot_yrs_prep_oral_gt_10   	s_tot_yrs_prep_oral_gt_20
 s_tot_yrs_prep_cab_gt_5  	s_tot_yrs_prep_cab_gt_10   		s_tot_yrs_prep_cab_gt_20
 s_tot_yrs_prep_len_gt_5  	s_tot_yrs_prep_len_gt_10   		s_tot_yrs_prep_len_gt_20
 s_tot_yrs_prep_ami_gt_5  	s_tot_yrs_prep_ami_gt_10   		s_tot_yrs_prep_ami_gt_20
 s_pop_wide_tld_prep	 		s_tld_notest_notprepelig_pos 	s_tld_notest_notprepelig_neg
 s_prep_any_elig_past_year 	s_prep_any_elig_past_3year  	s_prep_any_elig_past_5year 
 s_newp_prep_any 	s_newp_prep_oral 	s_newp_prep_cab 	s_newp_prep_len 	s_newp_prep_ami 
-s_continuous_prep_oral_ge1yr
+s_cont_prep_oral_ge1yr
 			
 s_pop_wide_tld_as_art
 
@@ -23996,14 +24015,15 @@ s_prep_newp 	s_prep_newpg0  	s_prep_newpg1  	s_prep_newpg2  	s_prep_newpg3  	s_p
 s_newp_this_per_age1524w_onprep s_newp_this_per_age1524w  	s_prep_any_ever_w_1524  s_prep_any_ever_w
 s_test_gt_per1_on_prep_oral  s_test_gt_per1_on_prep_oral_pos  s_test_per1_on_prep_oral  s_test_per1_on_prep_oral_pos  
 
-s_prep_oral_past_year s_tot_yrs_prep_oral_gt_5  s_tot_yrs_prep_oral_gt_10   s_tot_yrs_prep_oral_gt_20
+s_prep_oral_past_year 
+s_tot_yrs_prep_oral_gt_5  	s_tot_yrs_prep_oral_gt_10   	s_tot_yrs_prep_oral_gt_20
 s_tot_yrs_prep_cab_gt_5  	s_tot_yrs_prep_cab_gt_10   		s_tot_yrs_prep_cab_gt_20
 s_tot_yrs_prep_len_gt_5  	s_tot_yrs_prep_len_gt_10   		s_tot_yrs_prep_len_gt_20
 s_tot_yrs_prep_ami_gt_5  	s_tot_yrs_prep_ami_gt_10   		s_tot_yrs_prep_ami_gt_20
 s_pop_wide_tld_prep	 		s_tld_notest_notprepelig_pos 	s_tld_notest_notprepelig_neg
 s_prep_any_elig_past_year 	s_prep_any_elig_past_3year  	s_prep_any_elig_past_5year 
 s_newp_prep_any 	s_newp_prep_oral 	s_newp_prep_cab 	s_newp_prep_len 	s_newp_prep_ami 
-s_continuous_prep_oral_ge1yr
+s_cont_prep_oral_ge1yr
 
 s_pop_wide_tld_as_art
 
@@ -25368,14 +25388,15 @@ s_prep_newp 	s_prep_newpg0  	s_prep_newpg1  	s_prep_newpg2  	s_prep_newpg3  	s_p
 s_newp_this_per_age1524w_onprep s_newp_this_per_age1524w  	s_prep_any_ever_w_1524  s_prep_any_ever_w
 s_test_gt_per1_on_prep_oral  s_test_gt_per1_on_prep_oral_pos  s_test_per1_on_prep_oral  s_test_per1_on_prep_oral_pos  
 
-s_prep_oral_past_year s_tot_yrs_prep_oral_gt_5  s_tot_yrs_prep_oral_gt_10   s_tot_yrs_prep_oral_gt_20
+s_prep_oral_past_year 
+s_tot_yrs_prep_oral_gt_5  	s_tot_yrs_prep_oral_gt_10   	s_tot_yrs_prep_oral_gt_20
 s_tot_yrs_prep_cab_gt_5  	s_tot_yrs_prep_cab_gt_10   		s_tot_yrs_prep_cab_gt_20
 s_tot_yrs_prep_len_gt_5  	s_tot_yrs_prep_len_gt_10   		s_tot_yrs_prep_len_gt_20
 s_tot_yrs_prep_ami_gt_5  	s_tot_yrs_prep_ami_gt_10   		s_tot_yrs_prep_ami_gt_20
 s_pop_wide_tld_prep	 		s_tld_notest_notprepelig_pos 	s_tld_notest_notprepelig_neg
 s_prep_any_elig_past_year 	s_prep_any_elig_past_3year  	s_prep_any_elig_past_5year 
 s_newp_prep_any 	s_newp_prep_oral 	s_newp_prep_cab 	s_newp_prep_len 	s_newp_prep_ami 
-s_continuous_prep_oral_ge1yr
+s_cont_prep_oral_ge1yr
 			
 s_pop_wide_tld_as_art
 
