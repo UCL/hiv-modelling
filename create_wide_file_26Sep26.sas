@@ -2,7 +2,7 @@
 libname a "C:\Users\Loveleen\UCL Dropbox\Loveleen bansi-matharu\hiv synthesis ssa unified program\output files\VLM_2026\";
 
 data a;
-set a.vlm_11Nov26; 
+set a.vlm_16Nov26; 
 if run=. then delete; 
 
 proc sort;
@@ -128,6 +128,8 @@ dcost_prep_ac_adh = s_dcost_prep_ac_adh * sf * 4 / 1000; ***PrEP cost taking int
 dcost_sw_program = s_dcost_sw_program  * sf * 4 / 1000; 
 dcost_avail_self_test = dcost_avail_self_test * sf * 4/1000;
 
+dcost_dar_a = s_cost_dar_a * sf * 4 / 1000; 
+dcost_dol_a = s_cost_dol_a * sf * 4 / 1000; 
 
 dfullvis_cost = s_dfull_vis_cost * sf * 4 / 1000;
 dcost_circ = s_dcost_circ * sf * 4 / 1000; 
@@ -151,6 +153,8 @@ dcost = dart_cost_y + dadc_cost + dcd4_cost + dvl_cost + dvis_cost + dnon_tb_who
 
 dcost_clin_care = dart_cost_y + dadc_cost + dcd4_cost + dvl_cost + dvis_cost + dnon_tb_who3_cost + dcot_cost + dtb_cost +
 				  dres_cost + d_t_adh_int_cost + dswitchline_cost; 
+
+
 
 ***This reverses the discount (if needed);
 cost_clin_care = dcost_clin_care / discount;
@@ -314,7 +318,7 @@ sex_age_mixing_matrix_w	inc_risk_newp_mm;
 
 ;proc sort; by run;run;
 */
-***SAVE DATASET READY FOR ANALYSIS;data a.wide_vlm_11Nov26;;
+***SAVE DATASET READY FOR ANALYSIS;data a.wide_vlm_16Nov26;;
 merge   wide_outputs  /*wide_par*/ ;  
 by run;run;
 
