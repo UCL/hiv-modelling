@@ -931,8 +931,8 @@ and prep_any_willing = 1 and pref_prep_oral > pref_prep_cab / pref_prep_len and 
 								rate_choose_stop_prep_len = rel_rate_choose_stop_prep_len * rate_choose_stop_prep_oral;
 								* dependent_on_time_step_length ;
 
-* cablen_extra_pref;			%sample_uniform(cablen_extra_pref,      0.5 0.7 1) ; 	* QUERY - wider spread? sample from same dist as ami? ;
-* pref_prep_cablen_beta_s1;		pref_prep_cablen_beta_s1 = pref_prep_oral_beta_s1 + cablen_extra_pref ; * tends to be more preference for inj ;
+* add_pref_prep_cablen;			%sample_uniform(add_pref_prep_cablen, 0.1 0.5 0.9) ;			* changed distribution from (0.5 0.7 1) to match ami JAS 08Dec2026 ;
+* pref_prep_cablen_beta_s1;		pref_prep_cablen_beta_s1 = pref_prep_oral_beta_s1 + add_pref_prep_cablen ; 		* tends to be more preference for inj than daily oral;
 
 * prep_cab_effect_inm_partner;	%sample_uniform(prep_cab_effect_inm_partner, 0.0 0.25 0.5 );				
 * prep_len_effect_cam_partner;	%sample_uniform(prep_len_effect_cam_partner, 0.0 0.25 0.5 );				
@@ -1029,7 +1029,7 @@ end;
 								rate_choose_stop_prep_ami = rel_rate_choose_stop_prep_ami * rate_choose_stop_prep_oral;
 								* dependent_on_time_step_length ;
 
-* add_pref_prep_ami;			%sample_uniform(add_pref_prep_ami, 0.1 0.2 0.3); 	* QUERY - wider spread? sample from same dist as cablen (currently 0.5 0.7 1)? ;
+* add_pref_prep_ami;			%sample_uniform(add_pref_prep_ami, 0.1 0.5 0.9); 				* changed distribution from (0.1 0.2 0.3) to match len JAS 08Dec2026 ;
 * pref_prep_ami_beta_s1;		pref_prep_ami_beta_s1 = pref_prep_oral_beta_s1 + add_pref_prep_ami ; 		* assume ami is more preferable than daily oral pill;
 
 * prep_ami_effect_res_partner;	prep_ami_effect_res_partner=1;												* Relative effect, 1 = no effect. Initially no impact of resistant virus in partner on ami PrEP efficacy;	
@@ -2525,7 +2525,7 @@ data r&da1(drop=
     acc_test_5064_ acc_test_sw actdur_sw_0to3 actdur_sw_10to19 actdur_sw_3to5 actdur_sw_6to9
     actdur_sw_ov20 adc_dead adc_proph_adc adc_tcur3m_cd4t0l100 adc_tcur3m_cd4t0l200
     adc_tcur6m_cd4t0l100 adc_tcur6m_cd4t0l200 adclam_measured_this_per_adc add_eff_adh_nnrti
-    add_pref_prep_ami add_prep_any_uptake_sw adh_effect_of_meas_alert adh_ge80_uvl2
+    add_pref_prep_ami add_pref_prep_cablen add_prep_any_uptake_sw adh_effect_of_meas_alert adh_ge80_uvl2
     adh_ge80_uvl21 adh_ge80_uvl22 adh_hi adh_hi_a_zld_if_reg_op_116 adh_hi_m adh_hi_msm
     adh_hi_w adh_low adh_low_m adh_low_msm adh_low_w adh_lt80_tldsw adh_lt80_tldsw1
     adh_lt80_tldsw2 adh_lt80_uvl2 adh_lt80_uvl21 adh_lt80_uvl22 adh_med adh_med_m adh_med_msm
@@ -2549,7 +2549,7 @@ data r&da1(drop=
     art_tld_eod_disrup_covid artexp artexp_1524_ artexp_m artexp_msm artexp_pwid artexp_sw
     artexp_w artexp_w1524evpreg artexpoff artvis0_lower_adh base_rate_stop_sexwork
     base_rate_sw c_tox_tldsw c_tox_tldsw1 c_tox_tldsw2 c_tox_uvl2 c_tox_uvl21 c_tox_uvl22
-    cab_higher_potency cab_time_to_lower_threshold_g cablen_extra_pref cald cd4_100_yn
+    cab_higher_potency cab_time_to_lower_threshold_g cald cd4_100_yn
     cd4_200_yn cd4_before_int cd4_before_int_100200 cd4_before_int_lt100 cd4_g1_adc
     cd4_g1_crypm cd4_g1_dead cd4_g1_sbi cd4_g1_tb cd4_g1_who3 cd4_g2_adc cd4_g2_crypm
     cd4_g2_dead cd4_g2_sbi cd4_g2_tb cd4_g2_who3 cd4_g3_adc cd4_g3_crypm cd4_g3_dead
@@ -2564,21 +2564,11 @@ data r&da1(drop=
     circ_inc_rate_year_i circ_red_10_14 circ_red_20_30 circ_red_30_50 clinic_not_aw_int_frac
     cm_1stvis_return_vlmg1000 conc conc_ep condom_change_year_i condom_disrup_covid
     cont_prep_ami_ge1yr cont_prep_ami_ge5yr cont_prep_ami_ge10yr
-	cont_prep_any_ge1yr
-	cont_prep_cab_ge1yr
-	cont_prep_len_ge1yr
-	cont_prep_oral_ge1yr 
-
-s_cont_prep_oral_ge1yr		s_cont_prep_oral_ge5yr			s_cont_prep_oral_ge10yr
-s_cont_prep_cab_ge1yr		s_cont_prep_cab_ge5yr			s_cont_prep_cab_ge10yr
-s_cont_prep_len_ge1yr		s_cont_prep_len_ge5yr			s_cont_prep_len_ge10yr
-s_cont_prep_ami_ge1yr		s_cont_prep_ami_ge5yr			s_cont_prep_ami_ge10yr
-s_cont_prep_any_ge1yr		s_cont_prep_any_ge5yr			s_cont_prep_any_ge10yr
-
-
-
-
-cotrim_disrup_covid cov_death_risk_mult crag_cd4_l100
+	cont_prep_any_ge1yr cont_prep_any_ge5yr cont_prep_any_ge10yr
+	cont_prep_cab_ge1yr cont_prep_cab_ge5yr cont_prep_cab_ge10yr
+	cont_prep_len_ge1yr cont_prep_len_ge5yr cont_prep_len_ge10yr
+	cont_prep_oral_ge1yr cont_prep_oral_ge5yr cont_prep_oral_ge10yr
+	cotrim_disrup_covid cov_death_risk_mult crag_cd4_l100
     crag_cd4_l200 crag_eff_prob_diag_l crag_measured_this_per_crypm crypm_base_prob_diag_l
     crypm_dead crypm_proph_crypm crypm_proph_dead crypm_tcur3m_cd4t0l100
     crypm_tcur3m_cd4t0l200 crypm_tcur6m_cd4t0l100 crypm_tcur6m_cd4t0l200 cum_ratio_newp_mw
@@ -2997,7 +2987,13 @@ cotrim_disrup_covid cov_death_risk_mult crag_cd4_l100
     s_cd4_per2_art_int_100200 s_cd4_per2_art_int_lt100 s_cd4art_started_this_period
     s_cd4diag_diag_this_period s_ceb_w1524 s_ceb_w2534 s_ceb_w3544 s_ceb_w4549
     s_child_infected_breastfeeding s_child_with_resistant_hiv s_cl100 s_cl200 s_cl350 s_cl50
-    s_cm_this_per s_com_test s_cont_prep_oral_ge1yr s_cost s_cost_3tc s_cost_ami s_cost_art_init
+    s_cm_this_per s_com_test 
+	s_cont_prep_ami_ge1yr s_cont_prep_ami_ge5yr	s_cont_prep_ami_ge10yr
+	s_cont_prep_any_ge1yr s_cont_prep_any_ge5yr s_cont_prep_any_ge10yr
+	s_cont_prep_cab_ge1yr s_cont_prep_cab_ge5yr	s_cont_prep_cab_ge10yr
+	s_cont_prep_len_ge1yr s_cont_prep_len_ge5yr	s_cont_prep_len_ge10yr
+	s_cont_prep_oral_ge1yr s_cont_prep_oral_ge5yr s_cont_prep_oral_ge10yr
+	s_cost s_cost_3tc s_cost_ami s_cost_art_init
     s_cost_avail_self_test s_cost_cab s_cost_child_hiv_at_child_inf s_cost_child_hiv_mo_art
     s_cost_circ s_cost_condom_dn s_cost_dar s_cost_dol s_cost_efa s_cost_isl s_cost_len
     s_cost_lencab_return s_cost_lpr s_cost_nev s_cost_non_aids_pre_death s_cost_ole
@@ -23465,9 +23461,9 @@ prep_ami_efficacy	dur_prep_ami_scaleup	prob_prep_ami_b		rel_rate_choose_stop_pre
 higher_future_prep_oral_cov
 prep_cab_effect_inm_partner		cab_time_to_lower_threshold_g	incr_res_risk_cab_inf_3m
 prep_len_effect_cam_partner		len_time_to_lower_threshold_g	incr_res_risk_len_inf_3m
-cablen_extra_pref		pref_prep_cablen_beta_s1
+add_pref_prep_cablen	pref_prep_cablen_beta_s1
 change_prep_ami_avail	rel_prep_ami_avail
-pref_prep_ami_beta_s1	add_pref_prep_ami		prep_ami_effect_res_partner		prep_ami_adh_uplift
+add_pref_prep_ami		pref_prep_ami_beta_s1	prep_ami_effect_res_partner		prep_ami_adh_uplift
 prop_pep  pep_efficacy 
 
 rr_testing_female
@@ -24691,11 +24687,11 @@ run;
             'W55R', 'ZDV_POTENCY_P75', 'ZERO_3TC_ACTIVITY_M184', 'ZERO_TDF_ACTIVITY_K65R';
 
     %let _ami_extra_allowed =
-            'ADD_EFF_ADH_NNRTI', 'ADD_PREF_PREP_AMI', 'ADD_PREP_ANY_UPTAKE_SW',
+            'ADD_EFF_ADH_NNRTI', 'ADD_PREF_PREP_AMI', 'ADD_PREF_PREP_CABLEN', 'ADD_PREP_ANY_UPTAKE_SW',
             'ADH_EFFECT_OF_MEAS_ALERT', 'ADH_PATTERN', 'AMI_HIGHER_POTENCY',
             'ANNUAL_TESTING_PREP_AMI', 'ANNUAL_TESTING_PREP_CAB', 'ANNUAL_TESTING_PREP_LEN',
             'ANNUAL_TESTING_PREP_ORAL', 'AN_LIN_INCR_TEST', 'ART_INIT_DISRUP_COVID',
-            'BASE_RATE_STOP_SEXWORK', 'BASE_RATE_SW', 'CABLEN_EXTRA_PREF', 'CAB_HIGHER_POTENCY',
+            'BASE_RATE_STOP_SEXWORK', 'BASE_RATE_SW', 'CAB_HIGHER_POTENCY',
             'CAB_TIME_TO_LOWER_THRESHOLD_G', 'CHANGE_PREP_AMI_AVAIL', 'CHANGE_PREP_ANY_STRATEGY',
 			'CHANGE_PREP_TESTING_POLICY', 
             'CH_RISK_DIAG', 'CH_RISK_DIAG_NEWP', 'CIRC_INC_15_19', 'CIRC_INC_RATE',
@@ -26062,9 +26058,9 @@ prep_ami_efficacy	dur_prep_ami_scaleup	prob_prep_ami_b		rel_rate_choose_stop_pre
 higher_future_prep_oral_cov
 prep_cab_effect_inm_partner		cab_time_to_lower_threshold_g	incr_res_risk_cab_inf_3m
 prep_len_effect_cam_partner		len_time_to_lower_threshold_g	incr_res_risk_len_inf_3m
-cablen_extra_pref		pref_prep_cablen_beta_s1
+add_pref_prep_cablen	pref_prep_cablen_beta_s1
 change_prep_ami_avail	rel_prep_ami_avail
-pref_prep_ami_beta_s1	add_pref_prep_ami		prep_ami_effect_res_partner		prep_ami_adh_uplift
+add_pref_prep_ami		pref_prep_ami_beta_s1		prep_ami_effect_res_partner		prep_ami_adh_uplift
 prop_pep  pep_efficacy 
 
 rr_testing_female
