@@ -1,7 +1,4 @@
 
-** QUERY - remember to adapt the cost and visit logic for the six-month len injection. Also consider whether to prune the mutable lists, keeping only these: 
-	CHANGE_PREP_AMI_AVAIL, CHANGE_PREP_ANY_STRATEGY, CHANGE_PREP_TESTING_POLICY, D_HIV_EPI_MW, D_HIV_EPI_WM, DISCOUNT, HIGHER_FUTURE_PREP_ORAL_COV, INITIAL_PR_SWITCH_LINE, INITIAL_PROB_VL_MEAS_DONE, 
-	M15R to M55R, W15R to W55R, NON_HIV_TB_RISK, OPTION, POP_WIDE_TLD, PREP_ANY_STRATEGY, PROB_PREP_POP_WIDE_TLD, PROB_SBP_INCREASE	;
 * 3 nov 2026: removed set_in_options in code;
 * 2 nov 2026: made prob_prep_xxx_b independent of each other to reflect differing availability of each; 
 * 22nd Oct 2026: decided not to model ami tail initially ;
@@ -1369,17 +1366,17 @@ cost_prep_any_clinic_couns = 0.010; 					*Further clinic costs relating to adher
 cost_zdv_a=(0.068/4)*1.2; * chai 2022  ;
 cost_3tc_a=(0.012/4)*1.2; * jun 24 chai ;
 cost_ten_a=(0.021/4)*1.2; * jun 24 chai ;
-cost_taf = (0.018/4)*1.2;
 cost_nev_a=(0.027/4)*1.2; * chai 2017 market report - global fund price;   
+cost_dar_a=(0.210/4)*1.2;	
+cost_taf = (0.018/4)*1.2;		* QUERY - not used - remove? ;
 cost_efa_a=(0.019/4)*1.2; * chai 2022 - $62 for tle   ;
 cost_lpr_a=(0.152/4)*1.2;                     
-cost_taz_a=(0.133/4)*1.2;   * chai 2022 zl-taz 216 ;
+cost_taz_a=(0.133/4)*1.2;  * chai 2022 zl-taz 216 ;
 cost_dol_a=(0.009/4)*1.2;  * june 2024 chai - $42 for tld;
-cost_dar_a=(0.210/4)*1.2;	
 cost_cab_a = prep_cab_drug_cost ; * note that when cab used as treatment we use cost_cab_a rather than prep_cab_drug_cost;
 cost_len_a = prep_len_drug_cost ; * placeholder ;
+cost_ole_a = (0.030/4)*1.2; * placeholder;	* ole = oral weekly lenacapavir;
 cost_isl_a = (0.030/4)*1.2; * placeholder;  * isl = weekly islatravir;
-cost_ole_a = (0.030/4)*1.2; * placeholder; * ole = oral weekly lenacapavir;
 cost_ami_a = prep_ami_drug_cost;
 
 	* OTHER costs ;
