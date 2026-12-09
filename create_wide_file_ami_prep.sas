@@ -659,23 +659,23 @@ s_alive = s_alive_m + s_alive_w ;
 * incidence1549_C0_;			if prep_testing_policy=0 then incidence1549_C0_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
 * incidence1549_C1_;			if prep_testing_policy=1 then incidence1549_C1_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
 
-* n_tested_0_;					if prep_testing_policy=0 then n_tested_0_ = s_tested * 4 * sf ;	* QUERY - these were previously number tested per 3 months but are now annual;
-* n_tested_1_;					if prep_testing_policy=1 then n_tested_1_ = s_tested * 4 * sf ;	* QUERY - these were previously number tested per 3 months but are now annual;
+* n_tested_C0_;					if prep_testing_policy=0 then n_tested_C0_ = s_tested * 4 * sf ;	* QUERY - these were previously number tested per 3 months but are now annual;
+* n_tested_C1_;					if prep_testing_policy=1 then n_tested_C1_ = s_tested * 4 * sf ;	* QUERY - these were previously number tested per 3 months but are now annual;
 
-* n_self_tested_0_;				if prep_testing_policy=0 then n_self_tested_0_ = s_self_tested * 4 * sf ;	* QUERY - * 4? ;
-* n_self_tested_1_;				if prep_testing_policy=1 then n_self_tested_1_ = s_self_tested * 4 * sf ;	* QUERY - * 4? ;
+* n_self_tested_C0_;				if prep_testing_policy=0 then n_self_tested_C0_ = s_self_tested * 4 * sf ;	* QUERY - * 4? ;
+* n_self_tested_C1_;				if prep_testing_policy=1 then n_self_tested_C1_ = s_self_tested * 4 * sf ;	* QUERY - * 4? ;
 
-* n_prep_start_notest_0_;		if prep_testing_policy=0 and s_prep_start_notest > 0 then n_prep_start_notest_0_ = s_prep_start_notest * 4 * sf;
-* n_prep_start_notest_1_;		if prep_testing_policy=1 and s_prep_start_notest > 0 then n_prep_start_notest_1_ = s_prep_start_notest * 4 * sf;
+* n_prep_start_notest_C0_;		if prep_testing_policy=0 and s_prep_start_notest > 0 then n_prep_start_notest_C0_ = s_prep_start_notest * 4 * sf;
+* n_prep_start_notest_C1_;		if prep_testing_policy=1 and s_prep_start_notest > 0 then n_prep_start_notest_C1_ = s_prep_start_notest * 4 * sf;
 
-* n_prep_start_notest_pos_0_;	if prep_testing_policy=0 and s_prep_start_notest_hivpos > 0 then n_prep_start_notest_pos_0_ = s_prep_start_notest_hivpos * 4 * sf;
-* n_prep_start_notest_pos_1_;	if prep_testing_policy=1 and s_prep_start_notest_hivpos > 0 then n_prep_start_notest_pos_1_ = s_prep_start_notest_hivpos * 4 * sf;
+* n_prep_start_notest_pos_C0_;	if prep_testing_policy=0 and s_prep_start_notest_hivpos > 0 then n_prep_start_notest_pos_C0_ = s_prep_start_notest_hivpos * 4 * sf;
+* n_prep_start_notest_pos_C1_;	if prep_testing_policy=1 and s_prep_start_notest_hivpos > 0 then n_prep_start_notest_pos_C1_ = s_prep_start_notest_hivpos * 4 * sf;
 
-* n_prep_rest_notest_0_;		if prep_testing_policy=0 and s_prep_restart_notest > 0 then n_prep_rest_notest_0_ = s_prep_restart_notest * 4 * sf;	
-* n_prep_rest_notest_1_;		if prep_testing_policy=1 and s_prep_restart_notest > 0 then n_prep_rest_notest_1_ = s_prep_restart_notest * 4 * sf;	
+* n_prep_rest_notest_C0_;		if prep_testing_policy=0 and s_prep_restart_notest > 0 then n_prep_rest_notest_C0_ = s_prep_restart_notest * 4 * sf;	
+* n_prep_rest_notest_C1_;		if prep_testing_policy=1 and s_prep_restart_notest > 0 then n_prep_rest_notest_C1_ = s_prep_restart_notest * 4 * sf;	
 
-* n_prep_rest_notest_pos_0_;	if prep_testing_policy=0 and s_prep_restart_notest_hivpos > 0 then n_prep_rest_notest_pos_0_ = s_prep_restart_notest_hivpos * 4 * sf;
-* n_prep_rest_notest_pos_1_;	if prep_testing_policy=1 and s_prep_restart_notest_hivpos > 0 then n_prep_rest_notest_pos_1_ = s_prep_restart_notest_hivpos * 4 * sf;
+* n_prep_rest_notest_pos_C0_;	if prep_testing_policy=0 and s_prep_restart_notest_hivpos > 0 then n_prep_rest_notest_pos_C0_ = s_prep_restart_notest_hivpos * 4 * sf;
+* n_prep_rest_notest_pos_C1_;	if prep_testing_policy=1 and s_prep_restart_notest_hivpos > 0 then n_prep_rest_notest_pos_C1_ = s_prep_restart_notest_hivpos * 4 * sf;
 
 * n_prep_any_0_;				if prep_testing_policy=0 then n_prep_any_0_ = s_prep_any * sf;
 * n_prep_any_1_;				if prep_testing_policy=1 then n_prep_any_1_ = s_prep_any * sf;
@@ -723,8 +723,8 @@ p_newp_this_per_prep p_newp_prep p_newp_prep_hivneg n_prep_primary_prevented p_p
 n_hiv1_prep n_hiv1_prep_oral n_hiv1_prep_cab n_hiv1_prep_len n_hiv1_prep_ami p_hiv1_prep p_hiv1_prep_oral p_hiv1_prep_cab p_hiv1_prep_len p_hiv1_prep_ami 
 n_infected_on_prep_any n_infected_on_prep_oral n_infected_on_prep_cab n_infected_on_prep_len n_infected_on_prep_ami 
 incidence_prep_elig incidence_prep_elig_nu incidence_onprep
-incidence1549_C0_ incidence1549_C1_ n_tested_0_ n_tested_1_ n_self_tested_0_ n_self_tested_1_ n_prep_start_notest_0_ n_prep_start_notest_1_
-n_prep_start_notest_pos_0_ n_prep_start_notest_pos_1_ n_prep_rest_notest_0_ n_prep_rest_notest_1_ n_prep_rest_notest_pos_0_ n_prep_rest_notest_pos_1_
+incidence1549_C0_ incidence1549_C1_ n_tested_C0_ n_tested_C1_ n_self_tested_C0_ n_self_tested_C1_ n_prep_start_notest_C0_ n_prep_start_notest_C1_
+n_prep_start_notest_pos_C0_ n_prep_start_notest_pos_C1_ n_prep_rest_notest_C0_ n_prep_rest_notest_C1_ n_prep_rest_notest_pos_C0_ n_prep_rest_notest_pos_C1_
 n_prep_any_0_ n_prep_any_1_ n_prep_ami_0_ n_prep_ami_1_
 
 ;
