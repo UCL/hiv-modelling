@@ -1161,14 +1161,13 @@ rr_mort_cva_tx = 0.6;
 ***Urban/rural - quite a wide range of urban pop but on average 45% in SSA is urban;
 *Source: https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS?locations=ZG&name_desc=false;
 
-*prob_urban;				prob_urban = 0.30 + (rand('uniform')*0.20);
+*prob_urban;				prob_urban = 0.20 + (rand('uniform')*0.30);
 *urban_fold_bmi_m;			urban_fold_bmi_m = 1.03;
 *urban_fold_bmi_w;			urban_fold_bmi_w = 1.05;
 
 *Waist hip ratio;
 
 *whr_urban;					%sample_uniform(whr_urban, 0.01 0.02);
-
 
 * NON-HIV TB ;  * update_24_4_21;
 non_hiv_tb_risk = 0.0005;  
@@ -2012,6 +2011,7 @@ if age ge 15 then do;
 %sample(phys_act_rural, 1 2 3, 0.15 0.35 0.50);
 
 
+
 ***For those with age >= 15, set their urban status in 1989;
 ***Probability of being urban changes over time and so for >1989, there will be a time effect on prob_urban (next section);
 
@@ -2131,6 +2131,7 @@ phys_act = phys_act_rural;
 end;
 
 
+
 * Waist-hip ratio based on BMI, Gender, and Age;
 
 age_sec2=0;
@@ -2187,8 +2188,7 @@ if urban=1 then whr= whr + whr_urban;
 base_age = age;
 base_bmi=bmi;
 end;
-
-
+	
 
 u=rand('uniform');low_preg_risk=0;
 if u>can_be_pregnant then low_preg_risk=1;
@@ -3682,7 +3682,6 @@ if on_tx_htn = 3 then htn_cost_drug = cost_htn_drug1 + cost_htn_drug2 + cost_htn
 %sample(diet_urban, 1 2 3, 0.25 0.45 0.30);
 %sample(diet_rural, 1 2 3, 0.45 0.40 0.15);
 
-
 *Multiplicative fold factor of diet on BMI at age 15;
 %sample_uniform(low_diet_fold_bmi_15, 0.95 0.98); *this means for those who are sampled with diet=1, the fold change on bmi might be 0.95 or 0.98;
 %sample_uniform(mod_diet_fold_bmi_15, 1.00 1.02);
@@ -3727,6 +3726,7 @@ if age=15.00 then do;
 	*Urban/rural multiplicative factor;
 	a = rand('uniform');
 	urban = 0; if a < prob_urban_time then urban = 1;
+
 
 	*urban_fold (conditional on gender);
 	*urban bmi in boys is ~ 0.02 times higher than rural and 0.03 in women;
@@ -3785,6 +3785,7 @@ end;
 if age gt 15 and t ge 2 then do;
 *Changes to urban/rural, diet and physical activity over time;
 
+
 *Setting --> allow movement from rural to urban;
 a=rand('uniform');urban_ch_fold_bmi=1;
 if  urban_tm1 = 0 and a < 0.0001 then do;
@@ -3798,45 +3799,45 @@ end;
 a=rand('uniform');b=rand('uniform');c=rand('uniform');
 
 diet_ch=0;
-if 	(date_last_diet_ch ne . and (caldate{t}-date_last_diet_ch > 1)) or (date_last_diet_ch=.) then do;
+*if 	(date_last_diet_ch ne . and (caldate{t}-date_last_diet_ch > 0.5)) or (date_last_diet_ch=.) then do;
 	if diet_tm1=1 then do;
-		if a < 0.95 then diet=1; 
-		if 0.95 <= a < 0.99 then diet =2;
-		if 0.99 <= a then diet =3;
+		if a < 0.985 then diet=1; 
+		if 0.985 <= a < 0.9975 then diet =2;
+		if 0.9975 <= a then diet =3;
 	end;
 
 	if diet_tm1=2 then do;
-		if b < 0.04 then diet=1; 
-		if 0.04 <= b < 0.96 then diet =2;
-		if 0.96 <= b then diet =3;
+		if b < 0.01 then diet=1; 
+		if 0.01 <= b < 0.99 then diet =2;
+		if 0.99 <= b then diet =3;
 	end;
 
 	if diet_tm1=3 then do;
-		if c < 0.01 then diet=1; 
-		if 0.01 <= c < 0.10 then diet =2;
-		if 0.10 <= c then diet =3;
+		if c < 0.0025 then diet=1; 
+		if 0.0025 <= c < 0.0125 then diet =2;
+		if 0.0125 <= c then diet =3;
 	end;
 
 	if diet_tm1 ne diet then do;
 		diet_ch=1;date_last_diet_ch=caldate{t};
 	end;
 
-end;
+*end;
 
 ***CONSIDER HAVING DIFFERENT MATRICES FOR THE BELOW?;
 *New fold factor based on previous diet;
 if diet=diet_tm1 then fold_ch_diet=1.00;
 if diet_tm1=1 then do;
-	if diet = 2 then fold_ch_diet = 1.02; *from low risk to moderate risk diet;
-	if diet = 3 then fold_ch_diet = 1.05; *from low risk to high risk diet;
+	if diet = 2 then fold_ch_diet = 1.010; *from low risk to moderate risk diet;
+	if diet = 3 then fold_ch_diet = 1.020; *from low risk to high risk diet;
 end;
 if diet_tm1=2 then do;
-	if diet = 1 then fold_ch_diet = 0.98; *from mod risk to low risk diet;
-	if diet = 3 then fold_ch_diet = 1.02; *from mod risk to high risk diet;
+	if diet = 1 then fold_ch_diet = 0.995; *from mod risk to low risk diet;
+	if diet = 3 then fold_ch_diet = 1.010; *from mod risk to high risk diet;
 end;
 if diet_tm1=3 then do;
-	if diet = 1 then fold_ch_diet = 0.95; *from high risk to low risk diet;
-	if diet = 2 then fold_ch_diet = 0.98; *from high risk to mod risk diet;
+	if diet = 1 then fold_ch_diet = 0.990; *from high risk to low risk diet;
+	if diet = 2 then fold_ch_diet = 0.995; *from high risk to mod risk diet;
 end;
 
 
@@ -3844,7 +3845,7 @@ end;
 *Only if they havent in last year;
 a=rand('uniform');b=rand('uniform');c=rand('uniform');
 phys_act_ch=0;
-if (date_last_phys_act_ch ne . and (caldate{t}-date_last_phys_act_ch > 1)) or date_last_phys_act_ch=. then do;
+*if (date_last_phys_act_ch ne . and (caldate{t}-date_last_phys_act_ch > 0.5)) or date_last_phys_act_ch=. then do;
 	if phys_act_tm1=1 then do;
 		if a < 0.95 then phys_act=1; 
 		if 0.95 <= a < 0.99 then phys_act =2;
@@ -3867,22 +3868,22 @@ if (date_last_phys_act_ch ne . and (caldate{t}-date_last_phys_act_ch > 1)) or da
 		phys_act_ch=1;date_last_phys_act_ch=caldate{t};
 	end;
 		
-end;
+*end;
 
 *New fold factor based on previous physical activity;
 if phys_act = phys_act_tm1 then fold_ch_phys_act=1.00;
 
 if phys_act_tm1=1 then do;
-	if phys_act = 2 then fold_ch_phys_act = 0.98; *from low to moderate phys_act;
-	if phys_act = 3 then fold_ch_phys_act = 0.95; *from low to high phys_act;
+	if phys_act = 2 then fold_ch_phys_act = 0.99; *from low to moderate phys_act;
+	if phys_act = 3 then fold_ch_phys_act = 0.98; *from low to high phys_act;
 end;
 if phys_act_tm1=2 then do;
-	if phys_act = 1 then fold_ch_phys_act = 1.02; *from mod to low phys_act;
-	if phys_act = 3 then fold_ch_phys_act = 0.97; *from mod to high phys_act;
+	if phys_act = 1 then fold_ch_phys_act = 1.005; *from mod to low phys_act;
+	if phys_act = 3 then fold_ch_phys_act = 0.99; *from mod to high phys_act;
 end;
 if phys_act_tm1=3 then do;
-	if phys_act = 1 then fold_ch_phys_act = 1.05; *from high to low phys_act;
-	if phys_act = 2 then fold_ch_phys_act = 1.02; *from high to mod phys_act;
+	if phys_act = 1 then fold_ch_phys_act = 1.01; *from high to low phys_act;
+	if phys_act = 2 then fold_ch_phys_act = 1.005; *from high to mod phys_act;
 end;
 
 *Age;
@@ -19093,9 +19094,7 @@ htn_control160_ge18 = 0; htn_control160_1524 = 0; htn_control160_2534 = 0; htn_c
 sbp_1519w = 0; sbp_2024w = 0; sbp_2529w = 0; sbp_3034w = 0; sbp_3539w = 0; sbp_4044w = 0; sbp_4549w = 0; sbp_5054w = 0; sbp_5559w = 0; sbp_6064w = 0; sbp_6569w = 0; sbp_7074w = 0; sbp_7579w = 0; sbp_ge80w = 0;  
 sbp_1519m = 0; sbp_2024m = 0; sbp_2529m = 0; sbp_3034m = 0; sbp_3539m = 0; sbp_4044m = 0; sbp_4549m = 0; sbp_5054m = 0; sbp_5559m = 0; sbp_6064m = 0; sbp_6569m = 0; sbp_7074m = 0; sbp_7579m = 0; sbp_ge80m = 0; 
 sbp_1519  = 0; sbp_2024  = 0; sbp_2529  = 0; sbp_3034  = 0; sbp_3539  = 0; sbp_4044  = 0; sbp_4549  = 0; sbp_5054  = 0; sbp_5559  = 0; sbp_6064  = 0; sbp_6569  = 0; sbp_7074  = 0; sbp_7579  = 0; sbp_ge80  = 0; 
-															
-															
-															
+
 
 * CVD incidence - all events, both first and recurrent - symptomatic only (modsev); 
 
@@ -19412,22 +19411,59 @@ if 55 <= age < 60 then sbp_5559 = sbp;  if 60 <= age < 65 then sbp_6064 = sbp;
 if 65 <= age < 70 then sbp_6569 = sbp;  if 70 <= age < 75 then sbp_7074 = sbp;
 if 75 <= age < 80 then sbp_7579 = sbp;  if 80 <= age then sbp_ge80 = sbp;
 
-if gender=2 and 15 <= age < 20 then sbp_1519w = sbp;  if gender=2 and 20 <= age < 25 then sbp_2024w = sbp;
-if gender=2 and 25 <= age < 30 then sbp_2529w = sbp;  if gender=2 and 30 <= age < 35 then sbp_3034w = sbp;
-if gender=2 and 35 <= age < 40 then sbp_3539w = sbp;  if gender=2 and 40 <= age < 45 then sbp_4044w = sbp;
-if gender=2 and 45 <= age < 50 then sbp_4549w = sbp;  if gender=2 and 50 <= age < 55 then sbp_5054w = sbp;
-if gender=2 and 55 <= age < 60 then sbp_5559w = sbp;  if gender=2 and 60 <= age < 65 then sbp_6064w = sbp;
-if gender=2 and 65 <= age < 70 then sbp_6569w = sbp;  if gender=2 and 70 <= age < 75 then sbp_7074w = sbp;
-if gender=2 and 75 <= age < 80 then sbp_7579w = sbp;  if gender=2 and 80 <= age then sbp_ge80w = sbp;
 
-if gender=1 and 15 <= age < 20 then sbp_1519m = sbp;  if gender=1 and 20 <= age < 25 then sbp_2024m = sbp;
-if gender=1 and 25 <= age < 30 then sbp_2529m = sbp;  if gender=1 and 30 <= age < 35 then sbp_3034m = sbp;
-if gender=1 and 35 <= age < 40 then sbp_3539m = sbp;  if gender=1 and 40 <= age < 45 then sbp_4044m = sbp;
-if gender=1 and 45 <= age < 50 then sbp_4549m = sbp;  if gender=1 and 50 <= age < 55 then sbp_5054m = sbp;
-if gender=1 and 55 <= age < 60 then sbp_5559m = sbp;  if gender=1 and 60 <= age < 65 then sbp_6064m = sbp;
-if gender=1 and 65 <= age < 70 then sbp_6569m = sbp;  if gender=1 and 70 <= age < 75 then sbp_7074m = sbp;
-if gender=1 and 75 <= age < 80 then sbp_7579m = sbp;  if gender=1 and 80 <= age then sbp_ge80m = sbp;
-	
+															
+***T2D;
+diet1=0;if diet=1 then diet1=1;
+diet2=0;if diet=2 then diet2=1;
+diet3=0;if diet=3 then diet3=1;
+
+phys_act1=0;if phys_act=1 then phys_act1=1;
+phys_act2=0;if phys_act=2 then phys_act2=1;
+phys_act3=0;if phys_act=3 then phys_act3=1;
+
+if gender=1 then do;
+	diet1_m=diet1; diet2_m=diet2; diet3_m=diet3; phys_act1_m=phys_act1; phys_act2_m=phys_act2; phys_act3_m=phys_act3;
+end;
+
+if gender=2 then do;
+	diet1_w=diet1; diet2_w=diet2; diet3_w=diet3; phys_act1_w=phys_act1; phys_act2_w=phys_act2; phys_act3_w=phys_act3;
+end;
+
+
+if gender=2 and 15 <= age < 20 then do; sbp_1519w=sbp; bmi_1519w=bmi; whr_1519w=whr; urban_1519w=urban; end;
+if gender=2 and 20 <= age < 25 then do; sbp_2024w=sbp; bmi_2024w=bmi; whr_2024w=whr; urban_2024w=urban; end;
+if gender=2 and 25 <= age < 30 then do; sbp_2529w=sbp; bmi_2529w=bmi; whr_2529w=whr; urban_2529w=urban; end;
+if gender=2 and 30 <= age < 35 then do; sbp_3034w=sbp; bmi_3034w=bmi; whr_3034w=whr; urban_3034w=urban; end;
+if gender=2 and 35 <= age < 40 then do; sbp_3539w=sbp; bmi_3539w=bmi; whr_3539w=whr; urban_3539w=urban; end;
+if gender=2 and 40 <= age < 45 then do; sbp_4044w=sbp; bmi_4044w=bmi; whr_4044w=whr; urban_4044w=urban; end;
+if gender=2 and 45 <= age < 50 then do; sbp_4549w=sbp; bmi_4549w=bmi; whr_4549w=whr; urban_4549w=urban; end;
+if gender=2 and 50 <= age < 55 then do; sbp_5054w=sbp; bmi_5054w=bmi; whr_5054w=whr; urban_5054w=urban; end;
+if gender=2 and 55 <= age < 60 then do; sbp_5559w=sbp; bmi_5559w=bmi; whr_5559w=whr; urban_5559w=urban; end;
+if gender=2 and 60 <= age < 65 then do; sbp_6064w=sbp; bmi_6064w=bmi; whr_6064w=whr; urban_6064w=urban; end;
+if gender=2 and 65 <= age < 70 then do; sbp_6569w=sbp; bmi_6569w=bmi; whr_6569w=whr; urban_6569w=urban; end;
+if gender=2 and 70 <= age < 75 then do; sbp_7074w=sbp; bmi_7074w=bmi; whr_7074w=whr; urban_7074w=urban; end;
+if gender=2 and 75 <= age < 80 then do; sbp_7579w=sbp; bmi_7579w=bmi; whr_7579w=whr; urban_7579w=urban; end;
+if gender=2 and 80 <= age then do; sbp_ge80w=sbp; bmi_ge80w=bmi; whr_ge80w=whr; urban_ge80w=urban; end;
+
+if gender=1 and 15 <= age < 20 then do; sbp_1519m=sbp; bmi_1519m=bmi; whr_1519m=whr; urban_1519m=urban; end;
+if gender=1 and 20 <= age < 25 then do; sbp_2024m=sbp; bmi_2024m=bmi; whr_2024m=whr; urban_2024m=urban; end;
+if gender=1 and 25 <= age < 30 then do; sbp_2529m=sbp; bmi_2529m=bmi; whr_2529m=whr; urban_2529m=urban; end;
+if gender=1 and 30 <= age < 35 then do; sbp_3034m=sbp; bmi_3034m=bmi; whr_3034m=whr; urban_3034m=urban; end;
+if gender=1 and 35 <= age < 40 then do; sbp_3539m=sbp; bmi_3539m=bmi; whr_3539m=whr; urban_3539m=urban; end;
+if gender=1 and 40 <= age < 45 then do; sbp_4044m=sbp; bmi_4044m=bmi; whr_4044m=whr; urban_4044m=urban; end;
+if gender=1 and 45 <= age < 50 then do; sbp_4549m=sbp; bmi_4549m=bmi; whr_4549m=whr; urban_4549m=urban; end;
+if gender=1 and 50 <= age < 55 then do; sbp_5054m=sbp; bmi_5054m=bmi; whr_5054m=whr; urban_5054m=urban; end;
+if gender=1 and 55 <= age < 60 then do; sbp_5559m=sbp; bmi_5559m=bmi; whr_5559m=whr; urban_5559m=urban; end;
+if gender=1 and 60 <= age < 65 then do; sbp_6064m=sbp; bmi_6064m=bmi; whr_6064m=whr; urban_6064m=urban; end;
+if gender=1 and 65 <= age < 70 then do; sbp_6569m=sbp; bmi_6569m=bmi; whr_6569m=whr; urban_6569m=urban; end;
+if gender=1 and 70 <= age < 75 then do; sbp_7074m=sbp; bmi_7074m=bmi; whr_7074m=whr; urban_7074m=urban; end;
+if gender=1 and 75 <= age < 80 then do; sbp_7579m=sbp; bmi_7579m=bmi; whr_7579m=whr; urban_7579m=urban; end;
+if gender=1 and 80 <= age then do; sbp_ge80m=sbp; bmi_ge80m=bmi; whr_ge80m=whr; urban_ge80m=urban; end;
+
+
+
+
 
 * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~;
 * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~;
@@ -20279,11 +20315,12 @@ if 15 <= age      and (death = . or caldate&j = death ) then do;
 	s_ihd_prev_ge80m + prior_ihd_ge80m; s_ihd_prev_ge80w + prior_ihd_ge80w;
 	s_cva_prev_ge80m + prior_cva_ge80m; s_cva_prev_ge80w + prior_cva_ge80w;
 
-    /* DIABETES */
-
-	s_urban + urban;	s_bmi + bmi; s_diet_ch + diet_ch;	s_phys_act_ch + phys_act_ch;
-
-
+    /* T2D */
+	s_urban	+ urban;				
+	s_diet1_m + diet1_m;   s_diet2_m + diet2_m;   s_diet3_m + diet3_m;   s_phys_act1_m + phys_act1_m;  s_phys_act2_m + phys_act2_m;  s_phys_act3_m + phys_act3_m;
+	s_diet1_w + diet1_w;   s_diet2_w + diet2_w;   s_diet3_w + diet3_w;   s_phys_act1_w + phys_act1_w;  s_phys_act2_w + phys_act2_w;  s_phys_act3_w + phys_act3_w;	
+	s_base_whr + base_whr; s_bmi_15_m + bmi_15_m; s_bmi_15_w + bmi_15_w; 
+	s_whr + whr;		   s_bmi + bmi;
 
 	/*visits and linkage*/
 
@@ -20799,7 +20836,7 @@ hiv_len = hiv_len_3m + hiv_len_6m + hiv_len_9m + hiv_len_ge12m ;
 
 */
 
-proc print;var caldate&j age_sec2 age_sec3 gender age base_age base_bmi change_age change_bmi urban diet phys_act bmi whr death;where age ge 15;run;
+proc print;var caldate&j age_sec2 age_sec3 gender age base_age base_bmi change_age change_bmi urban diet diet_ch phys_act phys_act_ch bmi whr death;where age ge 15;run;
 
 * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~;
 * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~;
@@ -21831,8 +21868,11 @@ s_live_ddaly   s_dead_ddaly_oth_dol_adv_birth_e  s_dead_ddaly_ntd  s_ddaly_mtct 
 s_dyll_Optima80 s_dyll_GBD	 		 
 s_dyllag_w s_dyllag_m s_dyllag_hiv_w s_dyllag_hiv_m	 		 
 
-/* DIABETES */
-s_urban		s_bmi	s_diet_ch 	s_phys_act_ch
+/* T2D */
+s_urban	   
+s_diet1_m  s_diet2_m   s_diet3_m   s_phys_act1_m  s_phys_act2_m  s_phys_act3_m 
+s_diet1_w  s_diet2_w   s_diet3_w   s_phys_act1_w  s_phys_act2_w  s_phys_act3_w 
+s_base_whr s_bmi_15_m  s_bmi_15_w  s_whr		  s_bmi
 
 
 /*visits*/
@@ -22203,6 +22243,12 @@ prob_sbp_increase prob_test_sbp_undiagnosed prob_test_sbp_diagnosed
 prob_intensify_1_2 prob_intensify_2_3
 
 discount
+
+prob_urban		urban_fold_bmi_m	urban_fold_bmi_w	whr_urban	
+
+
+
+
 
 /*year_i interventions*/
 /* NB: everyone in the data set must have the same value for these parameters for them to be included (since we take the value for the last person) */
@@ -23015,8 +23061,11 @@ s_live_ddaly   s_dead_ddaly_oth_dol_adv_birth_e  s_dead_ddaly_ntd  s_ddaly_mtct 
 s_dyll_Optima80 s_dyll_GBD	 		 
 s_dyllag_w s_dyllag_m s_dyllag_hiv_w s_dyllag_hiv_m	 		 
 
-/* DIABETES */
-s_urban		s_bmi	s_diet_ch 	s_phys_act_ch
+/* T2D */
+s_urban	   
+s_diet1_m  s_diet2_m   s_diet3_m   s_phys_act1_m  s_phys_act2_m  s_phys_act3_m 
+s_diet1_w  s_diet2_w   s_diet3_w   s_phys_act1_w  s_phys_act2_w  s_phys_act3_w 
+s_base_whr s_bmi_15_m  s_bmi_15_w  s_whr		  s_bmi
 
 /*visits*/
 s_visit  s_lost  s_linked_to_care  s_linked_to_care_this_period
@@ -24035,8 +24084,11 @@ s_live_ddaly   s_dead_ddaly_oth_dol_adv_birth_e  s_dead_ddaly_ntd  s_ddaly_mtct 
 s_dyll_Optima80 s_dyll_GBD	 		 
 s_dyllag_w s_dyllag_m s_dyllag_hiv_w s_dyllag_hiv_m	 		 
 
-/* DIABETES */
-s_urban		s_bmi	s_diet_ch 	s_phys_act_ch
+/* T2D */
+s_urban	   
+s_diet1_m  s_diet2_m   s_diet3_m   s_phys_act1_m  s_phys_act2_m  s_phys_act3_m 
+s_diet1_w  s_diet2_w   s_diet3_w   s_phys_act1_w  s_phys_act2_w  s_phys_act3_w 
+s_base_whr s_bmi_15_m  s_bmi_15_w  s_whr		  s_bmi
 
 /*visits*/
 s_visit  s_lost  s_linked_to_care  s_linked_to_care_this_period
@@ -24406,6 +24458,8 @@ prob_sbp_increase prob_test_sbp_undiagnosed prob_test_sbp_diagnosed
 prob_intensify_1_2 prob_intensify_2_3
 
 discount
+
+prob_urban		urban_fold_bmi_m	urban_fold_bmi_w	whr_urban	
 
 /*year_i interventions*/
 /* NB: everyone in the data set must have the same value for these parameters for them to be included (since we take the value for the last person) */
