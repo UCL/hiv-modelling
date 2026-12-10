@@ -1,6 +1,6 @@
 #!/bin/bash -l
 #SBATCH --job-name=hiv_synthesis_alimatravir_reworked
-#SBATCH --array=1-100
+#SBATCH --array=1-1000
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
@@ -27,10 +27,10 @@ module load sas
 cd "${SLURM_SUBMIT_DIR:?}"
 
 # Use the exact filename of your working SAS program on Myriad.
-sas_file="$HOME/hiv_synthesis_alimatravir_reworked.sas"
+sas_file="$HOME/hiv_synthesis_alimatravir_reworked_09dec26_ng.sas"
 
 # This must match the active LIBNAME A statement in your SAS file.
-output_dir="/home/rmjlaph/Scratch/alimatravir_real"
+output_dir="/home/rmjlaph/Scratch/alimatravir_09dec2026_ng"
 
 run_id="${SLURM_ARRAY_JOB_ID:?}_${SLURM_ARRAY_TASK_ID:?}"
 work_dir="${TMPDIR:?}/sas_work_${run_id}"

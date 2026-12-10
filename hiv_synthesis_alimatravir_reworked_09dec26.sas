@@ -27,16 +27,17 @@
 
 
 %let outputdir = %scan(&sysparm,1," ");
-libname a "&outputdir/";   
+libname a "&outputdir/";   									* for running on myriad;
+/*libname a "/home/rmjlja9/Scratch/alimatravir_09dec26_ng";   * for running on Myriad-ng;*/
 %let tmpfilename = %scan(&sysparm,2," ");
 
 
 * proc printto log="C:\Loveleen\Synthesis model\unified_log";
   proc printto ; *   log="C:\Users\Toshiba\Documents\My SAS Files\outcome model\unified program\log";
 
-%let population = 10000 ; 
+%let population = 100000 ; 
 %let year_interv = 2028 ;
-%let hiv_print_people = 1; 		* procs - 1=proc print;
+%let hiv_print_people = 0; 		* procs - 1=proc print;
 
 /* Fixed base seed for reproducible comparison with the reworked version. */
 * %let _hiv_seed = 12345;
@@ -906,7 +907,7 @@ and prep_any_willing = 1 and pref_prep_oral > pref_prep_cab / pref_prep_len and 
 * prep_len_efficacy;			%sample(prep_len_efficacy, 0.90 0.95 0.98, 0.2 0.4 0.4); 		* len efficacy     ;
 
 * date_prep_cab_intro;			%sample_uniform(date_prep_cab_intro, 3000);			* Introduction of injectable cab PrEP ;	* consider len as the only la prep option;
-* date_prep_len_intro;			%sample(date_prep_len_intro, 2026 3000, 0.95 0.05;	* Introduction of injectable len PrEP ;	
+* date_prep_len_intro;			%sample(date_prep_len_intro, 2026 3000, 0.95 0.05);	* Introduction of injectable len PrEP ;	
 * dur_prep_cab_scaleup;			dur_prep_cab_scaleup=5;						* Assume 5 years to scale up injectable cab prep;
 * dur_prep_len_scaleup;			dur_prep_len_scaleup=5;						* Assume 5 years to scale up injectable len prep;
 
@@ -3267,7 +3268,7 @@ data r&da1(drop=
     s_newp_this_per_hivneg_m_prep s_newp_this_per_hivneg_pwid s_newp_this_per_hivneg_sw
     s_newp_this_per_hivneg_sw_prep s_newp_this_per_hivneg_w s_newp_this_per_hivneg_w_prep
     s_newp_this_per_prep s_newp_this_per_prep_sw s_newp_tp_hivneg_age1524w_prep
-    s_newpge1_l4p_1529m s_newpge1_l4p_1529w s_nip s_nn_res_pmtct s_nn_res_pmtct_art_notdr
+    s_newpge1_l4p_1529m s_newpge1_l4p_1529w s_new_birth_circ s_nip s_nn_res_pmtct s_nn_res_pmtct_art_notdr
     s_nn_tdr_diag s_nnm_ s_nnm_art s_nnm_art_m s_nnm_art_w s_nnme_ s_no_recent_vm_gt1000
     s_no_recent_vm_gt1000_dol s_no_recent_vm_gt1000_efa s_non_tb_who3_cost s_non_tb_who3_ev
     s_normotensive_2534 s_normotensive_3544 s_normotensive_4554 s_normotensive_5564
@@ -3370,12 +3371,12 @@ data r&da1(drop=
     s_prep_ami_agyw_plw s_prep_ami_at_infection s_prep_ami_ever s_prep_ami_ever_1524w
     s_prep_ami_ever_plw s_prep_ami_ever_sdc s_prep_ami_ever_sw s_prep_ami_first_start s_prep_ami_ly_1524w
     s_prep_ami_ly_plw s_prep_ami_ly_sdc s_prep_ami_ly_sw s_prep_ami_m s_prep_ami_plw
-    s_prep_ami_start s_prep_ami_restart s_prep_ami_sdc s_prep_ami_sw s_prep_ami_w
+    s_prep_ami_start s_prep_ami_start_m s_prep_ami_start_w s_prep_ami_restart s_prep_ami_sdc s_prep_ami_sw s_prep_ami_w
     s_prep_ami_w_1524 s_prep_ami_willing s_prep_any s_prep_any_agyw_pg s_prep_any_agyw_plw
     s_prep_any_elig s_prep_any_elig_past_3year s_prep_any_elig_past_5year
     s_prep_any_elig_past_year s_prep_any_ever s_prep_any_ever_w s_prep_any_ever_w_1524
     s_prep_any_first_start s_prep_any_msm s_prep_any_plw s_prep_any_pwid s_prep_any_sdc 
-	s_prep_any_start s_prep_any_restart
+	s_prep_any_start s_prep_any_start_m s_prep_any_start_w s_prep_any_restart
     s_prep_any_sw s_prep_any_w_1524 s_prep_any_w_1549 s_prep_any_w_2534 s_prep_any_w_3544
     s_prep_any_willing s_prep_cab s_prep_cab_agyw_pg s_prep_cab_agyw_plw
     s_prep_cab_at_infection s_prep_cab_ever s_prep_cab_ever_1524w s_prep_cab_ever_hiv
@@ -18016,6 +18017,12 @@ prep_len_start =0; 		if prep_len_current_start_date= caldate&j then prep_len_sta
 prep_ami_start =0; 		if prep_ami_current_start_date= caldate&j then prep_ami_start =1; 	
 prep_any_start =0; 		if prep_oral_start=1 or prep_cab_start=1 or prep_len_start=1 or prep_ami_start=1 then prep_any_start=1;
 
+prep_any_start_w=0;		if gender=2 then prep_any_start_w = prep_any_start;
+prep_any_start_m=0;		if gender=1 then prep_any_start_m = prep_any_start;
+
+prep_ami_start_w=0;		if gender=2 then prep_ami_start_w = prep_ami_start;
+prep_ami_start_m=0;		if gender=1 then prep_ami_start_m = prep_ami_start;
+
 
 * PrEP starts and restarts without a test, under prep_testing_policy=1 - JAS Nov2026;
 prep_start_untested=0; prep_start_untested_hivpos=0;
@@ -21067,6 +21074,9 @@ if 15 <= age      and (death = . or caldate&j = death ) then do;
 	s_prep_oral_start + prep_oral_start ;				s_prep_cab_start + prep_cab_start ;	
 	s_prep_len_start + prep_len_start ;  				s_prep_ami_start + prep_ami_start ; 
 
+	s_prep_any_start_w + prep_any_start_w;				s_prep_any_start_m + prep_any_start_m;
+	s_prep_ami_start_w + prep_ami_start_w;				s_prep_ami_start_m + prep_ami_start_m;
+
 	s_prep_start_untested + prep_start_untested;		s_prep_start_untested_hivpos + prep_start_untested_hivpos;
 	s_prep_restart_untested + prep_restart_untested;	s_prep_restart_untested_hivpos + prep_restart_untested_hivpos;
 
@@ -22785,6 +22795,8 @@ s_prep_any_first_start	s_prep_oral_first_start		s_prep_cab_first_start	s_prep_le
 s_prep_any_restart		s_prep_oral_restart			s_prep_cab_restart		s_prep_len_restart		s_prep_ami_restart
 s_prep_any_start		s_prep_oral_start			s_prep_cab_start		s_prep_len_start		s_prep_ami_start
 
+s_prep_any_start_w		s_prep_any_start_m			s_prep_ami_start_w 		s_prep_ami_start_m
+
 s_prep_start_untested	s_prep_start_untested_hivpos	s_prep_restart_untested		s_prep_restart_untested_hivpos
 
 s_ever_stopped_prep_oral_choice
@@ -24007,6 +24019,8 @@ s_age_prepstart			s_preprestart
 s_prep_any_first_start	s_prep_oral_first_start		s_prep_cab_first_start	s_prep_len_first_start	s_prep_ami_first_start
 s_prep_any_restart		s_prep_oral_restart			s_prep_cab_restart		s_prep_len_restart		s_prep_ami_restart
 s_prep_any_start		s_prep_oral_start			s_prep_cab_start		s_prep_len_start		s_prep_ami_start
+
+s_prep_any_start_w		s_prep_any_start_m			s_prep_ami_start_w 		s_prep_ami_start_m
 
 s_prep_start_untested	s_prep_start_untested_hivpos	s_prep_restart_untested		s_prep_restart_untested_hivpos
 
@@ -25389,6 +25403,8 @@ s_age_prepstart			s_preprestart
 s_prep_any_first_start	s_prep_oral_first_start		s_prep_cab_first_start	s_prep_len_first_start	s_prep_ami_first_start
 s_prep_any_restart		s_prep_oral_restart			s_prep_cab_restart		s_prep_len_restart		s_prep_ami_restart
 s_prep_any_start		s_prep_oral_start			s_prep_cab_start		s_prep_len_start		s_prep_ami_start
+
+s_prep_any_start_w		s_prep_any_start_m			s_prep_ami_start_w 		s_prep_ami_start_m
 
 s_prep_start_untested	s_prep_start_untested_hivpos	s_prep_restart_untested		s_prep_restart_untested_hivpos
 

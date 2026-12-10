@@ -77,8 +77,9 @@ n_prep_any n_prep_oral n_prep_cab n_prep_len n_prep_ami n_prep_len_injection n_p
 n_prep_sw n_prep_msm n_prep_pwid n_prep_plw n_prep_w_1524_
 prop_1564_onprep prop_1564m_onprep prop_1564w_onprep prop_1549_onprep prop_w_1524_onprep prop_sw_onprep prop_1564_hivneg_onprep prop_hivneg_onprep 
 prop_prep_oral prop_prep_cab prop_prep_len prop_prep_ami p_prep_newp p_prep_any_ever
-n_prep_any_first_start n_prep_oral_first_start n_prep_cab_first_start n_prep_len_first_start n_prep_ami_first_start n_started_prep_any_hiv 
-n_started_prep_ora_hiv n_started_prep_cab_hiv n_started_prep_len_hiv n_started_prep_ami_hiv 
+n_prep_any_first_start n_prep_oral_first_start n_prep_cab_first_start n_prep_len_first_start n_prep_ami_first_start 
+n_prep_any_start n_prep_oral_start n_prep_cab_start n_prep_len_start n_prep_ami_start 
+n_started_prep_any_hiv n_started_prep_ora_hiv n_started_prep_cab_hiv n_started_prep_len_hiv n_started_prep_ami_hiv 
 n_start_restart_prep_oral n_start_restart_prep_cab n_start_restart_prep_len n_start_restart_prep_ami 
 n_start_rest_prep_ora_hiv n_start_rest_prep_cab_hiv n_start_rest_prep_len_hiv n_start_rest_prep_ami_hiv 
 n_start_rest_prep_oral_1o n_start_rest_prep_cab_1o n_start_rest_prep_len_1o n_start_rest_prep_ami_1o 
@@ -148,7 +149,8 @@ g0_126 g0_127 g0_128 g0_129 g0_130 g0_131 g0_132 g0_133 g0_134 g0_135 g0_136 g0_
 g0_151 g0_152 g0_153 g0_154 g0_155 g0_156 g0_157 g0_158 g0_159 g0_160 g0_161 g0_162 g0_163 g0_164 g0_165 g0_166 g0_167 g0_168 g0_169 g0_170 g0_171 g0_172 g0_173 g0_174 g0_175 
 g0_176 g0_177 g0_178 g0_179 g0_180 g0_181 g0_182 g0_183 g0_184 g0_185 g0_186 g0_187 g0_188 g0_189 g0_190 g0_191 g0_192 g0_193 g0_194 g0_195 g0_196 g0_197 g0_198 g0_199 g0_200 
 g0_201 g0_202 g0_203 g0_204 g0_205 g0_206 g0_207 g0_208 g0_209 g0_210 g0_211 g0_212 g0_213 g0_214 g0_215 g0_216 g0_217 g0_218 g0_219 g0_220 g0_221 g0_222 g0_223 g0_224 g0_225 
-g0_226 g0_227 g0_228 g0_229 g0_230 g0_231 g0_232 g0_233 g0_234 g0_235 g0_236 g0_237 g0_238 g0_239 g0_240 g0_241 g0_242 g0_243 g0_244 g0_245 g0_246 g0_247 g0_248 g0_249
+g0_226 g0_227 g0_228 g0_229 g0_230 g0_231 g0_232 g0_233 g0_234 g0_235 g0_236 g0_237 g0_238 g0_239 g0_240 g0_241 g0_242 g0_243 g0_244 g0_245 g0_246 g0_247 g0_248 g0_249 g0_250 
+g0_251 g0_252 g0_253 g0_254
 
 g1_1   g1_2   g1_3   g1_4   g1_5   g1_6   g1_7   g1_8   g1_9   g1_10  g1_11  g1_12  g1_13  g1_14  g1_15  g1_16  g1_17  g1_18  g1_19  g1_20  g1_21  g1_22  g1_23  g1_24  g1_25  
 g1_26  g1_27  g1_28  g1_29  g1_30  g1_31  g1_32  g1_33  g1_34  g1_35  g1_36  g1_37  g1_38  g1_39  g1_40  g1_41  g1_42  g1_43  g1_44  g1_45  g1_46  g1_47  g1_48  g1_49  g1_50 
@@ -159,7 +161,8 @@ g1_126 g1_127 g1_128 g1_129 g1_130 g1_131 g1_132 g1_133 g1_134 g1_135 g1_136 g1_
 g1_151 g1_152 g1_153 g1_154 g1_155 g1_156 g1_157 g1_158 g1_159 g1_160 g1_161 g1_162 g1_163 g1_164 g1_165 g1_166 g1_167 g1_168 g1_169 g1_170 g1_171 g1_172 g1_173 g1_174 g1_175 
 g1_176 g1_177 g1_178 g1_179 g1_180 g1_181 g1_182 g1_183 g1_184 g1_185 g1_186 g1_187 g1_188 g1_189 g1_190 g1_191 g1_192 g1_193 g1_194 g1_195 g1_196 g1_197 g1_198 g1_199 g1_200 
 g1_201 g1_202 g1_203 g1_204 g1_205 g1_206 g1_207 g1_208 g1_209 g1_210 g1_211 g1_212 g1_213 g1_214 g1_215 g1_216 g1_217 g1_218 g1_219 g1_220 g1_221 g1_222 g1_223 g1_224 g1_225 
-g1_226 g1_227 g1_228 g1_229 g1_230 g1_231 g1_232 g1_233 g1_234 g1_235 g1_236 g1_237 g1_238 g1_239 g1_240 g1_241 g1_242 g1_243 g1_244 g1_245 g1_246 g1_247 g1_248 g1_249
+g1_226 g1_227 g1_228 g1_229 g1_230 g1_231 g1_232 g1_233 g1_234 g1_235 g1_236 g1_237 g1_238 g1_239 g1_240 g1_241 g1_242 g1_243 g1_244 g1_245 g1_246 g1_247 g1_248 g1_249 g1_250 
+g1_251 g1_252 g1_253 g1_254
 ;
 by cald;
 
@@ -426,8 +429,25 @@ run;quit;
 
 
 * Number starting PrEP without a test: option 1-normal testing vs option 1-reduced testing vs option 0;
+proc sgplot data=d;  	* mean;
+Title    height=1.5 justify=center "Number starting PrEP without a test (mean)";
+xaxis label			= 'Year'		labelattrs=(size=12)  values = (&year_start to &year_end by 2)	 	 valueattrs=(size=10); 
+yaxis grid label	= 'Number'		labelattrs=(size=12)  values = (0 to 200000 by 20000 ) valueattrs=(size=10);
+label m_n_prep_start_xtest_0 = "Option 0 (mean) ";
+label m_n_prep_start_xtest_C0__1 = "Option 1: normal prep testing (mean)";
+label m_n_prep_start_xtest_C1__1 = "Option 1: no prep testing (mean)";
+series  x=cald y=m_n_prep_start_xtest_0/	lineattrs = (color=black thickness = 2);
+band    x=cald lower=p5_n_prep_start_xtest_0 	upper=p95_n_prep_start_xtest_0  / transparency=0.9 fillattrs = (color=black) legendlabel= "Model 90% range";
+series  x=cald y=m_n_prep_start_xtest_C0__1/	lineattrs = (color=red thickness = 2);
+band    x=cald lower=p5_n_prep_start_xtest_C0__1 	upper=p95_n_prep_start_xtest_C0__1  / transparency=0.9 fillattrs = (color=red) legendlabel= "Model 90% range";
+series  x=cald y=m_n_prep_start_xtest_C1__1/	lineattrs = (color=green thickness = 2);
+band    x=cald lower=p5_n_prep_start_xtest_C1__1 	upper=p95_n_prep_start_xtest_C1__1  / transparency=0.9 fillattrs = (color=green) legendlabel= "Model 90% range";
+run;quit;
+
+
+* Number HIV+ starting PrEP without a test: option 1-normal testing vs option 1-reduced testing vs option 0;
 proc sgplot data=d;  	* median;
-Title    height=1.5 justify=center "Number starting PrEP without a test (median)";
+Title    height=1.5 justify=center "Number HIV+ starting PrEP without a test (median)";
 xaxis label			= 'Year'		labelattrs=(size=12)  values = (&year_start to &year_end by 2)	 	 valueattrs=(size=10); 
 yaxis grid label	= 'Number'		labelattrs=(size=12)  values = (0 to 25000 by 5000 ) valueattrs=(size=10);
 label p50_n_prep_start_xtest_pos_0 = "Option 0 (median) ";
@@ -442,7 +462,7 @@ band    x=cald lower=p5_n_prep_start_xtest_pos_C1__1 	upper=p95_n_prep_start_xte
 run;quit;
 
 proc sgplot data=d;  	* mean;
-Title    height=1.5 justify=center "Number starting PrEP without a test (mean)";
+Title    height=1.5 justify=center "Number HIV+ starting PrEP without a test (mean)";
 xaxis label			= 'Year'		labelattrs=(size=12)  values = (&year_start to &year_end by 2)	 	 valueattrs=(size=10); 
 yaxis grid label	= 'Number'		labelattrs=(size=12)  values = (0 to 25000 by 5000 ) valueattrs=(size=10);
 label m_n_prep_start_xtest_pos_0 = "Option 0 (mean) ";
