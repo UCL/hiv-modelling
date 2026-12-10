@@ -3,17 +3,18 @@
 /*
 * run search_011;
 * Matt local machine input;
-libname a 'C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026';
+libname a 'C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026\test';
 %let tmpfilename = out;
 */
 
 * Myriad input; 
 %let outputdir = %scan(&sysparm,1," ");
-  libname a "&outputdir/";   
+  *libname a "&outputdir/";
+  libname a '/home/sejj463/Scratch/combined_data_out'; 
 %let tmpfilename = %scan(&sysparm,2," ");
 
 
-* proc printto log="C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026\synthesis_log.log"; * run;	
+* proc printto log="C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026\test\synthesis_log.log"; * run;	
 
 %let population = 100000 ; 
 %let year_interv = 2027.0 ;	
@@ -1038,21 +1039,17 @@ telehealth_intervention = 0;
 telehealth_sbp_thresh = .;
 
 * probability of hypertension treatment initiation and intensification ;
-	* probability of initiating anti-hypertensive at clinic visit with NEW diagnosis where SBP is 140-159 ;
-	%sample_uniform(prob_imm_htn_tx_s1, 0.2 0.3 0.4); 
-	* probability of initiating anti-hypertensive at clinic visit with NEW diagnosis where SBP is >=160 ;
-	prob_imm_htn_tx_s2 = prob_imm_htn_tx_s1 + 0.3;
 	* probability of initiating anti-hypertensive at clinic visit with KNOWN diagnosis where SBP is 140-159 ;
 	%sample_uniform(prob_start_htn_tx_s1, 0.4 0.5 0.6);
 	* probability of initiating anti-hypertensive at clinic visit with KNOWN diagnosis where SBP is >=160 ;
-	prob_start_htn_tx_s2 = prob_start_htn_tx_s1 + 0.3;
+	prob_start_htn_tx_s2 = prob_start_htn_tx_s1 + 0.2;
 	* probability of restarting anti-hypertensive at clinic visit where SBP is 140-159 ;
-	%sample_uniform(prob_restart_htn_tx_s1, 0.9 0.95 1); 
+	%sample_uniform(prob_restart_htn_tx_s1, 0.7 0.75 0.8); 
 	* probability of restarting anti-hypertensive at clinic visit where SBP is >=160 ;
-	prob_restart_htn_tx_s2 = prob_restart_htn_tx_s1;
+	prob_start_htn_tx_s2 = prob_start_htn_tx_s1 + 0.1;
 	
 	* for a person on 1 anti-hypertensive with current measured SBP >=140 probability of intensification to 2 drugs;
-	%sample_uniform(prob_intensify_1_2, 0.5 0.1 0.2); 
+	%sample_uniform(prob_intensify_1_2, 0.05 0.1 0.2); 
 	* for a person on 2 anti-hypertensives with current measured SBP >=140 probability of intensification to 3 drugs;
 	%sample_uniform(prob_intensify_2_3, 0 0.02 0.04); 
 	
@@ -2580,19 +2577,14 @@ who may be dead and hence have caldate{t} missing;
 		*relative risk of BP testing at HIV visit if out of hypertension care;
 		rr_test_sbp_hiv =10;
 
-		* probability of initiating anti-hypertensive at clinic visit with NEW diagnosis where SBP is >=160 ;
-		%sample_uniform(prob_imm_htn_tx_s2, 0.9 0.95 1);
-		* additional probability of initiating antihypertensive at clinic visit with KNOWN diagnosis where SBP is 140-159;
-		%sample_uniform(addprob_start_htn_tx_s1, 0.1 0.2);
-		* probability of initiating anti-hypertensive at clinic visit with KNOWN diagnosis where SBP is >=160 ;
-		%sample_uniform(prob_start_htn_tx_s2, 0.95 0.975 1);
-		* probability of restarting anti-hypertensive at clinic visit where SBP is >=160 ;
-		%sample_uniform(prob_restart_htn_tx_s2, 0.95 0.975 1);
+		* additional probability of initiating/re-initiating antihypertensive medication at clinic visit;
+		%sample_uniform(addprob_start_restart, 0 0.05 0.1);
+
 
 		* probability of having a hypertension visit (telehealth or clinic) if eligible for telehealth);
-			addprob_visit_htn_v1 = 0.15 ;
+			addprob_visit_htn_v1 = 0.1 ;
 			addprob_visit_htn_v2 = 0.1 ;
-			addprob_visit_htn_v3 = 0.1 ;
+			addprob_visit_htn_v3 = 0.05 ;
 			addprob_visit_htn_v4 = 0.05 ;
 			addprob_visit_htn_v5 = 0.05 ;
 		
@@ -2635,19 +2627,13 @@ who may be dead and hence have caldate{t} missing;
 		*relative risk of BP testing at HIV visit if out of hypertension care;
 		rr_test_sbp_hiv =10;
 
-		* probability of initiating anti-hypertensive at clinic visit with NEW diagnosis where SBP is >=160 ;
-		%sample_uniform(prob_imm_htn_tx_s2, 0.9 0.95 1);
-		* additional probability of initiating antihypertensive at clinic visit with KNOWN diagnosis where SBP is 140-159;
-		%sample_uniform(addprob_start_htn_tx_s1, 0.1 0.2);
-		* probability of initiating anti-hypertensive at clinic visit with KNOWN diagnosis where SBP is >=160 ;
-		%sample_uniform(prob_start_htn_tx_s2, 0.95 0.975 1);
-		* probability of restarting anti-hypertensive at clinic visit where SBP is >=160 ;
-		%sample_uniform(prob_restart_htn_tx_s2, 0.95 0.975 1);
+		* additional probability of initiating/re-initiating antihypertensive medication at clinic visit;
+		%sample_uniform(addprob_start_restart, 0 0.05 0.1);
 
 		* probability of having a hypertension visit (telehealth or clinic) if eligible for telehealth);
-			addprob_visit_htn_v1 = 0.15 ;
+			addprob_visit_htn_v1 = 0.1 ;
 			addprob_visit_htn_v2 = 0.1 ;
-			addprob_visit_htn_v3 = 0.1 ;
+			addprob_visit_htn_v3 = 0.05 ;
 			addprob_visit_htn_v4 = 0.05 ;
 			addprob_visit_htn_v5 = 0.05 ;
 		
@@ -3762,7 +3748,7 @@ end;
 * clinic visit for hypertension;
 visit_hypertension=0; 
 e=rand('uniform');
-if on_tx_htn = 0 and htn_lifestyle_counsel_tm1 = 1 and 160 > sbp_m_tm1 >=140 then do; * prob of coming back after lifestyle recommendations for new stage 1 HTN dx;
+if on_tx_htn = 0 and htn_lifestyle_counsel_tm1 = 1 and sbp_m_tm1 >=140 then do; * prob of coming back after lifestyle recommendations for new diagnosis;
 	 if e < prob_visit_htn_v1 then visit_hypertension = 1;
 end;
 
@@ -3811,36 +3797,50 @@ if tested_bp = 1 then do;
 	 
 end;
 
-* effect of stopping anti-hypertensive on sbp; *modified 2/25/22 to stop anti-hypertensive when beyond visit interval and no visit (removed prob_stop_anti_hypertensive);
-							  
-																							  
+* effect of stopping anti-hypertensive on sbp; *modified 2/25/22 to stop anti-hypertensive when beyond visit interval and no visit (removed prob_stop_anti_hypertensive);																	  
 if on_tx_htn >= 1 and ((caldate{t} - date_last_visit_hypertension) >= interval_visit_hypertension | most_recent_sbp_m >=140) and visit_hypertension = 0 then do;
 	previous_anti_hyp = on_tx_htn; on_tx_htn =0; visit_hypertension=0; sbp = sbp_last_start_anti_hyp ; date_last_stop_anti_hyp = caldate{t}; htn_visit_count = 0;
 end;
 
 * initiation of anti-hypertensives - on_tx_htn takes values 0, 1, 2, 3 to indicate number of drugs; 
 start_anti_hyp_this_per = 0 ; ah=rand('uniform'); i_sbp = rand('uniform'); htn_lifestyle_counsel = 0;
-if (visit_hypertension=1 and sbp_m >= 140 and dx_htn ne 1) then do; *new diagnosis;
-	htn_lifestyle_counsel = 1;
-	if sbp_m >= 160 or last_bp_ge140 = 1 or sbp_comm_m >=140 then dx_htn =1; *community screening included in diagnosis;
-	last_bp_ge140 = 1; 
-end;
-if (visit_hypertension =1 and sbp_m >= 140 and dx_htn = 1 and ever_on_anti_hyp =0) then do; * hypertension diagnosis but never started treatment;
-	a_prob_start_htn_tx_s1 = prob_start_htn_tx_s1;
-	if telehealth_intervention =1 and telehealth_eligible = 1 then a_prob_start_htn_tx_s1 = prob_start_htn_tx_s1 + addprob_start_htn_tx_s1;
-	if sbp_m  < 160 and i_sbp < a_prob_start_htn_tx_s1 then start_anti_hyp_this_per =1 ; 
-	if sbp_m >= 160 and i_sbp < prob_start_htn_tx_s2 then start_anti_hyp_this_per =1 ; 
-end; 
-if start_anti_hyp_this_per = 1 then do;
-	sbp_last_start_anti_hyp = sbp; ever_on_anti_hyp =1; date_start_anti_hyp = caldate{t}; on_tx_htn = 1 ; * assume start with 1 drug ;
-	sbp = sbp - effect_anti_hyp_1 ;
-end;
+
+	* new diagnosis;
+	if (visit_hypertension=1 and sbp_m >= 140 and dx_htn ne 1) then do; *new diagnosis;
+		htn_lifestyle_counsel = 1;
+		if sbp_m >= 160 or last_bp_ge140 = 1 or sbp_comm_m >=140 then dx_htn =1; *community screening included in diagnosis;
+		last_bp_ge140 = 1; 
+	end;
+
+	* hypertension diagnosis but never started treatment; 
+	if (visit_hypertension =1 and sbp_m >= 140 and dx_htn = 1 and ever_on_anti_hyp =0) then do; 
+		a_prob_start_htn_tx_s1 = prob_start_htn_tx_s1;
+		a_prob_start_htn_tx_s2 = prob_start_htn_tx_s2;
+		if telehealth_intervention =1 and telehealth_eligible = 1 then do;
+			a_prob_start_htn_tx_s1 = prob_start_htn_tx_s1 + addprob_start_restart;
+			a_prob_start_htn_tx_s2 = prob_start_htn_tx_s2 + addprob_start_restart;
+			end;
+		if sbp_m  < 160 and i_sbp < a_prob_start_htn_tx_s1 then start_anti_hyp_this_per =1 ; 
+		if sbp_m >= 160 and i_sbp < a_prob_start_htn_tx_s2 then start_anti_hyp_this_per =1 ; 
+	end; 
+	
+
+	if start_anti_hyp_this_per = 1 then do;
+		sbp_last_start_anti_hyp = sbp; ever_on_anti_hyp =1; date_start_anti_hyp = caldate{t}; on_tx_htn = 1 ; * assume start with 1 drug ;
+		sbp = sbp - effect_anti_hyp_1 ;
+	end;
 
 * restarting anti-hypertensives;
 restart_anti_hyp_this_per = 0; 
 if (visit_hypertension=1 and visit_hypertension_tm1 =0 and sbp_m >= 140 and dx_htn = 1 and ever_on_anti_hyp = 1 and on_tx_htn=0) then do; 
-	if sbp_m  < 160 and i_sbp < prob_restart_htn_tx_s1 then restart_anti_hyp_this_per =1 ; 
-	if sbp_m >= 160 and i_sbp < prob_restart_htn_tx_s2 then restart_anti_hyp_this_per =1 ;
+	a_prob_restart_htn_tx_s1 = prob_restart_htn_tx_s1;
+	a_prob_restart_htn_tx_s2 = prob_restart_htn_tx_s2;
+	if telehealth_intervention =1 and telehealth_eligible = 1 then do;
+		a_prob_restart_htn_tx_s1 = prob_restart_htn_tx_s1 + addprob_start_restart;
+		a_prob_restart_htn_tx_s2 = prob_restart_htn_tx_s2 + addprob_start_restart;
+	end;
+	if sbp_m  < 160 and i_sbp < a_prob_restart_htn_tx_s1 then restart_anti_hyp_this_per =1 ; 
+	if sbp_m >= 160 and i_sbp < a_prob_restart_htn_tx_s2 then restart_anti_hyp_this_per =1 ;
 end;
 if restart_anti_hyp_this_per = 1 then do;
 	sbp_last_start_anti_hyp = sbp; date_restart_anti_hyp = caldate{t}; on_tx_htn = previous_anti_hyp;
@@ -3885,7 +3885,7 @@ if visit_hypertension = 1 and sbp_m < 90 and on_tx_htn >=1 then do;
 end;
 
 * duration of treatment;
-if on_tx_htn ge 1 and visit_hypertension = 1 then do;
+if (on_tx_htn ge 1 or htn_lifestyle_counsel = 1) and visit_hypertension = 1 then do;
 	htn_visit_count =  htn_visit_count + 1;
 end;
 
@@ -19099,24 +19099,24 @@ newp_sw = 0;  if sw = 1 then newp_sw = newp;
 
 hypertension_ge18 = 0; hypertension_1524 = 0; hypertension_2534 = 0; hypertension_3544 = 0; hypertension_4554 = 0; hypertension_5564 = 0; hypertension_ge65 = 0; 
 dx_htn_ge18 = 0; dx_htn_1524 = 0; dx_htn_2534 = 0; dx_htn_3544 = 0; dx_htn_4554 = 0; dx_htn_5564 = 0; dx_htn_ge65 = 0; 
-on_tx_htn_ge18 = 0; on_tx_htn_1524 = 0; on_tx_htn_2534 = 0; on_tx_htn_3544 = 0; on_tx_htn_4554 = 0; on_tx_htn_5564 = 0; on_tx_htn_ge65 = 0; 
+on_tx_htn_ge18 = 0; on_tx_htn_1524 = 0; on_tx_htn_2534 = 0; on_tx_htn_3544 = 0; on_tx_htn_4554 = 0; on_tx_htn_5564 = 0; on_tx_htn_ge65 = 0; on_tx_htn_ge40 = 0;
 on_tx_htn_over_ge18 = 0; on_tx_htn_over_1524 = 0; on_tx_htn_over_2534 = 0; on_tx_htn_over_3544 = 0; on_tx_htn_over_4554 = 0; on_tx_htn_over_5564 = 0; on_tx_htn_over_ge65 = 0; 
 on1drug_antihyp_ge18 = 0; on1drug_antihyp_1524 = 0; on1drug_antihyp_2534 = 0; on1drug_antihyp_3544 = 0; on1drug_antihyp_4554 = 0; on1drug_antihyp_5564 = 0; on1drug_antihyp_ge65 = 0; 
 on2drug_antihyp_ge18 = 0; on2drug_antihyp_1524 = 0; on2drug_antihyp_2534 = 0; on2drug_antihyp_3544 = 0; on2drug_antihyp_4554 = 0; on2drug_antihyp_5564 = 0; on2drug_antihyp_ge65 = 0; 
 on3drug_antihyp_ge18 = 0; on3drug_antihyp_1524 = 0; on3drug_antihyp_2534 = 0; on3drug_antihyp_3544 = 0; on3drug_antihyp_4554 = 0; on3drug_antihyp_5564 = 0; on3drug_antihyp_ge65 = 0; 
-ever_tx_htn_ge18 = 0; ever_tx_htn_1524 = 0; ever_tx_htn_2534 = 0; ever_tx_htn_3544 = 0; ever_tx_htn_4554 = 0; ever_tx_htn_5564 = 0; ever_tx_htn_ge65 = 0; 
+ever_tx_htn_ge18 = 0; ever_tx_htn_1524 = 0; ever_tx_htn_2534 = 0; ever_tx_htn_3544 = 0; ever_tx_htn_4554 = 0; ever_tx_htn_5564 = 0; ever_tx_htn_ge65 = 0; ever_tx_htn_ge40 = 0;
 ever_tx_htn_over_ge18 = 0; ever_tx_htn_over_1524 = 0; ever_tx_htn_over_2534 = 0; ever_tx_htn_over_3544 = 0; ever_tx_htn_over_4554 = 0; ever_tx_htn_over_5564 = 0; ever_tx_htn_over_ge65 = 0; 
-htn_control_ge18 = 0; htn_control_1524 = 0; htn_control_2534 = 0; htn_control_3544 = 0; htn_control_4554 = 0; htn_control_5564 = 0; htn_control_ge65 = 0; 
-htn_true_ge18 = 0; htn_true_1524 = 0; htn_true_2534 = 0; htn_true_3544 = 0; htn_true_4554 = 0; htn_true_5564 = 0; htn_true_ge65 = 0;
+htn_control_ge18 = 0; htn_control_1524 = 0; htn_control_2534 = 0; htn_control_3544 = 0; htn_control_4554 = 0; htn_control_5564 = 0; htn_control_ge65 = 0; htn_control_ge40 = 0;
+htn_true_ge18 = 0; htn_true_1524 = 0; htn_true_2534 = 0; htn_true_3544 = 0; htn_true_4554 = 0; htn_true_5564 = 0; htn_true_ge65 = 0; htn_true_ge40 = 0;
 normotensive_ge18 = 0; normotensive_1524 = 0; normotensive_2534 = 0; normotensive_3544 = 0; normotensive_4554 = 0; normotensive_5564 = 0; normotensive_ge65 = 0;
-htn_true_dx_ge18 = 0; htn_true_dx_1524 = 0; htn_true_dx_2534 = 0; htn_true_dx_3544 = 0; htn_true_dx_4554 = 0; htn_true_dx_5564 = 0; htn_true_dx_ge65 = 0;
+htn_true_dx_ge18 = 0; htn_true_dx_1524 = 0; htn_true_dx_2534 = 0; htn_true_dx_3544 = 0; htn_true_dx_4554 = 0; htn_true_dx_5564 = 0; htn_true_dx_ge65 = 0; htn_true_dx_ge40 = 0;
 htn_over_dx_ge18 = 0; htn_over_dx_1524 = 0; htn_over_dx_2534 = 0; htn_over_dx_3544 = 0; htn_over_dx_4554 = 0; htn_over_dx_5564 = 0; htn_over_dx_ge65 = 0;
 sbp_max_over_ge18 = 0; sbp_over_ge18 = 0; 
 telehealth_pop_ge40 = 0; telehealth_htn_ge40 = 0; telehealth_sevhtn_ge40 = 0;
 																																						
 
 hypertens160_ge18 = 0; hypertens160_1524 = 0; hypertens160_2534 = 0; hypertens160_3544 = 0; hypertens160_4554 = 0; hypertens160_5564 = 0; hypertens160_ge65 = 0; 
-htn_true160_ge18 = 0; htn_true160_1524 = 0; htn_true160_2534 = 0; htn_true160_3544 = 0; htn_true160_4554 = 0; htn_true160_5564 = 0; htn_true160_ge65 = 0;
+htn_true160_ge18 = 0; htn_true160_1524 = 0; htn_true160_2534 = 0; htn_true160_3544 = 0; htn_true160_4554 = 0; htn_true160_5564 = 0; htn_true160_ge65 = 0; htn_true160_ge40 = 0;
 htn_true_dx160_ge18 = 0; htn_true_dx160_1524 = 0; htn_true_dx160_2534 = 0; htn_true_dx160_3544 = 0; htn_true_dx160_4554 = 0; htn_true_dx160_5564 = 0; htn_true_dx160_ge65 = 0;
 on_tx_htn160_ge18 = 0; on_tx_htn160_1524 = 0; on_tx_htn160_2534 = 0; on_tx_htn160_3544 = 0; on_tx_htn160_4554 = 0; on_tx_htn160_5564 = 0; on_tx_htn160_ge65 = 0;
 htn_control160_ge18 = 0; htn_control160_1524 = 0; htn_control160_2534 = 0; htn_control160_3544 = 0; htn_control160_4554 = 0; htn_control160_5564 = 0; htn_control160_ge65 = 0;
@@ -22185,9 +22185,9 @@ crag_cd4_l200 crag_cd4_l100  tblam_cd4_l200  tblam_cd4_l100  effect_tb_proph   e
 non_hiv_tb_risk non_hiv_tb_death_risk non_hiv_tb_prob_diag_e 
 
 prob_sbp_increase sbp_cal_eff prob_test_sbp_undiagnosed prob_test_sbp_diagnosed
-prob_imm_htn_tx_s1 prob_imm_htn_tx_s2 prob_start_htn_tx_s1 prob_start_htn_tx_s2 prob_restart_htn_tx_s1 prob_restart_htn_tx_s2 prob_test_sbp_comm prob_htn_link
+prob_start_htn_tx_s1 prob_start_htn_tx_s2 prob_restart_htn_tx_s1 prob_restart_htn_tx_s2 addprob_start_restart
+prob_test_sbp_comm prob_htn_link
 prob_visit_htn_v1 prob_visit_htn_v2 prob_visit_htn_v3 prob_visit_htn_v4 prob_visit_htn_v5 
-prob_visit_htn_lifestyle
 
 prob_intensify_1_2 prob_intensify_2_3
 rr_cvd_tx rr_cvd_tx_effective rr_cost_lowqual_cvdcare												  
@@ -24427,9 +24427,9 @@ crag_cd4_l200 crag_cd4_l100  tblam_cd4_l200  tblam_cd4_l100    effect_tb_proph  
 non_hiv_tb_risk non_hiv_tb_death_risk non_hiv_tb_prob_diag_e 
 
 prob_sbp_increase sbp_cal_eff prob_test_sbp_undiagnosed prob_test_sbp_diagnosed
-prob_imm_htn_tx_s1 prob_imm_htn_tx_s2 prob_start_htn_tx_s1 prob_start_htn_tx_s2 prob_restart_htn_tx_s1 prob_restart_htn_tx_s2 prob_test_sbp_comm prob_htn_link
+prob_start_htn_tx_s1 prob_start_htn_tx_s2 prob_restart_htn_tx_s1 prob_restart_htn_tx_s2 addprob_start_restart
+prob_test_sbp_comm prob_htn_link
 prob_visit_htn_v1 prob_visit_htn_v2 prob_visit_htn_v3 prob_visit_htn_v4 prob_visit_htn_v5 
-prob_visit_htn_lifestyle
 
 prob_intensify_1_2 prob_intensify_2_3
 rr_cvd_tx rr_cvd_tx_effective rr_cost_lowqual_cvdcare

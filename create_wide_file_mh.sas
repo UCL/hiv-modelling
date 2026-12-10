@@ -7,7 +7,8 @@ libname a 'C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026';
 
 * Myriad input;
 %let sasoutputdir = %scan(&sysparm,1," ");
-libname a "&sasoutputdir/";
+*libname a "&sasoutputdir/";
+libname a '/home/sejj463/Scratch/combined_data_out'; 
 data hiv_synthesis_base; set a.concatenated_data; option FULLSTIMER;
 
 
@@ -737,7 +738,7 @@ m_sbp_over_ge18 = s_sbp_over_ge18 / s_htn_over_dx_ge18;
 * Telehealth eligibility;
 * Proportion of 40+ population eligible for telehealth; p_telehealth_pop_ge40 = s_telehealth_pop_ge40 / popge40 ;
 * Proportion of 40+ with HTN eligible for telehealth; p_telehealth_htn_ge40 = s_telehealth_htn_ge40 / s_htn_true_ge40  ;
-* Proportion of 40+ with severe HTN eligible for telehealth; p_telehealth_sevhtn_ge40 = s_telehealth_sevhtn_ge40 / popge40 ;
+* Proportion of 40+ with severe HTN eligible for telehealth; p_telehealth_sevhtn_ge40 = s_telehealth_sevhtn_ge40 / s_htn_true160_ge40 ;
 
 * mean SBP;
 *m_sbp_1519w  = s_sbp_1519w  / (s_ageg1517w + s_ageg1819w);   
@@ -1029,8 +1030,9 @@ p_dx_htn_over_ge18 p_dx_htn_over_ge65
 p_diagnosed_hypert_ge18 p_diagnosed_hypert_2534 p_diagnosed_hypert_3544 p_diagnosed_hypert_4554 p_diagnosed_hypert_5564 p_diagnosed_hypert_ge65
 p_on_tx_htn_ge18 p_on_tx_htn_2534 p_on_tx_htn_3544 p_on_tx_htn_4554 p_on_tx_htn_5564 p_on_tx_htn_ge65
 p_hypert_control_ge18 p_hypert_control_2534 p_hypert_control_3544 p_hypert_control_4554 p_hypert_control_5564 p_hypert_control_ge65
+p_htn_true_ge40 p_dx_htn_true_ge40 p_on_tx_htn_ge40 p_ever_tx_htn_ge40 p_hypert_control_ge40 p_htn_true160_ge40
 
-p_telehealth_eligible_ge40
+p_telehealth_pop_ge40 p_telehealth_htn_ge40 p_telehealth_sevhtn_ge40
 
 p_on1drug_antihyp_ge18 p_on2drug_antihyp_ge18 p_on3drug_antihyp_ge18 	
 p_on1drug_antihyp_2544 p_on2drug_antihyp_2544 p_on3drug_antihyp_2544 	
@@ -1194,7 +1196,9 @@ drop _NAME_ _TYPE_ _FREQ_;
 %var(v=p_diagnosed_hypert_ge18); %var(v=p_diagnosed_hypert_2534); %var(v=p_diagnosed_hypert_3544); %var(v=p_diagnosed_hypert_4554); %var(v=p_diagnosed_hypert_5564); %var(v=p_diagnosed_hypert_ge65); 
 %var(v=p_on_tx_htn_ge18); %var(v=p_on_tx_htn_2534); %var(v=p_on_tx_htn_3544); %var(v=p_on_tx_htn_4554); %var(v=p_on_tx_htn_5564); %var(v=p_on_tx_htn_ge65); 
 %var(v=p_hypert_control_ge18); %var(v=p_hypert_control_2534); %var(v=p_hypert_control_3544); %var(v=p_hypert_control_4554); %var(v=p_hypert_control_5564); %var(v=p_hypert_control_ge65); 
-%var(v=p_telehealth_eligible_ge40);
+%var(v=p_htn_true_ge40); %var(v=p_dx_htn_true_ge40); %var(v=p_on_tx_htn_ge40); %var(v=p_ever_tx_htn_ge40); %var(v=p_hypert_control_ge40); %var(v=p_htn_true160_ge40);
+
+%var(v=p_telehealth_pop_ge40 ); %var(v=p_telehealth_htn_ge40 ); %var(v=p_telehealth_sevhtn_ge40);
 
 %var(v=p_hypert_2544); %var(v=p_hypert_4564);
 %var(v=p_htn_true_2544); %var(v=p_htn_true_4564);
@@ -1308,7 +1312,8 @@ p_dx_htn_over_ge18 p_dx_htn_over_ge65
 p_diagnosed_hypert_ge18 p_diagnosed_hypert_2534 p_diagnosed_hypert_3544 p_diagnosed_hypert_4554 p_diagnosed_hypert_5564 p_diagnosed_hypert_ge65
 p_on_tx_htn_ge18 p_on_tx_htn_2534 p_on_tx_htn_3544 p_on_tx_htn_4554 p_on_tx_htn_5564 p_on_tx_htn_ge65
 p_hypert_control_ge18 p_hypert_control_2534 p_hypert_control_3544 p_hypert_control_4554 p_hypert_control_5564 p_hypert_control_ge65
-p_telehealth_eligible_ge40
+p_htn_true_ge40 p_dx_htn_true_ge40 p_on_tx_htn_ge40 p_ever_tx_htn_ge40 p_hypert_control_ge40 p_htn_true160_ge40
+p_telehealth_pop_ge40 p_telehealth_htn_ge40 p_telehealth_sevhtn_ge40
 
 p_on1drug_antihyp_ge18 p_on2drug_antihyp_ge18 p_on3drug_antihyp_ge18 	
 p_on1drug_antihyp_2544 p_on2drug_antihyp_2544 p_on3drug_antihyp_2544 	
