@@ -2310,7 +2310,7 @@ if gender=1 and curr_mobile_tm1 ne 1 and adc ne 1 then do; u=rand('uniform');
 end;
 
 r=rand('Uniform');
-if (curr_mobile=1 or adc=1) and r < prob_stop_mobile then do; 
+if ((curr_mobile_tm1=1 and curr_mobile ne 1) or adc=1) and r < prob_stop_mobile then do; 
 	curr_mobile=0;
 	if hard_reach_due_to_mobile=1 then do;
 		hard_reach=0;
@@ -2383,7 +2383,7 @@ end;
 
 option = &s;
 								   
-***OPTIONS 5 AND 7 ARE THE MAIN COMPARISONS (WITH 0 AND 1 RESPECTIVELY). ALL OTHERS ARE EXPLORATORY;
+***OPTIONS 5 AND 7 ARE THE MAIN COMPARISONS (WITH 0 AND 1 RESPECTIVELY). ALL OTHERS ARE EXPLORATORY (NOW DELETED);
 
 if caldate_never_dot >= &year_interv then do;
 * we need to use caldate_never_dot so that the parameter value is given to everyone in the data set - we use the value for serial_no = 100000
@@ -2403,96 +2403,37 @@ set_in_options=.;
 	end;
 
 
-	*Option 2: scale up of oral PrEP, and hard to reach set to 0, intro of Cab;
-	*Compare to option 0;
-	if option = 2 then do; *Discuss how best to use mm_prep_sio - only for start, stop and pref parameters?;
-		date_prep_cab_intro=&year_interv;
-	
-	if curr_mobile=1 then do;
-		oral_prep_parameters_sio=1 ;*sio=set in options;
-		prep_any_strategy=20;
-		
-			
-			eff_rate_choose_stop_prep_oral = rate_choose_stop_prep_oral/2 ;		
-			eff_prob_prep_oral_b = prob_prep_oral_b + 0.05;
-			eff_rate_test_startprep_any = 0.07; 
-			eff_prob_prep_any_restart_choice = 0.07;
-			pref_prep_oral = 0.7; ***only oral PrEP scale up so this should be higher than cab pref for most people;
-		
-			rate_choose_stop_prep_oral_sio = eff_rate_choose_stop_prep_oral;
-			prob_prep_oral_b_sio = eff_prob_prep_oral_b;
-			rate_test_startprep_any_sio = eff_rate_test_startprep_any; 
-			prob_prep_any_restart_choice_sio = eff_prob_prep_any_restart_choice;
-			pref_prep_oral_sio = pref_prep_oral;
-	end;
-
-	end;
-
-
-	*Option 3: scale up of oral PrEP, and hard to reach set to 0, intro of Len;
-	*Compare to option 0;
-	if option = 3  then do;
-
-	date_prep_len_intro=&year_interv;
-
-	if curr_mobile=1 then do;
-		
-		oral_prep_parameters_sio=1 ;*sio=set in options;
-		prep_any_strategy=20;
-
-		eff_rate_choose_stop_prep_oral = rate_choose_stop_prep_oral/2 ;		
-		eff_prob_prep_oral_b = prob_prep_oral_b + 0.05;
-		eff_rate_test_startprep_any = 0.07; 
-		eff_prob_prep_any_restart_choice = 0.07;
-		pref_prep_oral = 0.7;
-
-		rate_choose_stop_prep_oral_sio = eff_rate_choose_stop_prep_oral;
-		prob_prep_oral_b_sio = eff_prob_prep_oral_b;
-		rate_test_startprep_any_sio = eff_rate_test_startprep_any; 
-		prob_prep_any_restart_choice_sio = eff_prob_prep_any_restart_choice;
-		pref_prep_oral_sio = pref_prep_oral;
-	end;
-
-	end;
-
-	*Option 4: scale up of Cab, and hard to reach set to 0;
-	*Compare to option 0;
-	if option = 4 then do;
-
-	date_prep_cab_intro=&year_interv;
-
-	if curr_mobile=1 then do;
-		cab_prep_parameters_sio=1 ;
-
-		prep_any_strategy=20;
-		
-		pref_prep_oral = 0.3;
-		
-		u=rand('uniform');
-		if caldate_never_dot = &year_interv then do;
-			pref_prep_cab=0.4;*start with everyone on cab (as this is higher than oral pref);
-			if  u< 0.4 then pref_prep_cab = 0.25;*40% still prefer oral;
-		end;	
-
-		eff_rate_choose_stop_prep_cab = rate_choose_stop_prep_cab / 3 ;		
-		eff_prob_prep_cab_b = prob_prep_cab_b + 0.1;
-		eff_rate_test_startprep_any = 0.10; 
-		eff_prob_prep_any_restart_choice = 0.10;
-
-		rate_choose_stop_prep_cab_sio = eff_rate_choose_stop_prep_cab;
-		prob_prep_cab_b_sio = eff_prob_prep_cab_b;
-		rate_test_startprep_any_sio = eff_rate_test_startprep_any; 
-		prob_prep_any_restart_choice_sio = eff_prob_prep_any_restart_choice;
-		pref_prep_cab_sio = pref_prep_cab;
-	end;
-	end;
-
 	*Option 5: scale up of oral PrEP and Cab, and hard to reach set to 0;
 	*Compare to option 0;
 
 	if option = 5 then do;
 
-	date_prep_cab_intro=&year_interv;
+		date_prep_cab_intro=&year_interv;
+
+		***reset anything changed below so the changes only apply to those currently mobile;
+		oral_prep_parameters_sio=0 ;
+		cab_prep_parameters_sio=0 ;
+		
+		prep_oral_adh_sio = .;
+		rate_choose_stop_prep_oral_sio = .;
+		prob_prep_oral_b_sio =.;
+		pref_prep_oral_sio = .;
+
+		rate_choose_stop_prep_cab_sio = .;
+		prob_prep_cab_b_sio = .;
+		pref_prep_cab_sio = .;
+
+		rate_test_startprep_any_sio = .; 
+		prob_prep_any_restart_choice_sio = .;
+		
+		eff_rate_choose_stop_prep_oral = rate_choose_stop_prep_oral;
+		eff_prob_prep_oral_b = prob_prep_oral_b;
+
+		eff_rate_choose_stop_prep_cab = rate_choose_stop_prep_cab;
+		eff_prob_prep_cab_b = prob_prep_cab_b;
+
+		eff_rate_test_startprep_any = rate_test_startprep_any;
+		eff_prob_prep_any_restart_choice = prob_prep_any_restart_choice;
 
 	if curr_mobile=1 then do;
 		oral_prep_parameters_sio=1 ;
@@ -2502,7 +2443,7 @@ set_in_options=.;
 
 		u=rand('uniform');
 		if caldate_never_dot = &year_interv then do;
-			pref_prep_oral = 0.3;	
+			pref_prep_oral = 0.3;
 			pref_prep_cab=0.4;*start with everyone on cab (as this is higher than oral pref);
 			if  u< 0.4 then pref_prep_cab = 0.25;*40% still prefer oral;
 		end;	
@@ -2531,38 +2472,6 @@ set_in_options=.;
 	end;
 	end;
 
-	*Option 6: scale up of Len, and hard to reach set to 0;
-	*Compare to option 1;
-	if option = 6 then do;
-
-	date_prep_len_intro=&year_interv;
-
-	if curr_mobile=1 then do;
-		len_prep_parameters_sio=1 ;
-
-		prep_any_strategy=20;
-
-		pref_prep_oral = 0.3;
-
-		u=rand('uniform');
-		if caldate_never_dot = &year_interv then do;
-			pref_prep_len=0.4;*start with everyone on len (as this is higher than oral pref);
-			if  u< 0.3 then pref_prep_len = 0.25;*25% still prefer oral;
-		end;
-
-		eff_rate_choose_stop_prep_len = rate_choose_stop_prep_len / 3 ;		
-		eff_prob_prep_len_b = prob_prep_len_b + 0.1;
-		eff_rate_test_startprep_any = rate_test_startprep_any * 2; 
-		eff_prob_prep_any_restart_choice = prob_prep_any_restart_choice * 2;												 
-
-		rate_choose_stop_prep_len_sio = eff_rate_choose_stop_prep_len;
-		prob_prep_len_b_sio = eff_prob_prep_len_b;
-		rate_test_startprep_any_sio = eff_rate_test_startprep_any; 
-		prob_prep_any_restart_choice_sio = eff_prob_prep_any_restart_choice;
-		pref_prep_len_sio = pref_prep_len;
-
-	end;
-	end;
 
 	*Option 7: scale up of oral PrEP and Len, and hard to reach set to 0;
 	*Compare to option 1;
@@ -2570,18 +2479,41 @@ set_in_options=.;
 	
 	date_prep_len_intro=&year_interv;
 
+		***reset anything changed below so the changes only apply to those currently mobile;
+		oral_prep_parameters_sio=0 ;
+		len_prep_parameters_sio=0 ;
+		
+		prep_oral_adh_sio = .;
+		rate_choose_stop_prep_oral_sio = .;
+		prob_prep_oral_b_sio =.;
+		pref_prep_oral_sio = .;
+
+		rate_choose_stop_prep_len_sio = .;
+		prob_prep_len_b_sio = .;
+		pref_prep_len_sio = .;
+
+		rate_test_startprep_any_sio = .; 
+		prob_prep_any_restart_choice_sio = .;
+		
+		eff_rate_choose_stop_prep_oral = rate_choose_stop_prep_oral;
+		eff_prob_prep_oral_b = prob_prep_oral_b;
+
+		eff_rate_choose_stop_prep_len = rate_choose_stop_prep_len;
+		eff_prob_prep_len_b = prob_prep_len_b;
+
+		eff_rate_test_startprep_any = rate_test_startprep_any;
+		eff_prob_prep_any_restart_choice = prob_prep_any_restart_choice;
+
 	if curr_mobile=1 then do;
 
 		oral_prep_parameters_sio=1 ;
 		len_prep_parameters_sio=1 ;
 
 		prep_any_strategy=20;
-		
-
 
 		u=rand('uniform');
 		if caldate_never_dot = &year_interv then do;
-		pref_prep_oral = 0.3;
+			pref_prep_oral = 0.3;
 			pref_prep_len=0.4;*start with everyone on len (as this is higher than oral pref);
 			if  u< 0.3 then pref_prep_len = 0.25;*40% still prefer oral;
 		end;	
@@ -2667,7 +2599,6 @@ else if caldate{t} >= (date_prep_vr_intro + dur_prep_vr_scaleup) and set_in_opti
 * PrEP preference between different modalities (oral, injectable, vaginal ring) based on beta distribution ;	
 * Individuals values for each PrEP type are currently independent of one another - we may want to correlate preferences for different types in future ;
 
-*if oral_prep_parameters_sio ne 1 and cab_prep_parameters_sio ne 1 and len_prep_parameters_sio ne 1 then do;
 yy = rand('beta',pref_prep_cablen_beta_s1,5); * this is the preference for cab or len, whichever is available;
 
 if (caldate{t} = date_prep_oral_intro > . and age ge 15) or (age = 15 and caldate{t} >= date_prep_oral_intro > .) then do;
@@ -2707,7 +2638,6 @@ else if pref_prep_len > pref_prep_oral and pref_prep_len > pref_prep_vr then hig
 else if pref_prep_vr > pref_prep_oral and pref_prep_vr > max(pref_prep_cab, pref_prep_len) then highest_prep_pref=4;	* 4=preference for vaginal ring;			
 * lapr - encode no preference between types? / no type acceptable? ;
 
-*end;
 
 * willingness to take prep if offered;
 

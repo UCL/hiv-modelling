@@ -2312,7 +2312,7 @@ if gender=1 and curr_mobile_tm1 ne 1 and adc ne 1 then do; u=rand('uniform');
 end;
 
 r=rand('Uniform');
-if (curr_mobile=1 or adc=1) and r < prob_stop_mobile then do; 
+if ((curr_mobile_tm1=1 and curr_mobile ne 1)or adc=1) and r < prob_stop_mobile then do; 
 	curr_mobile=0;
 	if hard_reach_due_to_mobile=1 then do;
 		hard_reach=0;
@@ -2509,9 +2509,6 @@ set_in_options=.;
 
 		rate_test_startprep_any_sio = .; 
 		prob_prep_any_restart_choice_sio = .;
-
-		pref_prep_oral = .;
-		pref_prep_CAB = .;
 		
 		eff_rate_choose_stop_prep_oral = rate_choose_stop_prep_oral;
 		eff_prob_prep_oral_b = prob_prep_oral_b;
@@ -2522,22 +2519,15 @@ set_in_options=.;
 		eff_rate_test_startprep_any = rate_test_startprep_any;
 		eff_prob_prep_any_restart_choice = prob_prep_any_restart_choice;
 
-
-
-*put "AFTER RESET: " _n_= curr_mobile= oral_prep_parameters_sio= option=;
 	if curr_mobile=1 then do;
 		oral_prep_parameters_sio=1 ;
 		cab_prep_parameters_sio=1 ;
 
-
-
-
 		prep_any_strategy=20;
-
-		pref_prep_oral = 0.3;	
 
 		u=rand('uniform');
 		if caldate_never_dot = &year_interv then do;
+			pref_prep_oral = 0.3;
 			pref_prep_cab=0.4;*start with everyone on cab (as this is higher than oral pref);
 			if  u< 0.4 then pref_prep_cab = 0.25;*40% still prefer oral;
 		end;	
@@ -2613,11 +2603,10 @@ set_in_options=.;
 		len_prep_parameters_sio=1 ;
 
 		prep_any_strategy=20;
-		
-		pref_prep_oral = 0.3;
 
 		u=rand('uniform');
 		if caldate_never_dot = &year_interv then do;
+			pref_prep_oral = 0.3;
 			pref_prep_len=0.4;*start with everyone on len (as this is higher than oral pref);
 			if  u< 0.3 then pref_prep_len = 0.25;*40% still prefer oral;
 		end;	
@@ -20010,7 +19999,8 @@ hiv_len = hiv_len_3m + hiv_len_6m + hiv_len_9m + hiv_len_ge12m ;
 
 
 proc print;var serial_no cald option gender curr_mobile 	pref_prep_oral_sio	oral_prep_parameters_sio
-		cab_prep_parameters_sio pref_prep_oral pref_prep_cab rate_test_startprep_any_sio rate_test_startprep_any eff_rate_test_startprep_any;where age ge 15;run;
+		cab_prep_parameters_sio pref_prep_oral pref_prep_cab rate_test_startprep_any_sio rate_test_startprep_any
+eff_rate_test_startprep_any death;where age ge 15;run;
 
 * procs;
 
