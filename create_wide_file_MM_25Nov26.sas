@@ -387,6 +387,9 @@ logm35r = log(m35r+0.0001);
 logm45r = log(m45r+0.0001);
 logm55r = log(m55r+0.0001);
 
+p_elig = s_elig_prep_any_mm_1564_ / s_alive1564mm;
+
+
 keep run option cald 
 n_alive_m			 n_alive_w			n_alive				n_mm				p_mm		
 p_1524mm			 p_2534mm			p_3544mm			p_4554mm			p_5564mm			p_hiv_mm	p_hiv_m

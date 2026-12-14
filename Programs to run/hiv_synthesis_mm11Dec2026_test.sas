@@ -7,7 +7,7 @@
 * proc printto log="C:\Loveleen\Synthesis model\unified_log";
   proc printto ; *   log="C:\Users\Toshiba\Documents\My SAS Files\outcome model\unified program\log";
 
-%let population = 100000 ; 
+%let population = 1000 ; 
 %let year_interv = 2026.0 ;	
 
 options ps=1000 ls=220 cpucount=4 spool fullstimer ;
@@ -19907,7 +19907,7 @@ hiv_len = hiv_len_3m + hiv_len_6m + hiv_len_9m + hiv_len_ge12m ;
 
 proc print;var serial_no cald option gender curr_mobile 	pref_prep_oral_sio	oral_prep_parameters_sio
 		cab_prep_parameters_sio pref_prep_oral pref_prep_cab rate_test_startprep_any_sio rate_test_startprep_any
-eff_rate_test_startprep_any death;where age ge 15 and death=.;run;
+eff_rate_test_startprep_any prep_any_elig prep_any;where age ge 15 and death=.;run;
 
 * procs;
 
