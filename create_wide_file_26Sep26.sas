@@ -71,7 +71,6 @@ ddaly_mtct = ddaly_yll_mtct + (s_ddaly_mtct * sf * 4); * adding the yll to the l
 ddaly_ac_mtct = ddaly + ddaly_mtct;
 
 
-
 * ================================================================================= ;
 
 * costs ;
@@ -127,9 +126,6 @@ dcost_prep_visit_oral  = s_dcost_prep_visit_oral * sf * 4 / 1000;
 dcost_prep_ac_adh = s_dcost_prep_ac_adh * sf * 4 / 1000; ***PrEP cost taking into account adherence to PrEP;
 dcost_sw_program = s_dcost_sw_program  * sf * 4 / 1000; 
 dcost_avail_self_test = dcost_avail_self_test * sf * 4/1000;
-
-dcost_dar_a = s_cost_dar_a * sf * 4 / 1000; 
-dcost_dol_a = s_cost_dol_a * sf * 4 / 1000; 
 
 dfullvis_cost = s_dfull_vis_cost * sf * 4 / 1000;
 dcost_circ = s_dcost_circ * sf * 4 / 1000; 
@@ -220,7 +216,7 @@ s_alive = s_alive_m + s_alive_w ;
 
 * rate_child_hiv;				if (s_give_birth_with_hiv + s_hiv_breastfeeding) gt 0 then 
 								rate_child_hiv = (s_birth_with_inf_child + s_child_infected_breastfeeding)/(s_give_birth_with_hiv + s_hiv_breastfeeding);
-
+* n_visit;						n_visit = s_visit * sf * 4;
 
 keep run option cald 
 n_alive_m			 n_alive_w			n_alive						
@@ -228,7 +224,15 @@ prevalence1549m 	 prevalence1549w 	prevalence1549_ 	incidence1549_ 		incidence15
 p_diag	 			 p_diag_m	 		p_diag_w  			p_onart_diag   		p_onart_diag_m   	p_onart_diag_w  
 p_onart_vl1000_		 p_onart_vl1000_m   p_onart_vl1000_w	p_vg1000_ 			p_vl1000_ 			prevalence_vg1000_
 p_inf_vlsupp		 hivrel_death_rate  n_vm_this_yr		p_fail_this_per		p_diag_vl1000_		rate_child_hiv
-dcost				 dvl_cost			ddaly				ddaly_ac_mtct;
+dcost				 dvl_cost			ddaly				ddaly_ac_mtct
+
+dart_cost_y 		 dadc_cost 			dcd4_cost dvis_cost  dnon_tb_who3_cost 
+dcot_cost 			 dtb_cost dres_cost	dtest_cost 			d_t_adh_int_cost 	dswitchline_cost 	 dcost_drug_level_test
+dcost_circ	         dcost_prep
+dzdv_cost 			 dten_cost  		d3tc_cost  			dnev_cost  			dlpr_cost  			 ddar_cost 
+dtaz_cost			 defa_cost 			ddol_cost
+n_visit
+;
 /*
 n_onprep_w			 n_onprep_m			n_onprep			p_1564m_onprep   	p_1564w_onprep		n_prep_any_start
 p_elig_onprep_w	 	 p_elig_onprep_m	p_elig_onprep		p_elig_onprep_mm	p_elig_onprep_nmm	p_elig_prep
@@ -284,6 +288,13 @@ data &v ; merge  y_26 t_46 t_26_46 t_26_76;
 %var(v=n_vm_this_yr);	  %var(v=p_fail_this_per);		%var(v=rate_child_hiv);
 
 %var(v=dcost);			  %var(v=dvl_cost);			    %var(v=ddaly);
+%var(v=dart_cost_y); 	  %var(v=dadc_cost); 			%var(v=dcd4_cost); 
+%var(v=dvis_cost);  	  %var(v=dnon_tb_who3_cost); 	%var(v=dcot_cost); 			%var(v=dtb_cost); 	%var(v=dres_cost);
+%var(v=dtest_cost); 	  %var(v=d_t_adh_int_cost); 	%var(v=dswitchline_cost); 	%var(v=dcost_drug_level_test);
+%var(v=dcost_circ);	      %var(v=dcost_prep);
+%var(v=dzdv_cost); 		  %var(v=dten_cost);  			%var(v=d3tc_cost);  		%var(v=dnev_cost);   %var(v=dlpr_cost);
+%var(v=ddar_cost); 		  %var(v=dtaz_cost);			%var(v=defa_cost); 			%var(v=ddol_cost);
+%var(v=n_visit);
 run;
 		 
 
@@ -295,7 +306,14 @@ incidence1549m		p_diag	 			p_diag_m	 	 	p_diag_w
 p_onart_diag  	  	p_onart_diag_m   	p_onart_diag_w  	p_onart_vl1000_ 	p_onart_vl1000_m 
 p_onart_vl1000_w 	p_vg1000_			p_vl1000_ 			prevalence_vg1000_	p_diag_vl1000_
 p_inf_vlsupp		hivrel_death_rate	n_vm_this_yr	  	p_fail_this_per		rate_child_hiv		
-dcost				dvl_cost			ddaly;
+dcost				dvl_cost			ddaly
+
+dart_cost_y 		 dadc_cost 			dcd4_cost dvis_cost  dnon_tb_who3_cost  dcot_cost 			 dtb_cost dres_cost
+dtest_cost 			 d_t_adh_int_cost 	dswitchline_cost 	 dcost_drug_level_test		dcost_circ	 dcost_prep
+dzdv_cost 			 dten_cost  		d3tc_cost  			dnev_cost  			dlpr_cost  			 ddar_cost 
+dtaz_cost			 defa_cost ddol_cost
+n_visit
+;
 run;
 
 proc sort; by run;run;
