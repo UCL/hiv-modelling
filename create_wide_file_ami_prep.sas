@@ -1,11 +1,15 @@
 
 /*libname b "C:\Users\w3sth\Dropbox (UCL)\hiv synthesis ssa unified program\output files\alimatravir_2\";*/
 libname b "C:\Users\rmjlja9\Dropbox (UCL)\hiv synthesis ssa unified program\output files\alimatravir_09Dec\";
+libname c "C:\Users\rmjlja9\Dropbox (UCL)\hiv synthesis ssa unified program\output files\alimatravir_09Dec_ng\";
 
 %include "C:\Users\rmjlja9\Documents\GitHub\hiv-modelling\keep_vars_wide.sas";		* keep_vars_wide defines only outputs that are used in create_wide_file;
 
 data work.ami_sorted;
-	set b.dec09_ami_reworked_: (keep=&keepvars);		* inputs the keep_vars_wide list only;
+	set b.dec09_ami_reworked_: (keep=&keepvars)		/* inputs the keep_vars_wide list only */
+	    c.j: (keep=&keepvars)						/* adds runs from ng folder */
+		indsname=_src;
+	source = _src;									* records which set of runs each row came from (old myriad vs ng) ;
 	if cald=. or run=. then delete;
 run;
 proc sort data=work.ami_sorted; by run cald option; run;
@@ -303,7 +307,7 @@ s_alive = s_alive_m + s_alive_w ;
 
 
 * ================================================================================= ;
-/* outputs for ami analysis*/
+/* outputs for ami analysis */
 * ================================================================================= ;
 
 /* demography */
@@ -789,6 +793,11 @@ proc freq data=b.l_alimatravir; table option; where cald=2030;run;
 /*proc means data=b.l_alimatravir n nmiss sum; var n_prep_start_xtest; class option; run;*/
 
 /* STOP HERE TO GO TO GRAPHS FILE */
+
+
+
+
+* ---------------------------------------------------------------------------------------------------------;
 
 
 data y ; set b.l_alimatravir; 

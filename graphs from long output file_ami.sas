@@ -3,7 +3,7 @@
 ***Use include statement in analysis program to read the code below in;
 
 libname a "C:\Users\rmjlja9\OneDrive - University College London\Alimatravir modelling";							* dont save on Dropbox;
-libname b "C:\Users\rmjlja9\Dropbox (UCL)\hiv synthesis ssa unified program\output files\alimatravir_01Dec\";
+libname b "C:\Users\rmjlja9\Dropbox (UCL)\hiv synthesis ssa unified program\output files\alimatravir_09Dec\";
 
 proc printto   ; *     log="C:\Users\Toshiba\Documents\My SAS Files\outcome model\unified program\log1";
 proc freq data=b.l_alimatravir;table option;run;
@@ -38,7 +38,6 @@ run;
 proc sort data=b; by option cald run ;run;
 proc freq data=b; table cald option;run;
 
-proc print data=b; var option cald count_csim;run;
 *At the moment is the median across all runs by option;
 *Note that we need the same number of simulations/runs from each dataset;
 data b;set b;count_csim+1;by option cald ;if first.cald then count_csim=1;run;***counts the number of runs;
@@ -48,7 +47,12 @@ proc means max data=b;var count_csim cald;run;*137;
 proc means max data=b;var count_csim cald;where option=0;run;*137;
 proc means max data=b;var count_csim cald;where option=1;run;*137;
 
-/*proc freq data=b;table cald;run;*/
+* save count_csim value as &nfit;
+proc sql noprint;
+	select min(n) into :nfit trimmed
+	from (select option, max(count_csim) as n from b group by option);
+quit;
+%put NOTE: nfit = &nfit;
 
 
 proc sort;by cald option ;run;
@@ -132,8 +136,8 @@ run;
 %mend;
 
 
-*We need the same number of simulations for each option;
-%let nfit=517;
+*We need the same number of simulations for each option, &nfit;
+/*%let nfit=274;		* Define manually if dynamic code above is not applicable (eg different numbers of runs for different options);*/
 %option_(0);
 %option_(1);
 
@@ -250,7 +254,7 @@ tested_at_return		if return = 1 then tested_at_return=1
 
 
 ods graphics / reset imagefmt=jpeg height=4in width=6in; run;
-ods rtf file = 'C:\Users\rmjlja9\OneDrive - University College London\Alimatravir modelling\model outputs\01dec2026\graphs.doc' startpage=never;
+ods rtf file = 'C:\Users\rmjlja9\OneDrive - University College London\Alimatravir modelling\model outputs\graphs_09dec2026.doc' startpage=never;
 
 
 *Option 0: SQ;
@@ -517,7 +521,7 @@ run;quit;
 
 
 
-
+ods rtf close;
 
 
 
