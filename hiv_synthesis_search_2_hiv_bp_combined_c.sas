@@ -1040,11 +1040,11 @@ telehealth_sbp_thresh = .;
 
 * probability of hypertension treatment initiation and intensification ;
 	* probability of initiating anti-hypertensive at clinic visit with KNOWN diagnosis where SBP is 140-159 ;
-	%sample_uniform(prob_start_htn_tx_s1, 0.4 0.5 0.6);
+	%sample_uniform(prob_start_htn_tx_s1, 0.5 0.6 0.7);
 	* probability of initiating anti-hypertensive at clinic visit with KNOWN diagnosis where SBP is >=160 ;
 	prob_start_htn_tx_s2 = prob_start_htn_tx_s1 + 0.2;
 	* probability of restarting anti-hypertensive at clinic visit where SBP is 140-159 ;
-	%sample_uniform(prob_restart_htn_tx_s1, 0.7 0.75 0.8); 
+	%sample_uniform(prob_restart_htn_tx_s1, 0.8 0.85 0.9); 
 	* probability of restarting anti-hypertensive at clinic visit where SBP is >=160 ;
 	prob_start_htn_tx_s2 = prob_start_htn_tx_s1 + 0.1;
 	
@@ -2577,8 +2577,8 @@ who may be dead and hence have caldate{t} missing;
 		*relative risk of BP testing at HIV visit if out of hypertension care;
 		rr_test_sbp_hiv =10;
 
-		* additional probability of initiating/re-initiating antihypertensive medication at clinic visit;
-		%sample_uniform(addprob_start_restart, 0 0.05 0.1);
+		* additional probability of initiating/intensifying antihypertensive medication at clinic visit;
+		%sample_uniform(addprob_start_intensify, 0 0.05 0.1);
 
 
 		* probability of having a hypertension visit (telehealth or clinic) if eligible for telehealth);
@@ -2594,11 +2594,6 @@ who may be dead and hence have caldate{t} missing;
 
 		* integration of hiv and hypertension visits;
 		integration = 0;
-
-		* for a person on 1 anti-hypertensive with current measured SBP >=140 probability of intensification to 2 drugs;
-		addprob_intensify_1_2 = 0.2; 
-		* for a person on 2 anti-hypertensives with current measured SBP >=140 probability of intensification to 3 drugs;
-		addprob_intensify_2_3 = 0.1;
 
 		* cost of hypertension interventions;
 		cost_htn_link_voucher = 0;
@@ -2628,7 +2623,7 @@ who may be dead and hence have caldate{t} missing;
 		rr_test_sbp_hiv =10;
 
 		* additional probability of initiating/re-initiating antihypertensive medication at clinic visit;
-		%sample_uniform(addprob_start_restart, 0 0.05 0.1);
+		%sample_uniform(addprob_start_intensify, 0 0.05 0.1);
 
 		* probability of having a hypertension visit (telehealth or clinic) if eligible for telehealth);
 			addprob_visit_htn_v1 = 0.1 ;
@@ -2643,11 +2638,6 @@ who may be dead and hence have caldate{t} missing;
 
 		* integration of hiv and hypertension visits;
 		integration = 0;
-
-		* for a person on 1 anti-hypertensive with current measured SBP >=140 probability of intensification to 2 drugs;
-		addprob_intensify_1_2 = 0.2; 
-		* for a person on 2 anti-hypertensives with current measured SBP >=140 probability of intensification to 3 drugs;
-		addprob_intensify_2_3 = 0.1;
 
 		* cost of hypertension interventions;
 		cost_htn_link_voucher = 0;
@@ -3817,8 +3807,8 @@ start_anti_hyp_this_per = 0 ; ah=rand('uniform'); i_sbp = rand('uniform'); htn_l
 		a_prob_start_htn_tx_s1 = prob_start_htn_tx_s1;
 		a_prob_start_htn_tx_s2 = prob_start_htn_tx_s2;
 		if telehealth_intervention =1 and telehealth_eligible = 1 then do;
-			a_prob_start_htn_tx_s1 = prob_start_htn_tx_s1 + addprob_start_restart;
-			a_prob_start_htn_tx_s2 = prob_start_htn_tx_s2 + addprob_start_restart;
+			a_prob_start_htn_tx_s1 = prob_start_htn_tx_s1 + addprob_start_intensify;
+			a_prob_start_htn_tx_s2 = prob_start_htn_tx_s2 + addprob_start_intensify;
 			end;
 		if sbp_m  < 160 and i_sbp < a_prob_start_htn_tx_s1 then start_anti_hyp_this_per =1 ; 
 		if sbp_m >= 160 and i_sbp < a_prob_start_htn_tx_s2 then start_anti_hyp_this_per =1 ; 
@@ -3835,9 +3825,9 @@ restart_anti_hyp_this_per = 0;
 if (visit_hypertension=1 and visit_hypertension_tm1 =0 and sbp_m >= 140 and dx_htn = 1 and ever_on_anti_hyp = 1 and on_tx_htn=0) then do; 
 	a_prob_restart_htn_tx_s1 = prob_restart_htn_tx_s1;
 	a_prob_restart_htn_tx_s2 = prob_restart_htn_tx_s2;
-	if telehealth_intervention =1 and telehealth_eligible = 1 then do;
-		a_prob_restart_htn_tx_s1 = prob_restart_htn_tx_s1 + addprob_start_restart;
-		a_prob_restart_htn_tx_s2 = prob_restart_htn_tx_s2 + addprob_start_restart;
+	if telehealth_intervention =1 and telehealth_eligible = 1 then do; *trial no impact on restart - high in all scenarios;
+		a_prob_restart_htn_tx_s1 = prob_restart_htn_tx_s1;
+		a_prob_restart_htn_tx_s2 = prob_restart_htn_tx_s2;
 	end;
 	if sbp_m  < 160 and i_sbp < a_prob_restart_htn_tx_s1 then restart_anti_hyp_this_per =1 ; 
 	if sbp_m >= 160 and i_sbp < a_prob_restart_htn_tx_s2 then restart_anti_hyp_this_per =1 ;
@@ -3861,8 +3851,8 @@ if visit_hypertension=1 and sbp_m >= 140 and 1 <= on_tx_htn <= 2 then do;
 	a_prob_intensify_2_3 = prob_intensify_2_3;
 	a_prob_intensify_1_2 = prob_intensify_1_2;
 	if telehealth_intervention = 1 and telehealth_eligible = 1 then do;
-		a_prob_intensify_2_3 = prob_intensify_2_3 + addprob_intensify_2_3;
-		a_prob_intensify_1_2 = prob_intensify_1_2 + addprob_intensify_1_2;
+		a_prob_intensify_2_3 = prob_intensify_2_3 + addprob_start_intensify;
+		a_prob_intensify_1_2 = prob_intensify_1_2 + addprob_start_intensify;
 	end;
 	if on_tx_htn=2 and e < a_prob_intensify_2_3 then do; intensify_anti_hyp_this_per_2_3=1 ; on_tx_htn=3; end; 
 	if on_tx_htn=1 and e < a_prob_intensify_1_2 then do; intensify_anti_hyp_this_per_1_2=1 ; on_tx_htn=2; end; 
@@ -22185,7 +22175,7 @@ crag_cd4_l200 crag_cd4_l100  tblam_cd4_l200  tblam_cd4_l100  effect_tb_proph   e
 non_hiv_tb_risk non_hiv_tb_death_risk non_hiv_tb_prob_diag_e 
 
 prob_sbp_increase sbp_cal_eff prob_test_sbp_undiagnosed prob_test_sbp_diagnosed
-prob_start_htn_tx_s1 prob_start_htn_tx_s2 prob_restart_htn_tx_s1 prob_restart_htn_tx_s2 addprob_start_restart
+prob_start_htn_tx_s1 prob_start_htn_tx_s2 prob_restart_htn_tx_s1 prob_restart_htn_tx_s2 addprob_start_intensify
 prob_test_sbp_comm prob_htn_link
 prob_visit_htn_v1 prob_visit_htn_v2 prob_visit_htn_v3 prob_visit_htn_v4 prob_visit_htn_v5 
 
@@ -24427,7 +24417,7 @@ crag_cd4_l200 crag_cd4_l100  tblam_cd4_l200  tblam_cd4_l100    effect_tb_proph  
 non_hiv_tb_risk non_hiv_tb_death_risk non_hiv_tb_prob_diag_e 
 
 prob_sbp_increase sbp_cal_eff prob_test_sbp_undiagnosed prob_test_sbp_diagnosed
-prob_start_htn_tx_s1 prob_start_htn_tx_s2 prob_restart_htn_tx_s1 prob_restart_htn_tx_s2 addprob_start_restart
+prob_start_htn_tx_s1 prob_start_htn_tx_s2 prob_restart_htn_tx_s1 prob_restart_htn_tx_s2 addprob_start_intensify
 prob_test_sbp_comm prob_htn_link
 prob_visit_htn_v1 prob_visit_htn_v2 prob_visit_htn_v3 prob_visit_htn_v4 prob_visit_htn_v5 
 

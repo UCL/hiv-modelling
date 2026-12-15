@@ -1020,7 +1020,7 @@ inc_cat
 
 
 /* *HYPERTENSION */
-prob_sbp_increase sbp_cal_eff rr_cvd_tx rr_cvd_tx_effective prob_htn_link rr_cost_lowqual_cvdcare
+prob_sbp_increase sbp_cal_eff rr_cvd_tx rr_cvd_tx_effective prob_htn_link rr_cost_lowqual_cvdcare addprob_start_intensify
 s_alive popge18 pop2534 pop3544 pop4554 pop5564 pop6574 pop7584 popge85
 popsizege18 popsizege40
 p_hypert_ge18 p_hypert_2534 p_hypert_3544 p_hypert_4554 p_hypert_5564 p_hypert_ge65
@@ -1188,6 +1188,7 @@ drop _NAME_ _TYPE_ _FREQ_;
 
 
 %var(v=prob_sbp_increase); %var(v=sbp_cal_eff); %var(v=rr_cvd_tx); %var(v=rr_cvd_tx_effective); %var(v=prob_htn_link); %var(v=rr_cost_lowqual_cvdcare);
+%var(v=addprob_start_intensify);
 
 %var(v=p_hypert_ge18); %var(v=p_hypert_2534); %var(v=p_hypert_3544); %var(v=p_hypert_4554); %var(v=p_hypert_5564); %var(v=p_hypert_ge65); 
 %var(v=p_htn_true_ge18); %var(v=p_htn_true_2534); %var(v=p_htn_true_3544); %var(v=p_htn_true_4554); %var(v=p_htn_true_5564); %var(v=p_htn_true_ge65); 
@@ -1303,7 +1304,7 @@ inc_cat
 s_alive popsizege18 popsizege40
 popge18 pop2534 pop3544 pop4554 pop5564 pop6574 pop7584 popge85
 
-prob_sbp_increase sbp_cal_eff rr_cvd_tx rr_cvd_tx_effective prob_htn_link rr_cost_lowqual_cvdcare
+prob_sbp_increase sbp_cal_eff rr_cvd_tx rr_cvd_tx_effective prob_htn_link rr_cost_lowqual_cvdcare addprob_start_intensify
 
 p_hypert_ge18 p_hypert_2534 p_hypert_3544 p_hypert_4554 p_hypert_5564 p_hypert_ge65
 p_htn_true_ge18 p_htn_true_2534 p_htn_true_3544 p_htn_true_4554 p_htn_true_5564 p_htn_true_ge65
