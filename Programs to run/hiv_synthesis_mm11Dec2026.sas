@@ -1,6 +1,7 @@
+libname a 'home/rmjllob/Scratch/MM_11Dec2026_ng_allusers';
 
 %let outputdir = %scan(&sysparm,1," ");
-  libname a "&outputdir/";   
+  *libname a "&outputdir/";   
 %let tmpfilename = %scan(&sysparm,2," ");
 
 
