@@ -157,6 +157,18 @@ cost_clin_care = dcost_clin_care / discount;
 
 cost = dcost / discount;
 
+data check;
+set y;
+
+if cald=203dvis_cost gt 65 then high=1;
+
+proc freq;table run;where high=1;run;
+proc means n p50 mean p5 p95 lclm uclm;var dvis_cost s_visit;where option=1 and 2026 <= cald<2076;run;
+proc freq;table dvis_cost;where option=0 and cald=2036;run;
+
+proc freq;table  dvis_cost;
+
+
 * ================================================================================= ;
 * ================================================================================= ;
 
