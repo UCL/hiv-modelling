@@ -287,21 +287,21 @@ ods rtf file = 'C:\Users\rmjlja9\OneDrive - University College London\Alimatravi
 
 
 *Option 0: SQ;
-*Option 1: SQ + ami;
-
-* Population size (adults 15+);
-proc sgplot data=d; 
-Title    height=1.5 justify=center "Population size (adults 15+)";
-xaxis label			= 'Year'		labelattrs=(size=12)  values = (&year_start to &year_end by 2)	 	 valueattrs=(size=10); 
-yaxis grid label	= 'Number'		labelattrs=(size=12)  values = (0 to 25000000 by  5000000) valueattrs=(size=10);
-label p50_n_alive_0 = "Option 0 (median) - 15+ ";
-label p50_n_alive_1 = "Option 1 (median) - 15+ ";
-series  x=cald y=p50_n_alive_0/	lineattrs = (color=black thickness = 2);
-band    x=cald lower=p5_n_alive_0 	upper=p95_n_alive_0  / transparency=0.9 fillattrs = (color=black) legendlabel= "Model 90% range";
-series  x=cald y=p50_n_alive_1/	lineattrs = (color=red thickness = 2);
-band    x=cald lower=p5_n_alive_1 	upper=p95_n_alive_1  / transparency=0.9 fillattrs = (color=red) legendlabel= "Model 90% range";
-run;quit;
-
+*Option 1: SQ + ami
+	(A) Vary prep_any_strategy (for all prep types)
+			1 = continue SQ
+			2 = FSW
+			3 = FSW, MSM, PWID, PLW
+			4 = FSW, MSM, PWID, PLW, AGYW
+	(B) Select future availability of ami prep (from 5 years after introduction)
+			1 = no change
+			2 = 25% reduction
+			3 = 50% reduction
+			4 = 75% reduction
+	(C) Select testing policy for prep
+			0 = continue existing testing policy
+			1 = self-test is recommended but not required
+;
 
 * Incidence;
 proc sgplot data=d; 
@@ -310,14 +310,65 @@ xaxis label			= 'Year'		labelattrs=(size=12)  values = (&year_start to &year_end
 yaxis grid label	= 'rate per 100 person years'		labelattrs=(size=12)  values = (0 to 2 by 0.25) valueattrs=(size=10);
 label p50_incidence1549__0 = "Option 0 (median) ";
 label p50_incidence1549__1 = "Option 1 (median) ";
+label p50_incidence1549_D0__1 = "Option 1: no change for all options (median)";
 series  x=cald y=p50_incidence1549__0/	lineattrs = (color=black thickness = 2);
 band    x=cald lower=p5_incidence1549__0 	upper=p95_incidence1549__0  / transparency=0.9 fillattrs = (color=black) legendlabel= "Model 90% range";
 series  x=cald y=p50_incidence1549__1/	lineattrs = (color=red thickness = 2);
 band    x=cald lower=p5_incidence1549__1 	upper=p95_incidence1549__1  / transparency=0.9 fillattrs = (color=red) legendlabel= "Model 90% range";
+series  x=cald y=p50_incidence1549_D0__1/	lineattrs = (color=green thickness = 2);
+band    x=cald lower=p5_incidence1549_D0__1 	upper=p95_incidence1549_D0__1  / transparency=0.9 fillattrs = (color=green) legendlabel= "Model 90% range";
 run;quit;
 
 
-* Incidence option 1-normal testing vs option 1-reduced testing vs option 0;
+* Incidence option 1 by (A) PrEP strategy vs option 0;
+proc sgplot data=d; 
+Title    height=1.5 justify=center "Incidence by prep testing requirement (age 15-49)";
+xaxis label			= 'Year'		labelattrs=(size=12)  values = (&year_start to &year_end by 2)	 	 valueattrs=(size=10); 
+yaxis grid label	= 'rate per 100 person years'		labelattrs=(size=12)  values = (0 to 2 by 0.25) valueattrs=(size=10);
+label p50_incidence1549__0 = "Option 0 (median)";
+label p50_incidence1549_A1__1 = "Option 1: SQ PrEP (median)";
+label p50_incidence1549_A2__1 = "Option 1: PrEP for FSW (median)";
+label p50_incidence1549_A3__1 = "Option 1: PrEP for FSW, MSM, PWID, PLW (median)";
+label p50_incidence1549_A4__1 = "Option 1: PrEP for FSW, MSM, PWID, PLW, AGYW (median)";
+
+series  x=cald y=p50_incidence1549__0/	lineattrs = (color=black thickness = 2);
+band    x=cald lower=p5_incidence1549__0 	upper=p95_incidence1549__0  / transparency=0.9 fillattrs = (color=black) legendlabel= "Model 90% range";
+series  x=cald y=p50_incidence1549_A1__1/	lineattrs = (color=red thickness = 2);
+band    x=cald lower=p5_incidence1549_A1__1 	upper=p95_incidence1549_A1__1  / transparency=0.9 fillattrs = (color=red) legendlabel= "Model 90% range";
+series  x=cald y=p50_incidence1549_A2__1/	lineattrs = (color=green thickness = 2);
+band    x=cald lower=p5_incidence1549_A2__1 	upper=p95_incidence1549_A2__1  / transparency=0.9 fillattrs = (color=green) legendlabel= "Model 90% range";
+series  x=cald y=p50_incidence1549_A3__1/	lineattrs = (color=purple thickness = 2);
+band    x=cald lower=p5_incidence1549_A3__1 	upper=p95_incidence1549_A3__1  / transparency=0.9 fillattrs = (color=purple) legendlabel= "Model 90% range";
+series  x=cald y=p50_incidence1549_A4__1/	lineattrs = (color=blue thickness = 2);
+band    x=cald lower=p5_incidence1549_A4__1 	upper=p95_incidence1549_A4__1  / transparency=0.9 fillattrs = (color=blue) legendlabel= "Model 90% range";
+run;quit;
+
+
+* Incidence option 1 by (B) PrEP availability vs option 0;
+proc sgplot data=d; 
+Title    height=1.5 justify=center "Incidence by future prep availability (age 15-49)";
+xaxis label			= 'Year'		labelattrs=(size=12)  values = (&year_start to &year_end by 2)	 	 valueattrs=(size=10); 
+yaxis grid label	= 'rate per 100 person years'		labelattrs=(size=12)  values = (0 to 2 by 0.25) valueattrs=(size=10);
+label p50_incidence1549__0 = "Option 0 (median)";
+label p50_incidence1549_B1__1 = "Option 1: no change (median)";
+label p50_incidence1549_B2__1 = "Option 1: 25% reduction (median)";
+label p50_incidence1549_B3__1 = "Option 1: 50% reduction (median)";
+label p50_incidence1549_B4__1 = "Option 1: 75% reduction (median)";
+
+series  x=cald y=p50_incidence1549__0/	lineattrs = (color=black thickness = 2);
+band    x=cald lower=p5_incidence1549__0 	upper=p95_incidence1549__0  / transparency=0.9 fillattrs = (color=black) legendlabel= "Model 90% range";
+series  x=cald y=p50_incidence1549_B1__1/	lineattrs = (color=red thickness = 2);
+band    x=cald lower=p5_incidence1549_B1__1 	upper=p95_incidence1549_B1__1  / transparency=0.9 fillattrs = (color=red) legendlabel= "Model 90% range";
+series  x=cald y=p50_incidence1549_B2__1/	lineattrs = (color=green thickness = 2);
+band    x=cald lower=p5_incidence1549_B2__1 	upper=p95_incidence1549_B2__1  / transparency=0.9 fillattrs = (color=green) legendlabel= "Model 90% range";
+series  x=cald y=p50_incidence1549_B3__1/	lineattrs = (color=purple thickness = 2);
+band    x=cald lower=p5_incidence1549_B3__1 	upper=p95_incidence1549_B3__1  / transparency=0.9 fillattrs = (color=purple) legendlabel= "Model 90% range";
+series  x=cald y=p50_incidence1549_B4__1/	lineattrs = (color=blue thickness = 2);
+band    x=cald lower=p5_incidence1549_B4__1 	upper=p95_incidence1549_B4__1  / transparency=0.9 fillattrs = (color=blue) legendlabel= "Model 90% range";
+run;quit;
+
+
+* Incidence option 1-C0 normal testing vs option 1 C1-reduced testing vs option 0;
 proc sgplot data=d; 
 Title    height=1.5 justify=center "Incidence by prep testing requirement (age 15-49)";
 xaxis label			= 'Year'		labelattrs=(size=12)  values = (&year_start to &year_end by 2)	 	 valueattrs=(size=10); 
