@@ -1,5 +1,7 @@
 %let keepvars =
-  cald discount incidence1549m incidence1549w option
+  cald discount 
+  change_prep_ami_avail change_prep_any_strategy 
+  incidence1549m incidence1549w option
   p_diag p_diag_m p_diag_w prep_any_strategy prep_testing_policy
   prevalence1524m prevalence1524w run s_adc s_ageg1517m
   s_ageg1517w s_ageg1519m s_ageg1519w s_ageg1549m s_ageg1819m

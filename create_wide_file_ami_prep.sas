@@ -671,9 +671,67 @@ s_alive = s_alive_m + s_alive_w ;
 
 /* split options */
 
-** (A) prep_any_strategy;		* outputs: incidence, number of tests, number of self-tests, number on ami prep, total number on prep;
+** (A) prep_any_strategy;		* outputs: incidence, number on ami prep, total number on prep;
+* incidence1549_A1_;			if change_prep_any_strategy=1 then incidence1549_A1_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
+* incidence1549_A2_;			if change_prep_any_strategy=2 then incidence1549_A2_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
+* incidence1549_A3_;			if change_prep_any_strategy=3 then incidence1549_A3_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
+* incidence1549_A4_;			if change_prep_any_strategy=4 then incidence1549_A4_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
+
+* n_prep_any_A1_;				if change_prep_any_strategy=1 then n_prep_any_A1_ = s_prep_any * sf;
+* n_prep_any_A2_;				if change_prep_any_strategy=2 then n_prep_any_A2_ = s_prep_any * sf;
+* n_prep_any_A3_;				if change_prep_any_strategy=3 then n_prep_any_A3_ = s_prep_any * sf;
+* n_prep_any_A4_;				if change_prep_any_strategy=4 then n_prep_any_A4_ = s_prep_any * sf;
+
+* n_prep_ami_A1_;				if change_prep_any_strategy=1 then n_prep_ami_A1_ = s_prep_ami * sf;
+* n_prep_ami_A2_;				if change_prep_any_strategy=2 then n_prep_ami_A2_ = s_prep_ami * sf;
+* n_prep_ami_A3_;				if change_prep_any_strategy=3 then n_prep_ami_A3_ = s_prep_ami * sf;
+* n_prep_ami_A4_;				if change_prep_any_strategy=4 then n_prep_ami_A4_ = s_prep_ami * sf;
+
+* prop_1564_onprep_A1_;			if change_prep_any_strategy=1 then prop_1564_onprep_A1_ =   max(s_prep_any, 0) / ((s_alive1564_w + s_alive1564_m) - s_hiv1564)  ;
+* prop_1564_onprep_A2_;			if change_prep_any_strategy=2 then prop_1564_onprep_A2_ =   max(s_prep_any, 0) / ((s_alive1564_w + s_alive1564_m) - s_hiv1564)  ;
+* prop_1564_onprep_A3_;			if change_prep_any_strategy=3 then prop_1564_onprep_A3_ =   max(s_prep_any, 0) / ((s_alive1564_w + s_alive1564_m) - s_hiv1564)  ;
+* prop_1564_onprep_A4_;			if change_prep_any_strategy=4 then prop_1564_onprep_A4_ =   max(s_prep_any, 0) / ((s_alive1564_w + s_alive1564_m) - s_hiv1564)  ;
+
+* prop_elig_on_prep_A1_;		if change_prep_any_strategy=1 and s_prep_any_elig > 0 then prop_elig_on_prep_A1_ = s_prep_any / s_prep_any_elig ;
+								if change_prep_any_strategy=1 and s_prep_any_elig = 0 then prop_elig_on_prep_A1_ = 0;
+* prop_elig_on_prep_A2_;		if change_prep_any_strategy=2 and s_prep_any_elig > 0 then prop_elig_on_prep_A2_ = s_prep_any / s_prep_any_elig ;
+								if change_prep_any_strategy=2 and s_prep_any_elig = 0 then prop_elig_on_prep_A2_ = 0;
+* prop_elig_on_prep_A3_;		if change_prep_any_strategy=3 and s_prep_any_elig > 0 then prop_elig_on_prep_A3_ = s_prep_any / s_prep_any_elig ;
+								if change_prep_any_strategy=3 and s_prep_any_elig = 0 then prop_elig_on_prep_A3_ = 0;
+* prop_elig_on_prep_A4_;		if change_prep_any_strategy=4 and s_prep_any_elig > 0 then prop_elig_on_prep_A4_ = s_prep_any / s_prep_any_elig ;
+								if change_prep_any_strategy=4 and s_prep_any_elig = 0 then prop_elig_on_prep_A4_ = 0;
+
 
 ** (B) relative ami availability;
+* incidence1549_B1_;			if change_prep_ami_avail=1 then incidence1549_B1_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
+* incidence1549_B2_;			if change_prep_ami_avail=2 then incidence1549_B2_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
+* incidence1549_B3_;			if change_prep_ami_avail=3 then incidence1549_B3_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
+* incidence1549_B4_;			if change_prep_ami_avail=4 then incidence1549_B4_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
+
+* n_prep_any_B1_;				if change_prep_ami_avail=1 then n_prep_any_B1_ = s_prep_any * sf;
+* n_prep_any_B2_;				if change_prep_ami_avail=2 then n_prep_any_B2_ = s_prep_any * sf;
+* n_prep_any_B3_;				if change_prep_ami_avail=3 then n_prep_any_B3_ = s_prep_any * sf;
+* n_prep_any_B4_;				if change_prep_ami_avail=4 then n_prep_any_B4_ = s_prep_any * sf;
+
+* n_prep_ami_B1_;				if change_prep_ami_avail=1 then n_prep_ami_B1_ = s_prep_ami * sf;
+* n_prep_ami_B2_;				if change_prep_ami_avail=2 then n_prep_ami_B2_ = s_prep_ami * sf;
+* n_prep_ami_B3_;				if change_prep_ami_avail=3 then n_prep_ami_B3_ = s_prep_ami * sf;
+* n_prep_ami_B4_;				if change_prep_ami_avail=4 then n_prep_ami_B4_ = s_prep_ami * sf;
+
+* prop_1564_onprep_B1_;			if change_prep_ami_avail=1 then prop_1564_onprep_B1_ =   max(s_prep_any, 0) / ((s_alive1564_w + s_alive1564_m) - s_hiv1564)  ;
+* prop_1564_onprep_B2_;			if change_prep_ami_avail=2 then prop_1564_onprep_B2_ =   max(s_prep_any, 0) / ((s_alive1564_w + s_alive1564_m) - s_hiv1564)  ;
+* prop_1564_onprep_B3_;			if change_prep_ami_avail=3 then prop_1564_onprep_B3_ =   max(s_prep_any, 0) / ((s_alive1564_w + s_alive1564_m) - s_hiv1564)  ;
+* prop_1564_onprep_B4_;			if change_prep_ami_avail=4 then prop_1564_onprep_B4_ =   max(s_prep_any, 0) / ((s_alive1564_w + s_alive1564_m) - s_hiv1564)  ;
+
+* prop_elig_on_prep_B1_;		if change_prep_ami_avail=1 and s_prep_any_elig > 0 then prop_elig_on_prep_B1_ = s_prep_any / s_prep_any_elig ;
+								if change_prep_ami_avail=1 and s_prep_any_elig = 0 then prop_elig_on_prep_B1_ = 0;
+* prop_elig_on_prep_B2_;		if change_prep_ami_avail=2 and s_prep_any_elig > 0 then prop_elig_on_prep_B2_ = s_prep_any / s_prep_any_elig ;
+								if change_prep_ami_avail=2 and s_prep_any_elig = 0 then prop_elig_on_prep_B2_ = 0;
+* prop_elig_on_prep_B3_;		if change_prep_ami_avail=3 and s_prep_any_elig > 0 then prop_elig_on_prep_B3_ = s_prep_any / s_prep_any_elig ;
+								if change_prep_ami_avail=3 and s_prep_any_elig = 0 then prop_elig_on_prep_B3_ = 0;
+* prop_elig_on_prep_B4_;		if change_prep_ami_avail=4 and s_prep_any_elig > 0 then prop_elig_on_prep_B4_ = s_prep_any / s_prep_any_elig ;
+								if change_prep_ami_avail=4 and s_prep_any_elig = 0 then prop_elig_on_prep_B4_ = 0;
+
 
 ** (C) testing policy;			* outputs: incidence, number of tests, number of self-tests, number on ami prep, total number on prep;
 * incidence1549_C0_;			if prep_testing_policy=0 then incidence1549_C0_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
@@ -712,6 +770,13 @@ s_alive = s_alive_m + s_alive_w ;
 								if prep_testing_policy=1 and s_prep_any_elig = 0 then prop_elig_on_prep_C1_ = 0;
 
 
+* defaults on all options;
+* incidence1549_D0_;			if change_prep_any_strategy=1 and change_prep_ami_avail=1 and prep_testing_policy=0 then incidence1549_D0_ = 100 * (s_primary1549 * 4) / (s_alive1549 - s_hiv1549  + s_primary1549);		* per 100 py;
+* n_prep_any_D0_;				if change_prep_any_strategy=1 and change_prep_ami_avail=1 and prep_testing_policy=0 then n_prep_any_D0_ = s_prep_any * sf;
+* n_prep_ami_D0_;				if change_prep_any_strategy=1 and change_prep_ami_avail=1 and prep_testing_policy=0 then n_prep_ami_D0_ = s_prep_ami * sf;
+* prop_1564_onprep_D0_;			if change_prep_any_strategy=1 and change_prep_ami_avail=1 and prep_testing_policy=0 then prop_1564_onprep_D0_ =   max(s_prep_any, 0) / ((s_alive1564_w + s_alive1564_m) - s_hiv1564)  ;
+* prop_elig_on_prep_D0_;		if change_prep_any_strategy=1 and change_prep_ami_avail=1 and prep_testing_policy=0 and s_prep_any_elig > 0 then prop_elig_on_prep_D0_ = s_prep_any / s_prep_any_elig ;
+								if change_prep_any_strategy=1 and change_prep_ami_avail=1 and prep_testing_policy=0 and s_prep_any_elig = 0 then prop_elig_on_prep_D0_ = 0;
 
 
 
@@ -756,9 +821,20 @@ p_newp_this_per_prep p_newp_prep p_newp_prep_hivneg n_prep_primary_prevented p_p
 n_hiv1_prep n_hiv1_prep_oral n_hiv1_prep_cab n_hiv1_prep_len n_hiv1_prep_ami p_hiv1_prep p_hiv1_prep_oral p_hiv1_prep_cab p_hiv1_prep_len p_hiv1_prep_ami 
 n_infected_on_prep_any n_infected_on_prep_oral n_infected_on_prep_cab n_infected_on_prep_len n_infected_on_prep_ami 
 incidence_prep_elig incidence_prep_elig_nu incidence_onprep
+incidence1549_A1_ incidence1549_A2_ incidence1549_A3_ incidence1549_A4_
+n_prep_any_A1_ n_prep_any_A2_ n_prep_any_A3_ n_prep_any_A4_
+n_prep_ami_A1_ n_prep_ami_A2_ n_prep_ami_A3_ n_prep_ami_A4_
+prop_1564_onprep_A1_ prop_1564_onprep_A2_ prop_1564_onprep_A3_ prop_1564_onprep_A4_
+prop_elig_on_prep_A1_ prop_elig_on_prep_A2_ prop_elig_on_prep_A3_ prop_elig_on_prep_A4_
+incidence1549_B1_ incidence1549_B2_ incidence1549_B3_ incidence1549_B4_
+n_prep_any_B1_ n_prep_any_B2_ n_prep_any_B3_ n_prep_any_B4_
+n_prep_ami_B1_ n_prep_ami_B2_ n_prep_ami_B3_ n_prep_ami_B4_
+prop_1564_onprep_B1_ prop_1564_onprep_B2_ prop_1564_onprep_B3_ prop_1564_onprep_B4_
+prop_elig_on_prep_B1_ prop_elig_on_prep_B2_ prop_elig_on_prep_B3_ prop_elig_on_prep_B4_
 incidence1549_C0_ incidence1549_C1_ n_tested_C0_ n_tested_C1_ n_self_tested_C0_ n_self_tested_C1_ n_prep_start_xtest_C0_ n_prep_start_xtest_C1_
 n_prep_start_xtest_pos_C0_ n_prep_start_xtest_pos_C1_ n_prep_rest_xtest_C0_ n_prep_rest_xtest_C1_ n_prep_rest_xtest_pos_C0_ n_prep_rest_xtest_pos_C1_
 n_prep_any_C0_ n_prep_any_C1_ n_prep_ami_C0_ n_prep_ami_C1_ prop_1564_onprep_C0_ prop_1564_onprep_C1_ prop_elig_on_prep_C0_ prop_elig_on_prep_C1_
+incidence1549_D0_ n_prep_any_D0_ n_prep_ami_D0_ prop_1564_onprep_D0_ prop_elig_on_prep_D0_
 
 ;
 run;
