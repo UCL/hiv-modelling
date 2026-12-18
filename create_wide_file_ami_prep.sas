@@ -362,7 +362,7 @@ s_alive = s_alive_m + s_alive_w ;
 
 /* incidence */
 * n_infection;					n_infection  = s_primary * 4 * sf;
-* n_infection_incl_mtct;		n_infection_incl_mtct = (s_primary + s_mtct) * 4 * sf;
+* n_infection_incl_mtct;		n_infection_incl_mtct = (s_primary + s_mtct) * 4 * sf;			* s_mtct defined above - MTCT during pregnancy or breastfeeding;
 * n_new_inf1549m;				n_new_inf1549m = s_primary1549m * 4 * sf;
 * n_new_inf1549w;				n_new_inf1549w = s_primary1549w * 4 * sf;
 * n_new_inf1549_;				n_new_inf1549_ = s_primary1549 * 4 * sf;
@@ -379,6 +379,8 @@ s_alive = s_alive_m + s_alive_w ;
 * incidence1524m;				incidence1524m = 100 * ( (s_primary1519m + s_primary2024m) * 4) / 
 									(s_ageg1519m + s_ageg2024m - s_hiv1519m - s_hiv2024m + s_primary1519m + s_primary2024m);
 * incidence_sw;					if (s_sw_1564  - s_hiv_sw  + s_primary_sw) gt 0 then incidence_sw = 100 * (s_primary_sw * 4) / (s_sw_1564  - s_hiv_sw  + s_primary_sw);
+
+** QUERY - add incidence in newborns (use s_give_birth_with_hiv, s_birth_with_inf_child, s_hiv_breastfeeding, s_child_infected_breastfeeding);
 
 
 /* deaths */
@@ -567,23 +569,22 @@ s_alive = s_alive_m + s_alive_w ;
 * n_prep_len_start;					n_prep_len_start = s_prep_len_start * 4 * sf ;
 * n_prep_ami_start;					n_prep_ami_start = s_prep_ami_start * 4 * sf ;
 
+* n_start_restart_prep_oral; 		n_start_restart_prep_oral = s_start_restart_prep_oral * 4 * sf ;		* start or restart following discontinuation by choice (not re-eligible);			* note truncated oral to ora for length;
+* n_start_restart_prep_cab; 		n_start_restart_prep_cab = s_start_restart_prep_cab * 4 * sf ;
+* n_start_restart_prep_len; 		n_start_restart_prep_len = s_start_restart_prep_len * 4 * sf ;
+* n_start_restart_prep_ami; 		n_start_restart_prep_ami = s_start_restart_prep_ami * 4 * sf ;
+
+
 * n_started_prep_any_hiv;			n_started_prep_any_hiv = s_started_prep_any_hiv * 4 * sf ;				* starting / switching / restarting for any reason with hiv;
 * n_started_prep_ora_hiv;			n_started_prep_ora_hiv = s_started_prep_oral_hiv * 4 * sf ;				* note truncated oral to ora for length;
 * n_started_prep_cab_hiv;			n_started_prep_cab_hiv = s_started_prep_cab_hiv * 4 * sf ;
 * n_started_prep_len_hiv;			n_started_prep_len_hiv = s_started_prep_len_hiv * 4 * sf ;
 * n_started_prep_ami_hiv;			n_started_prep_ami_hiv = s_started_prep_ami_hiv * 4 * sf ;
 
-* n_start_restart_prep_oral; 		n_start_restart_prep_oral = s_start_restart_prep_oral * 4 * sf ;		* start or restart following discontinuation by choice (not re-eligible);			* note truncated oral to ora for length;
-* n_start_restart_prep_cab; 		n_start_restart_prep_cab = s_start_restart_prep_cab * 4 * sf ;
-* n_start_restart_prep_len; 		n_start_restart_prep_len = s_start_restart_prep_len * 4 * sf ;
-* n_start_restart_prep_ami; 		n_start_restart_prep_ami = s_start_restart_prep_ami * 4 * sf ;
-**** QUERY - add prep_any_restart_date_eligible to outputs? ;
-
 * n_start_rest_prep_ora_hiv; 		n_start_rest_prep_ora_hiv = s_start_restart_prep_oral_hiv * 4 * sf ;	* start or restart following discontinuation by choice (not re-eligible) with hiv;
 * n_start_rest_prep_cab_hiv; 		n_start_rest_prep_cab_hiv = s_start_restart_prep_cab_hiv * 4 * sf ;
 * n_start_rest_prep_len_hiv; 		n_start_rest_prep_len_hiv = s_start_restart_prep_len_hiv * 4 * sf ;
 * n_start_rest_prep_ami_hiv; 		n_start_rest_prep_ami_hiv = s_start_restart_prep_ami_hiv * 4 * sf ;
-**** QUERY - add prep_any_restart_date_eligible to outputs? ;
 
 * n_start_rest_prep_oral_1o;		n_start_rest_prep_oral_1o = s_start_restart_prep_oral_prim * 4 * sf ;	* 1o = primary;
 * n_start_rest_prep_cab_1o;			n_start_rest_prep_cab_1o = s_start_restart_prep_cab_prim * 4 * sf ;
@@ -644,6 +645,16 @@ s_alive = s_alive_m + s_alive_w ;
 * p_prep_primary_prevented ; 	p_prep_primary_prevented = s_prep_primary_prevented /(s_prep_reinit_primary + s_prep_init_primary + s_prep_primary_prevented);	
 	* QUERY - s_prep_init_primary and s_prep_reinit_primary not defined - does this mean started_prep_any_in_primary? 
 	or the four s_start_restart_prep_*_prim (s_start_restart_prep_oral_prim	s_start_restart_prep_cab_prim	s_start_restart_prep_len_prim	s_start_restart_prep_ami_prim) ?;
+
+
+* QUERY;
+** add proportion at risk (sexually active) on any / ami prep ;
+s_newp_this_per_prep (people with newp ge1 on any prep)
+s_newp_this_per_prep_ami (people with newp ge1 on ami prep)
+s_newp_this_per (people with newp ge1)
+
+
+
 
 * hiv on prep;
 * n_hiv1_prep;					n_hiv1_prep = s_hiv1_prep_any * sf;
