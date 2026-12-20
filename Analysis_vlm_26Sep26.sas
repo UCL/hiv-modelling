@@ -7,11 +7,19 @@ data a;
 set a.wide_vlm_16Nov26;
 run;
 
-proc means n p50 mean p5 p95 lclm uclm;var 
-n_visit_26_76_1 n_visit_26_76_2 n_visit_26_76_3 n_visit_26_76_4 n_visit_26_76_5 n_visit_26_76_6;
-run;
+proc contents;run;
 data b;
 set a;
+
+***Table 1;
+proc means n median mean p5 p95 lclm uclm;var
+prevalence1549__26		prevalence1549w_26 		prevalence1549m_26 	incidence1549__26 	incidence1549w_26  incidence1549m_26		
+p_diag_26	 			p_diag_w_26				p_diag_m_26	 	 	p_onart_diag_26  	  	p_onart_diag_w_26 	p_onart_diag_m_26   
+p_onart_vl1000__26	 	p_onart_vl1000_w_26 	p_onart_vl1000_m_26 	p_vl1000__26 			prevalence_vg1000__26	
+
+;run;
+
+
 
 proc means n median mean p5 p95 lclm uclm;var
 
