@@ -1,5 +1,5 @@
 *libname a 'C:\Users\Loveleen';  
-libname a '/home/rmjllob/Scratch/MM_11Dec2026_ng_allusers'; 
+libname a '/home/rmjllob/Scratch/MM_11Dec2026_ng_allusers_rew'; 
 
 /* V2-NOTE A01: How to read this optimised version
 The changes from hiv_synthesis_baseline.sas concern intermediate storage, population
@@ -66,7 +66,7 @@ dataset is still written only after the scenarios finish.
     %end;
     %if %length(%superq(outputdir)) %then %do;
 		*libname a 'C:\Users\Loveleen\';
-	   	 libname a '/home/rmjllob/Scratch/MM_11Dec2026_ng_allusers'; 
+	   	 libname a '/home/rmjllob/Scratch/MM_11Dec2026_ng_allusers_rew'; 
     %end;
     %else %if %sysfunc(libref(a))=0 %then %do;
         %let outputdir=%qsysfunc(pathname(a));
@@ -74,7 +74,7 @@ dataset is still written only after the scenarios finish.
     %else %do;
         %let outputdir=%qsysfunc(pathname(work));
 	    *libname a 'C:\Users\Loveleen\';
-	   	libname a '/home/rmjllob/Scratch/MM_11Dec2026_ng_allusers'; 
+	   	libname a '/home/rmjllob/Scratch/MM_11Dec2026_ng_allusers_rew'; 
         %put NOTE: No permanent output directory supplied. Output will be in temporary WORK.;
     %end;
     %if %sysfunc(libref(a)) ne 0 %then %do;
