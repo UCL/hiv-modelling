@@ -2457,27 +2457,7 @@ who may be dead and hence have caldate{t} missing;
 
  	*Option 0 is continuation at current rates - status quo;
 							  
- 	*Option 1;
 																														  
-	if option = 1 then do;
-		*Specify option 1;
-
-		prep_oral_parameters_sio=1 ; 
-	
-		eff_rate_choose_stop_prep_oral = rate_choose_stop_prep_oral / 5  ;		
-		eff_prob_prep_oral_b = prob_prep_oral_b + 0.3;
-		eff_rate_test_startprep_any = 0.6; 
-		eff_prob_prep_any_restart_choice = 0.6;
-		pref_prep_oral = 0.5;
-
-		prep_oral_adh_sio = 1   ;   adhvar_sio = 0;
-		rate_choose_stop_prep_oral_sio = eff_rate_choose_stop_prep_oral;
-		prob_prep_oral_b_sio = eff_prob_prep_oral_b;
-		rate_test_startprep_any_sio = eff_rate_test_startprep_any; 
-		prob_prep_any_restart_choice_sio = eff_prob_prep_any_restart_choice;
-		pref_prep_oral_sio = pref_prep_oral;
-
-	end;
 
 		/*
 
@@ -2508,10 +2488,9 @@ who may be dead and hence have caldate{t} missing;
 		comm_test_age = 40;
 		*/
 
- 	*Option 1;
-																														  
-	if option = 2 then do;
 		*Specify option 1;
+
+	if option ge 1 then do;
 
 		prep_oral_parameters_sio=1 ;
 	
@@ -2531,8 +2510,6 @@ who may be dead and hence have caldate{t} missing;
 		rr_incr_testing_from_year_interv = 10.0;
 
 	end;
-
-end;
 
 
 /*   START
@@ -2645,7 +2622,7 @@ who may be dead and hence have caldate{t} missing;
 		cost_htn_telehealth = 0.0069;
 	end; 
 
-
+end;
 
 /*
 END   */
