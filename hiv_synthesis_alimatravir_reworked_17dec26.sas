@@ -6348,8 +6348,6 @@ if t ge 2 and (registd ne 1) and caldate{t} >= date_prep_first_intro > . then do
 	* New PrEP strategies for ami analysis (20-22);	* JAS Nov2026;
 	* 60% of runs will continue with SQ (sampled from 4, 8, 14, 19);
 	*** QUERY - sexual risk component included for FSW, PLW and AGYW. MSM and PWID are the same as 19 above ;
-      	if (newp ge 1 or (epdiag=1 and epart ne 1) or 
-      	(gender=2 and 15 <= age < 50 and ep=1 and epart ne 1 and (r_prep < 0.01 or (r_prep < 0.5 and epi=1))) ) then prep_any_elig=1; 
 
 	* 20: FSW;
 	if prep_any_strategy=20 then do;

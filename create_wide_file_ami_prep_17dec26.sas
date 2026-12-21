@@ -654,9 +654,9 @@ s_alive = s_alive_m + s_alive_w ;
 
 * QUERY;
 ** add proportion at risk (sexually active) on any / ami prep ;
-s_newp_this_per_prep (people with newp ge1 on any prep)
-s_newp_this_per_prep_ami (people with newp ge1 on ami prep)
-s_newp_this_per (people with newp ge1)
+/*s_newp_this_per_prep (people with newp ge1 on any prep)*/
+/*s_newp_this_per_prep_ami (people with newp ge1 on ami prep)*/
+/*s_newp_this_per (people with newp ge1)*/
 
 
 
@@ -864,18 +864,18 @@ proc contents; run;
 
 * todo:  check on when branching to options occurs;
 
-proc freq; tables cald option; where cald=2026.00;
-proc freq; tables cald option; where cald=2026.25;
-proc freq; tables cald option; where cald=2026.50;
-proc freq; tables cald option; where cald=2026.75;
-proc freq; tables cald option; where cald=2027.00;
-proc freq; tables cald option; where cald=2027.25;
-proc freq; tables cald option; where cald=2027.50;
-proc freq; tables cald option; where cald=2027.75;
-proc freq; tables cald option; where cald=2028.00;
-proc freq; tables cald option; where cald=2028.25;
-proc freq; tables cald option; where cald=2028.50;
-run;
+/*proc freq; tables cald option; where cald=2026.00; run;*/
+/*proc freq; tables cald option; where cald=2026.25; run;*/
+/*proc freq; tables cald option; where cald=2026.50; run;*/
+/*proc freq; tables cald option; where cald=2026.75; run;*/
+/*proc freq; tables cald option; where cald=2027.00; run;*/
+/*proc freq; tables cald option; where cald=2027.25; run;*/
+/*proc freq; tables cald option; where cald=2027.50; run;*/
+/*proc freq; tables cald option; where cald=2027.75; run;*/
+/*proc freq; tables cald option; where cald=2028.00; run;*/
+/*proc freq; tables cald option; where cald=2028.25; run;*/
+/*proc freq; tables cald option; where cald=2028.50; run;*/
+
 
 
 data    a.l_alimatravir; set y;  run;
