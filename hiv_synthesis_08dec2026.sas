@@ -975,6 +975,29 @@ end;
 							* dependent_on_time_step_length
 
 
+
+*** HIV CURE;	* hiv_cure;
+* cure_accessible;					%sample_uniform(cure_accessible, 0.2 1);	* Probability that cure is available at local facility;
+																				* QUERY - add middle value? ;
+* incr_rate_return_cure;			%sample(incr_rate_return_cure, 1 1.2 1.4, 0.8 0.1 0.1);
+																				* Relative increase in rate_return when a cure is available;
+																				* QUERY - dependent on cure_accessible in options? ;
+* prob_side_eff_cure;				%sample_uniform(prob_side_eff_cure_min, 0.02 0.05 0.07);
+									%sample_uniform(prob_side_eff_cure_opt, 0.01 0.02 0.03);	
+																				* Probability of side effect at first cure visit;
+																				* QUERY - 0.1 DALY permanently? ;
+* prob_remission_cure;				%sample_uniform(prob_remission_cure_min, 0.20 0.30 0.40);
+									%sample_uniform(prob_remission_cure_opt, 0.85 0.90 0.95);	
+																				* Probability of HIV remissions on completion of cure;
+* prob_relapse_cure;				prob_relapse_cure_min=0.025;				* Per-period probability of cure failure;
+									prob_relapse_cure_opt=0.005;	
+* incr_testing_cure;				%sample_uniform(incr_testing_cure, 0 1);	* Marker for increased linkage to testing and prevention following cure;
+**** note we have reached probability of relapse in the table - 21st dec;
+
+
+
+
+
 *** Other interventions that can be turned on or off at year_interv;
 * absence_cd4_year_i;				absence_cd4_year_i = 0;
 * absence_vl_year_i;				absence_vl_year_i = 0;
@@ -4938,6 +4961,15 @@ and ((testing_disrup_covid ne 1 or covid_disrup_affected ne 1 )) then do;
 		np_lasttest=0; newp_lasttest_tested_this_per=newp_lasttest; newp_lasttest=0;
 	end;
 
+	*hiv_cure;
+	%sample_uniform(prob_miss_test_post_cure, 0 0.25 0.5 0.75);		*QUERY - person-specific parameter - move to correct section;
+	a=rand('uniform');
+	if t ge 2 and incr_testing_cure=1 and cure=1 and (caldate{t}-dt_last_test >= 0.5 or dt_last_test=.) and a > prob_miss_test_post_cure then do;
+		tested=1; tested_post_cure=1; 
+		if ever_tested ne 1 then date1test=caldate{t}; ever_tested=1; dt_last_test=caldate{t}; 
+		np_lasttest=0; newp_lasttest_tested_this_per=newp_lasttest; newp_lasttest=0;
+	end;
+	* QUERY - add tested_post_cure at end/ add probability that person misses test;
 
 	if hard_reach=0 then do;
 												
