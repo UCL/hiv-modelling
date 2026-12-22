@@ -7,8 +7,7 @@ libname a 'C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026';
 
 * Myriad input;
 %let sasoutputdir = %scan(&sysparm,1," ");
-*libname a "&sasoutputdir/";
-libname a '/home/sejj463/Scratch/combined_data_out'; 
+libname a "&sasoutputdir/";
 data hiv_synthesis_base; set a.concatenated_data; option FULLSTIMER;
 
 
@@ -34,14 +33,14 @@ by run cald option;run;
 data sf;
 set hiv_synthesis_base ;
 
-if cald=2023.5; ***Update as required;
+if cald=2026; ***Update as required;
 s_alive = s_alive_m + s_alive_w ;
-sf_2023 = 10000000 / s_alive; ***If calibrating to a specific setting, change 10000000 to desired 15+ population size;
-* Uganda population aged 15+ in 2022 (estimated by World Bank);
-keep run sf_2023;
+sf_2026 = 10000000 / s_alive; ***If calibrating to a specific setting, change 10000000 to desired 15+ population size;
+
+keep run sf_2026;
 proc sort; by run;run;
 
-%let sf=sf_2023;
+%let sf=sf_2026;
 
 data y; 
 merge hiv_synthesis_base sf;
@@ -50,6 +49,17 @@ by run ;
 
 * preparatory code ;
 
+* ================================================================================= ;
+
+if s_pregnant_oth_dol_adv_birth_e = . then s_pregnant_oth_dol_adv_birth_e = 0;
+
+pregnant_hiv_diagnosed = s_pregnant - s_pregnant_not_diagnosed_pos;
+
+s_m_newp = s_m_1524_newp  +	 s_m_2534_newp  +  s_m_3544_newp +   s_m_4554_newp  +	s_m_5564_newp ;
+s_w_newp = s_w_1524_newp  +	 s_w_2534_newp  +  s_w_3544_newp +   s_w_4554_newp  +	s_w_5564_newp ;
+
+s_i_m_newp = s_i_age1_m_newp + s_i_age2_m_newp + s_i_age3_m_newp + s_i_age4_m_newp + s_i_age5_m_newp ;
+s_i_w_newp = s_i_age1_w_newp + s_i_age2_w_newp + s_i_age3_w_newp + s_i_age4_w_newp + s_i_age5_w_newp ;
 
 * ================================================================================= ;
 
@@ -60,16 +70,7 @@ by run ;
 * discount rate is 3% in main program. this creates discount rates for hypertension costs; 
 * note discounting is from start of intervention - no adjustment needed;
 
-year_start_disc=2025;
-discount = 1;
-discount_corr = 1;
-if cald >=2025 then do;
-	discount_3py = 1/(1.03**(cald-year_start_disc));
-	discount_5py = 1/(1.05**(cald-year_start_disc));
-	discount_10py = 1/(1.10**(cald-year_start_disc));
-	discount =discount_3py; 
-	*discount_corr = discount_5py / discount_3py; *factor to correct discount if different from 3%;
-end;
+discount_adj_5_3 = discount * (1.03**(cald - 2027)) / (1.05**(cald - 2027)) ;
 
 * ================================================================================= ;
 
@@ -81,12 +82,36 @@ end;
 s_ddaly = s_dead_ddaly + s_live_ddaly;
 
 ***Scaling up to annual discounted DALYs in the whole population;
-ddaly = s_ddaly * &sf * 4 * discount_corr;
+ddaly = s_ddaly * &sf * 4;
 
 ***These are additional potential DALYs to include which have not so far been included;
+s_mtct = s_birth_with_inf_child + s_child_infected_breastfeeding ;
 
-*ddaly_mtct = s_ddaly_mtct * &sf * 4;  ***Crude estimate of number of DALYs incurred in a child born with HIV;
+ddaly_yll_mtct = s_mtct * sf * 4 * 5   * discount ; * 5  yll dalys per infected child ;  
 
+ddaly_mtct = ddaly_yll_mtct + (s_ddaly_mtct * sf * 4); * adding the yll to the live dalys;
+
+dead_ddaly_odabe = s_dead_ddaly_oth_dol_adv_birth_e * sf * 4; * odabe ;
+
+ddaly_non_aids_pre_death = s_ddaly_non_aids_pre_death * sf * 4; * napd;
+
+ddaly_ad_ntd_mtct = ddaly + dead_ddaly_ntd + ddaly_mtct ;
+
+ddaly_ad_ntd_mtct_odabe = ddaly + dead_ddaly_ntd + ddaly_mtct + dead_ddaly_odabe ;
+
+ddaly_ntd_mtct_napd = ddaly + dead_ddaly_ntd + ddaly_mtct + ddaly_non_aids_pre_death;
+
+ddaly_ntd_mtct_odab_napd = ddaly + dead_ddaly_ntd + ddaly_mtct + dead_ddaly_odabe + ddaly_non_aids_pre_death;
+
+ddaly_all = ddaly_ntd_mtct_odab_napd;
+
+ddaly_ad_mtct = ddaly + ddaly_mtct;
+
+* NOTE !: ;
+
+ddaly = ddaly_ad_mtct ;
+
+ddaly_5p = ddaly * discount_adj_5_3 ;
 
 * ================================================================================= ;
 
@@ -118,42 +143,74 @@ if s_dcost_prep_ac_adh=. then s_dcost_prep_ac_adh=0;
 if s_dcost_circ=. then s_dcost_circ=0;
 if s_dcost_condom_dn=. then s_dcost_condom_dn=0;
 
-***Vaginal ring cost will also needed to be added here when used in HIV Synthesis;
-s_dcost_prep = s_dcost_prep_oral + s_dcost_prep_cab + s_dcost_prep_len;
-s_dcost_prep_visit = s_dcost_prep_visit_oral + s_dcost_prep_visit_cab + s_dcost_prep_visit_len;
+s_dcost_prep = s_dcost_prep_oral + s_dcost_prep_cab +  s_dcost_prep_len ;
+s_dcost_prep_visit = s_dcost_prep_visit_oral + s_dcost_prep_visit_cab + s_dcost_prep_visit_len   ;
 
-dvis_cost = s_dvis_cost * &sf * 4 / 1000;
-dart_cost = s_dart_cost * &sf * 4 / 1000; ***This should be the same as dart_cost_y below (and is not used);
-dvl_cost = s_dvl_cost * &sf * 4 / 1000;
-dcd4_cost = s_dcd4_cost * &sf * 4 / 1000;
-dadc_cost = s_dadc_cost * &sf * 4 / 1000;
-dnon_tb_who3_cost = s_dnon_tb_who3_cost * &sf * 4 / 1000;
-dtb_cost = s_dtb_cost * &sf * 4 / 1000;
-dtest_cost = s_dtest_cost * &sf * 4 / 1000;
-dcot_cost = s_dcot_cost * &sf * 4 / 1000;
-dres_cost = s_dres_cost * &sf * 4 / 1000;
-d_t_adh_int_cost = s_d_t_adh_int_cost * &sf * 4 / 1000;  
-dcost_prep = s_dcost_prep * &sf * 4 / 1000; 
-dcost_prep_visit  = s_dcost_prep_visit * &sf * 4 / 1000; 	 
-dcost_prep_ac_adh = s_dcost_prep_ac_adh * &sf * 4 / 1000; ***PrEP cost taking into account adherence to PrEP;
-dcost_sw_program = s_dcost_sw_program  * &sf * 4 / 1000; 
 
-dfullvis_cost = s_dfull_vis_cost * &sf * 4 / 1000;
-dcost_circ = s_dcost_circ * &sf * 4 / 1000; 
-dcost_condom_dn = s_dcost_condom_dn * &sf * 4 / 1000; 
-dswitchline_cost = s_dcost_switch_line * &sf * 4 / 1000;
+* ts1m - 12 instead of 4; 
+dvis_cost = s_dvis_cost * sf * 4 / 1000;
+
+dvis_cost_no_lencab = s_dvis_cost_no_lencab * sf * 4 / 1000;
+dvis_cost_lencab = s_dvis_cost_lencab * sf * 4 / 1000;
+
+dart_1_cost = s_dart_1_cost * sf * 4 / 1000;
+dart_2_cost = s_dart_2_cost * sf * 4 / 1000;
+dart_3_cost = s_dart_3_cost * sf * 4 / 1000;
+dart_cost = s_dart_cost * sf * 4 / 1000;
+dvl_cost = s_dvl_cost * sf * 4 / 1000;
+dcd4_cost = s_dcd4_cost * sf * 4 / 1000;
+dadc_cost = s_dadc_cost * sf * 4 / 1000; 
+dnon_tb_who3_cost = s_dnon_tb_who3_cost * sf * 4 / 1000;
+dtb_cost = s_dtb_cost * sf * 4 / 1000;   
+dtest_cost = s_dtest_cost * sf * 4 / 1000;
+dcost_self_test = s_dcost_self_test * sf * 4 / 1000;
+dcot_cost = s_dcot_cost * sf * 4 / 1000;
+dres_cost = s_dres_cost * sf * 4 / 1000;
+d_t_adh_int_cost = s_d_t_adh_int_cost * sf * 4 / 1000;  
+dcost_prep = s_dcost_prep * sf * 4 / 1000; 
+dcost_prep_cab = s_dcost_prep_cab * sf * 4 / 1000; 
+dcost_prep_len = s_dcost_prep_len * sf * 4 / 1000; 
+dcost_prep_oral = s_dcost_prep_oral * sf * 4 / 1000; 
+dcost_prep_visit  = s_dcost_prep_visit * sf * 4 / 1000; 	
+dcost_prep_visit_cab  = s_dcost_prep_visit_cab * sf * 4 / 1000; 	
+dcost_prep_visit_len  = s_dcost_prep_visit_len * sf * 4 / 1000; 	
+dcost_prep_visit_oral  = s_dcost_prep_visit_oral * sf * 4 / 1000; 	 
+dcost_prep_ad_adh = s_dcost_prep_ad_adh * sf * 4 / 1000; 
+
+dtb_lam_cost =  s_dtb_lam_cost  * sf * 4 / 1000;  
+dtb_proph_cost = s_dtb_proph_cost * sf * 4 / 1000;  
+dcrag_cost =  s_dcrag_cost  * sf * 4 / 1000;  
+dcrypm_proph_cost = s_dcrypm_proph_cost * sf * 4 / 1000;  
+dsbi_proph_cost = s_dsbi_proph_cost  * sf * 4 / 1000; 
+
+dcost_sw_program = s_dcost_sw_program * sf / 1000;
+
+* dcost_lencab_return = s_cost_lencab_return * discount * sf * 0.2 / 1000;  * $10 for offer of return;
+dcost_lencab_return = 0; * since assume $60 per year for clinic costs for lencab which seems on high side especially given possibility of injections in community, 
+dont think we need to have an extra cost here.
+
+
+* note this below can be used if outputs are from program beyond 1-1-20;
+  dcost_non_aids_pre_death = s_dcost_non_aids_pre_death * sf * 4 / 1000;
+  dcost_non_aids_pre_death = s_dcost_non_aids_pre_death * sf * 4 / 1000; * each death from dcause 2 gives 0.25 dalys and costs 1 ($1000) ;
+
+dfullvis_cost = s_dfull_vis_cost * sf * 4 / 1000;
+dcost_circ = s_dcost_circ * sf * 4 / 1000; 
+dcost_condom_dn = s_dcost_condom_dn * sf * 4 * 0.25 / 1000; * 0.25 because cost was overestimated in model program;
+dswitchline_cost = s_dcost_switch_line * sf * 4 / 1000;
 if dswitchline_cost=. then dswitchline_cost=0;
 if s_dcost_drug_level_test=. then s_dcost_drug_level_test=0;
-dcost_drug_level_test = s_dcost_drug_level_test * &sf * 4 / 1000;
+dcost_drug_level_test = s_dcost_drug_level_test * sf * 4 / 1000;
 
+dcost_child_hiv = (s_birth_with_inf_child + s_child_infected_breastfeeding) * 1 * discount * sf * 4 / 1000; * unit cost of 1000 applied (hence the 1);
 
-dclin_cost = dadc_cost + dnon_tb_who3_cost + dcot_cost + dtb_cost;
+dclin_cost = dadc_cost+dnon_tb_who3_cost+dcot_cost+dtb_cost;
 
 * HYPERTENSION COSTS;
 htn_cost_scr = s_htn_cost_scr * 4 / 1000 * &sf; 
 htn_cost_drug = s_htn_cost_drug * 4 / 1000 * &sf; 
 htn_cost_clin = s_htn_cost_clin * 4 / 1000 * &sf; 
-	if option = 2 or option = 3 then htn_cost_clin = htn_cost_clin + 0.96; *Implementation cost for clinic training;
+	if option ge 1 then htn_cost_clin = htn_cost_clin + 0.96; *Implementation cost for clinic training;
 htn_cost_cvd = s_htn_cost_cvd * 4 / 1000 * &sf; 
 htn_cost_total = (htn_cost_scr + htn_cost_drug + htn_cost_clin + htn_cost_cvd) ; 
 
@@ -193,14 +250,17 @@ dcost = dart_cost_y + dadc_cost + dcd4_cost + dvl_cost + dvis_cost + dnon_tb_who
 		dhtn_cost_total;
 
 
-* dcost_clin_care = dart_cost_y + dadc_cost + dcd4_cost + dvl_cost + dvis_cost + dnon_tb_who3_cost + dcot_cost + dtb_cost +
-				  dres_cost + d_t_adh_int_cost + dswitchline_cost + 
+dcost_clin_care = dart_cost_y + dadc_cost + dcd4_cost + dvl_cost + dvis_cost + dnon_tb_who3_cost + dcot_cost + dtb_cost + dres_cost + d_t_adh_int_cost + 
+				dswitchline_cost + dtb_lam_cost + dtb_proph_cost + dcrag_cost + dcrypm_proph_cost + dsbi_proph_cost +
 				  dhtn_cost_total; 
 
-***This reverses the discount (if needed);
-*cost_clin_care = dcost_clin_care / discount;
+dcost_clinical_care_hiv = dadc_cost + dnon_tb_who3_cost + dtb_cost + d_t_adh_int_cost + dswitchline_cost + dcot_cost + dcost_non_aids_pre_death + dres_cost;
 
-*cost = dcost / discount;
+
+cost_clin_care = dcost_clin_care / discount;
+cost = dcost / discount;
+
+dcost_5p = dcost * discount_adj_5_3;
 
 
 * ================================================================================= ;
@@ -212,7 +272,7 @@ dcost = dart_cost_y + dadc_cost + dcd4_cost + dvl_cost + dvis_cost + dnon_tb_who
 
 * derived variables relating to population, not only those with hiv ;
 
-
+* Hypertension create_wide - HIV variables; 
 s_hiv1524m = s_hiv1519m + s_hiv2024m ;
 s_hiv1524w = s_hiv1519w + s_hiv2024w ;
 
@@ -1128,7 +1188,7 @@ n_dead_ac_ge18 rate_dead_ac_ge18
 rate_dead_cvd_3039m	rate_dead_cvd_4049m rate_dead_cvd_5059m rate_dead_cvd_6069m rate_dead_cvd_7079m rate_dead_cvd_ge80m 
 rate_dead_cvd_3039w rate_dead_cvd_4049w rate_dead_cvd_5059w rate_dead_cvd_6069w rate_dead_cvd_7079w rate_dead_cvd_ge80w 
 
-sf_2023 p_hard_reach_w hard_reach_higher_in_men
+p_hard_reach_w hard_reach_higher_in_men
 p_hard_reach_m inc_cat 
 
 

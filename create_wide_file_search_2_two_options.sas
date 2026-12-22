@@ -47,7 +47,6 @@ merge work.k_search_sorted sf;
 by run ;
 
 
-
 * preparatory code ;
 
 * ================================================================================= ;
@@ -82,12 +81,7 @@ discount_adj_5_3 = discount * (1.03**(cald - 2027)) / (1.05**(cald - 2027)) ;
 * The following can be changed if we want instead 10% discount rate;
 * %let discount=discount_3py;
 
-
 * ================================================================================= ;
-
-
-
-
 
 * dalys and life years;
 

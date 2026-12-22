@@ -9,8 +9,7 @@ libname a 'C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026\test';
 
 * Myriad input; 
 %let outputdir = %scan(&sysparm,1," ");
-  *libname a "&outputdir/";
-  libname a '/home/sejj463/Scratch/combined_data_out'; 
+  libname a "&outputdir/";
 %let tmpfilename = %scan(&sysparm,2," ");
 
 
