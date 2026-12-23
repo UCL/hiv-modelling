@@ -1056,25 +1056,25 @@ telehealth_sbp_thresh = .;
 * probability of having a clinic visit for hypertension if on antihypertensives and due a visit;
 		%sample_uniform(htn_retention_patt, 1 2 3);
 		if htn_retention_patt = 1 then do;
-			prob_visit_htn_v1 = 0.60 ; * from 0.57;
-			prob_visit_htn_v2 = 0.70 ; * from 0.67;
-			prob_visit_htn_v3 = 0.76 ;
-			prob_visit_htn_v4 = 0.81 ;
-			prob_visit_htn_v5 = 0.86 ;
+			prob_visit_htn_v1 = 0.64 ; * from 0.57;
+			prob_visit_htn_v2 = 0.74 ; * from 0.67;
+			prob_visit_htn_v3 = 0.79 ;
+			prob_visit_htn_v4 = 0.84 ;
+			prob_visit_htn_v5 = 0.84 ;
 		end; 
 		if htn_retention_patt = 2 then do;
-			prob_visit_htn_v1 = 0.63 ; * from 0.60;
-			prob_visit_htn_v2 = 0.74 ; * from 0.7;
-			prob_visit_htn_v3 = 0.80 ;
-			prob_visit_htn_v4 = 0.85 ;
-			prob_visit_htn_v5 = 0.90 ;
+			prob_visit_htn_v1 = 0.68 ; * from 0.60;
+			prob_visit_htn_v2 = 0.78 ; * from 0.7;
+			prob_visit_htn_v3 = 0.83 ;
+			prob_visit_htn_v4 = 0.88 ;
+			prob_visit_htn_v5 = 0.88 ;
 		end; 
 		if htn_retention_patt = 3 then do;
-			prob_visit_htn_v1 = 0.66 ; * from 0.63;
-			prob_visit_htn_v2 = 0.78 ; * from 0.74;
-			prob_visit_htn_v3 = 0.84 ;
-			prob_visit_htn_v4 = 0.89 ;
-			prob_visit_htn_v5 = 0.90 ;
+			prob_visit_htn_v1 = 0.72 ; * from 0.63;
+			prob_visit_htn_v2 = 0.82 ; * from 0.74;
+			prob_visit_htn_v3 = 0.87 ;
+			prob_visit_htn_v4 = 0.92 ;
+			prob_visit_htn_v5 = 0.92 ;
 		end; 
 
 * interval between visits for a person on anti hypertensives and with most recent measured sbp < 140;
@@ -19846,8 +19846,7 @@ if 15 <= age      and (death = . or caldate&j = death ) then do;
     s_infected_prep_r + infected_prep_r ; 
 	s_started_prep_any_in_primary + started_prep_any_in_primary ; s_started_prep_oral_in_primary + started_prep_oral_in_primary ; 
 	s_started_prep_cab_in_primary + started_prep_cab_in_primary ; s_started_prep_len_in_primary + started_prep_len_in_primary ; s_started_prep_vr_in_primary + started_prep_vr_in_primary ;   
-	s_onprep_3_i_prep_no_r + onprep_3_i_prep_no_r ; s_onprep_6_i_prep_no_r + onprep_6_i_prep_no_r ; s_onprep_9_i_prep_no_r + onprep_9_i_prep_no_r ;
-    s_onprep_12_i_prep_no_r + onprep_12_i_prep_no_r ;  s_onprep_18_i_prep_no_r + onprep_18_i_prep_no_r ; s_prepinfect_rm_p + prepinfect_rm_p ;     
+    s_prepinfect_rm_p + prepinfect_rm_p ;     
 	s_prepinfect_m184m_p + prepinfect_m184m_p ; s_prepinfect_k65m_p + prepinfect_k65m_p ; s_prepinfect_tam_p + prepinfect_tam_p ; 
  	s_prepinfect_rtm + prepinfect_rtm ; s_prepinfect_k65m + prepinfect_k65m ; s_prepinfect_m184m + prepinfect_m184m ; s_prepinfect_tam + prepinfect_tam ;
  	s_prep_any_willing + prep_any_willing ; s_stop_prep_oral_choice + stop_prep_oral_choice ; s_stop_prep_any_choice + stop_prep_any_choice ; 
@@ -21561,7 +21560,6 @@ s_prep_any_plw			s_prep_oral_plw			s_prep_cab_plw	s_prep_len_plw			s_prep_vr_plw
 
 s_inf_prep_any_source_prep_r 	s_prepinfect_prep_r     			s_prepinfect_prep_r_p   			s_infected_prep_no_r    		s_infected_prep_r  
 s_started_prep_any_in_primary	s_started_prep_oral_in_primary		s_started_prep_cab_in_primary	s_started_prep_len_in_primary		s_started_prep_vr_in_primary
-s_onprep_3_i_prep_no_r  			s_onprep_6_i_prep_no_r  			s_onprep_9_i_prep_no_r 
 s_prepinfect_rm_p      				s_prepinfect_m184m_p    		s_prepinfect_k65m_p 
 s_prepinfect_tam_p 			   	s_prepinfect_rtm  	   				s_prepinfect_k65m	   				s_prepinfect_m184m  	   		s_prepinfect_tam  
 s_prep_any_willing  		   	s_stop_prep_oral_choice				s_stop_prep_any_choice      		s_started_prep_hiv_test_sens  
@@ -22734,8 +22732,7 @@ s_prep_any_willing  		   	s_stop_prep_oral_choice				s_stop_prep_any_choice     
 s_cur_res_prep_drug 		   	s_started_prep_hiv_test_sens_e	
 s_started_prep_any_in_primary_e	s_started_prep_oral_in_primary_e	s_started_prep_cab_in_primary_e	s_started_prep_len_in_primary_e		s_started_prep_vr_in_primary_e
 
-s_onprep_3_i_prep_no_r  			s_onprep_6_i_prep_no_r  			s_onprep_9_i_prep_no_r 
-s_onprep_12_i_prep_no_r 	   	s_onprep_18_i_prep_no_r 			s_prepinfect_rm_p      				s_prepinfect_m184m_p    		s_prepinfect_k65m_p 
+s_prepinfect_rm_p      				s_prepinfect_m184m_p    		s_prepinfect_k65m_p 
 
 s_cur_res_ten				   	s_cur_res_3tc  		   				s_i_65m 				   			s_cur_res_efa 			
 s_cur_res_ten_vlg1000 		   	s_cur_res_3tc_vlg1000 				s_cur_res_efa_vlg1000				s_ever_hiv1_prep_oral 
@@ -23801,8 +23798,7 @@ s_prep_any_plw			s_prep_oral_plw			s_prep_cab_plw		s_prep_len_plw			s_prep_vr_pl
 
 s_inf_prep_any_source_prep_r 	s_prepinfect_prep_r     			s_prepinfect_prep_r_p   			s_infected_prep_no_r    		s_infected_prep_r  
 s_started_prep_any_in_primary	s_started_prep_oral_in_primary		s_started_prep_cab_in_primary	s_started_prep_len_in_primary		s_started_prep_vr_in_primary
-s_onprep_3_i_prep_no_r  			s_onprep_6_i_prep_no_r  			s_onprep_9_i_prep_no_r 
-s_onprep_12_i_prep_no_r 	   	s_onprep_18_i_prep_no_r 			s_prepinfect_rm_p      				s_prepinfect_m184m_p    		s_prepinfect_k65m_p 
+s_prepinfect_rm_p      				s_prepinfect_m184m_p    		s_prepinfect_k65m_p 
 
 s_prepinfect_rm_p      				s_prepinfect_m184m_p    		s_prepinfect_k65m_p 
 s_prepinfect_tam_p 			   	s_prepinfect_rtm  	   				s_prepinfect_k65m	   				s_prepinfect_m184m  	   		s_prepinfect_tam  
