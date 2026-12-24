@@ -3,7 +3,8 @@
 /*
 * run search_011;
 * Matt local machine input;
-libname a 'C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026\test';
+%let outputdir = C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026\merge_test2;
+libname a "&outputdir";
 %let tmpfilename = out;
 */
 
@@ -2454,7 +2455,7 @@ who may be dead and hence have caldate{t} missing;
 * note that we can use the sio (set in options) variable when we want to overwrite parameter values in option;
 
 
- 	*Option 0 is continuation at current rates - status quo;
+ 	*Option 1 is continuation at current rates - status quo;
 							  
 																														  
 
@@ -2465,11 +2466,11 @@ who may be dead and hence have caldate{t} missing;
 		following changing every period:
            eff_rate_choose_stop_prep_oral = rate_choose_stop_prep_oral / 10 ;            
 		The code is fine, it stays set at the values in the options, due to the prep_oral_parameters_sio=1. I don't think it will impact anything but I 
-		did notice that in option 0, pref_prep_oral is zero for everyone until I assume this condition is met:
+		did notice that in option 1, pref_prep_oral is zero for everyone until I assume this condition is met:
 		if (caldate{t} = date_prep_oral_intro > . and age ge 15) or (age = 15 and caldate{t} >= date_prep_oral_intro > .) then do;
     	  * pref_prep_oral; * pref_prep_oral=rand('beta',5,2); pref_prep_oral=rand('beta',pref_prep_oral_beta_s1,5);              
 		end;  
-		In option =1, this is overwritten to 0.5 for everyone. But as I said, I'm not sure of the impact of this parameter if cab and len are not introduced. 
+		In option =2, this is overwritten to 0.5 for everyone. But as I said, I'm not sure of the impact of this parameter if cab and len are not introduced. 
 
 		*/
 
@@ -2487,9 +2488,9 @@ who may be dead and hence have caldate{t} missing;
 		comm_test_age = 40;
 		*/
 
-		*Specify option 1;
+		*Specify option 2;
 
-	if option ge 1 then do;
+	if option ge 2 then do;
 
 		prep_oral_parameters_sio=1 ;
 	
@@ -2532,7 +2533,7 @@ who may be dead and hence have caldate{t} missing;
 	*/
 * HYPERTENSION;
 
-	if option = 1 then do;
+	if option = 2 then do;
 		** CHW community screening without voucher;
 		first_comm_test = 2027;
 		* prob testing in commmunity;
@@ -2577,7 +2578,7 @@ who may be dead and hence have caldate{t} missing;
 		cost_htn_telehealth = 0.0125;
 	end;
 
-	if option = 2 then do;
+	if option = 3 then do;
 		** CHW community screening without voucher;
 		first_comm_test = 2027;
 		* prob testing in commmunity;
@@ -23437,18 +23438,13 @@ Inputs are:
 *** RUN PROGRAM; 
 
 *   Run from caldate1 to intervention year;
-%run_update_r1(&caldate1,&year_interv-0.25,0);
+%run_update_r1(&caldate1,&year_interv-0.25,1);
 
 *    Save dataset at this point;
 data a ;  set r1 ;
 
 data r1 ; set a ;
 
-*    Option 0 - repetition 1;
-%run_update_r1(&year_interv,&year_interv+50,0);
-
-
-data r1; set a;
 *    Option 1 - repetition 1;
 %run_update_r1(&year_interv,&year_interv+50,1);
 
@@ -23456,6 +23452,11 @@ data r1; set a;
 data r1; set a;
 *    Option 2 - repetition 1;
 %run_update_r1(&year_interv,&year_interv+50,2);
+
+
+data r1; set a;
+*    Option 3 - repetition 1;
+%run_update_r1(&year_interv,&year_interv+50,3);
 
 
 

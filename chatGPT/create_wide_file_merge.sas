@@ -1,8 +1,13 @@
 /*
 * Matt's local machine input;
-proc printto log="C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026\cw_log2.log";
+proc printto log="C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026\merge_test2\cw_log11.log";
 run;
-libname a 'C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026';
+%let sasoutputdir = C:\Users\sf124046.CAMPUS\Box\1.sapphire_modelling\search2026\merge_test2;
+libname a "&sasoutputdir";
+data hiv_synthesis_base;
+    set a.out:;
+    if missing(run) then delete;
+run;
 */
 
 * Myriad input;
@@ -24,7 +29,7 @@ proc print; var run cald option s_htn_cost_clin s_dhtn_cost_clin; where run = 25
 */
 
 
-if run=. then delete; 
+
 proc sort data=hiv_synthesis_base; 
 by run cald option;run;
 
@@ -84,16 +89,19 @@ s_ddaly = s_dead_ddaly + s_live_ddaly;
 ***Scaling up to annual discounted DALYs in the whole population;
 ddaly = s_ddaly * &sf * 4;
 
+s_ddaly_gbd = s_dyll_GBD + s_live_ddaly;
+ddaly_gbd = s_ddaly_gbd * &sf * 4;
+
 ***These are additional potential DALYs to include which have not so far been included;
 s_mtct = s_birth_with_inf_child + s_child_infected_breastfeeding ;
 
-ddaly_yll_mtct = s_mtct * sf * 4 * 5   * discount ; * 5  yll dalys per infected child ;  
+ddaly_yll_mtct = s_mtct * &sf * 4 * 5   * discount ; * 5  yll dalys per infected child ;  
 
-ddaly_mtct = ddaly_yll_mtct + (s_ddaly_mtct * sf * 4); * adding the yll to the live dalys;
+ddaly_mtct = ddaly_yll_mtct + (s_ddaly_mtct * &sf * 4); * adding the yll to the live dalys;
 
-dead_ddaly_odabe = s_dead_ddaly_oth_dol_adv_birth_e * sf * 4; * odabe ;
+dead_ddaly_odabe = s_dead_ddaly_oth_dol_adv_birth_e * &sf * 4; * odabe ;
 
-ddaly_non_aids_pre_death = s_ddaly_non_aids_pre_death * sf * 4; * napd;
+ddaly_non_aids_pre_death = s_ddaly_non_aids_pre_death * &sf * 4; * napd;
 
 ddaly_ad_ntd_mtct = ddaly + dead_ddaly_ntd + ddaly_mtct ;
 
@@ -133,6 +141,8 @@ ddar_cost = s_dcost_dar * &sf * 4 / 1000;
 dtaz_cost = s_dcost_taz * &sf * 4 / 1000;
 defa_cost = s_dcost_efa * &sf * 4 / 1000;
 ddol_cost = s_dcost_dol * &sf * 4 / 1000;
+dcab_cost = s_dcost_cab * &sf * 4 / 1000;
+dlen_cost = s_dcost_len * &sf * 4 / 1000;
 
 if s_dart_cost=. then s_dart_cost=0;
 if s_dcost_prep_oral=. then s_dcost_prep_oral=0;
@@ -148,60 +158,60 @@ s_dcost_prep_visit = s_dcost_prep_visit_oral + s_dcost_prep_visit_cab + s_dcost_
 
 
 * ts1m - 12 instead of 4; 
-dvis_cost = s_dvis_cost * sf * 4 / 1000;
+dvis_cost = s_dvis_cost * &sf * 4 / 1000;
 
-dvis_cost_no_lencab = s_dvis_cost_no_lencab * sf * 4 / 1000;
-dvis_cost_lencab = s_dvis_cost_lencab * sf * 4 / 1000;
+dvis_cost_no_lencab = s_dvis_cost_no_lencab * &sf * 4 / 1000;
+dvis_cost_lencab = s_dvis_cost_lencab * &sf * 4 / 1000;
 
-dart_1_cost = s_dart_1_cost * sf * 4 / 1000;
-dart_2_cost = s_dart_2_cost * sf * 4 / 1000;
-dart_3_cost = s_dart_3_cost * sf * 4 / 1000;
-dart_cost = s_dart_cost * sf * 4 / 1000;
-dvl_cost = s_dvl_cost * sf * 4 / 1000;
-dcd4_cost = s_dcd4_cost * sf * 4 / 1000;
-dadc_cost = s_dadc_cost * sf * 4 / 1000; 
-dnon_tb_who3_cost = s_dnon_tb_who3_cost * sf * 4 / 1000;
-dtb_cost = s_dtb_cost * sf * 4 / 1000;   
-dtest_cost = s_dtest_cost * sf * 4 / 1000;
-dcost_self_test = s_dcost_self_test * sf * 4 / 1000;
-dcot_cost = s_dcot_cost * sf * 4 / 1000;
-dres_cost = s_dres_cost * sf * 4 / 1000;
-d_t_adh_int_cost = s_d_t_adh_int_cost * sf * 4 / 1000;  
-dcost_prep = s_dcost_prep * sf * 4 / 1000; 
-dcost_prep_cab = s_dcost_prep_cab * sf * 4 / 1000; 
-dcost_prep_len = s_dcost_prep_len * sf * 4 / 1000; 
-dcost_prep_oral = s_dcost_prep_oral * sf * 4 / 1000; 
-dcost_prep_visit  = s_dcost_prep_visit * sf * 4 / 1000; 	
-dcost_prep_visit_cab  = s_dcost_prep_visit_cab * sf * 4 / 1000; 	
-dcost_prep_visit_len  = s_dcost_prep_visit_len * sf * 4 / 1000; 	
-dcost_prep_visit_oral  = s_dcost_prep_visit_oral * sf * 4 / 1000; 	 
-dcost_prep_ad_adh = s_dcost_prep_ad_adh * sf * 4 / 1000; 
+dart_1_cost = s_dart_1_cost * &sf * 4 / 1000;
+dart_2_cost = s_dart_2_cost * &sf * 4 / 1000;
+dart_3_cost = s_dart_3_cost * &sf * 4 / 1000;
+dart_cost = s_dart_cost * &sf * 4 / 1000;
+dvl_cost = s_dvl_cost * &sf * 4 / 1000;
+dcd4_cost = s_dcd4_cost * &sf * 4 / 1000;
+dadc_cost = s_dadc_cost * &sf * 4 / 1000; 
+dnon_tb_who3_cost = s_dnon_tb_who3_cost * &sf * 4 / 1000;
+dtb_cost = s_dtb_cost * &sf * 4 / 1000;   
+dtest_cost = s_dtest_cost * &sf * 4 / 1000;
+dcost_self_test = s_dcost_self_test * &sf * 4 / 1000;
+dcot_cost = s_dcot_cost * &sf * 4 / 1000;
+dres_cost = s_dres_cost * &sf * 4 / 1000;
+d_t_adh_int_cost = s_d_t_adh_int_cost * &sf * 4 / 1000;  
+dcost_prep = s_dcost_prep * &sf * 4 / 1000; 
+dcost_prep_cab = s_dcost_prep_cab * &sf * 4 / 1000; 
+dcost_prep_len = s_dcost_prep_len * &sf * 4 / 1000; 
+dcost_prep_oral = s_dcost_prep_oral * &sf * 4 / 1000; 
+dcost_prep_visit  = s_dcost_prep_visit * &sf * 4 / 1000; 	
+dcost_prep_visit_cab  = s_dcost_prep_visit_cab * &sf * 4 / 1000; 	
+dcost_prep_visit_len  = s_dcost_prep_visit_len * &sf * 4 / 1000; 	
+dcost_prep_visit_oral  = s_dcost_prep_visit_oral * &sf * 4 / 1000; 	 
+dcost_prep_ad_adh = s_dcost_prep_ad_adh * &sf * 4 / 1000; 
 
-dtb_lam_cost =  s_dtb_lam_cost  * sf * 4 / 1000;  
-dtb_proph_cost = s_dtb_proph_cost * sf * 4 / 1000;  
-dcrag_cost =  s_dcrag_cost  * sf * 4 / 1000;  
-dcrypm_proph_cost = s_dcrypm_proph_cost * sf * 4 / 1000;  
-dsbi_proph_cost = s_dsbi_proph_cost  * sf * 4 / 1000; 
+dtb_lam_cost =  s_dtb_lam_cost  * &sf * 4 / 1000;  
+dtb_proph_cost = s_dtb_proph_cost * &sf * 4 / 1000;  
+dcrag_cost =  s_dcrag_cost  * &sf * 4 / 1000;  
+dcrypm_proph_cost = s_dcrypm_proph_cost * &sf * 4 / 1000;  
+dsbi_proph_cost = s_dsbi_proph_cost  * &sf * 4 / 1000; 
 
-dcost_sw_program = s_dcost_sw_program * sf / 1000;
+dcost_sw_program = s_dcost_sw_program * &sf / 1000;
 
-* dcost_lencab_return = s_cost_lencab_return * discount * sf * 0.2 / 1000;  * $10 for offer of return;
+* dcost_lencab_return = s_cost_lencab_return * discount * &sf * 0.2 / 1000;  * $10 for offer of return;
 dcost_lencab_return = 0; * since assume $60 per year for clinic costs for lencab which seems on high side especially given possibility of injections in community, 
 dont think we need to have an extra cost here.
 
 
 * note this below can be used if outputs are from program beyond 1-1-20;
-  dcost_non_aids_pre_death = s_dcost_non_aids_pre_death * sf * 4 / 1000; * each death from dcause 2 gives 0.25 dalys and costs 1 ($1000) ;
+  dcost_non_aids_pre_death = s_dcost_non_aids_pre_death * &sf * 4 / 1000; * each death from dcause 2 gives 0.25 dalys and costs 1 ($1000) ;
 
-dfullvis_cost = s_dfull_vis_cost * sf * 4 / 1000;
-dcost_circ = s_dcost_circ * sf * 4 / 1000; 
-dcost_condom_dn = s_dcost_condom_dn * sf * 4 * 0.25 / 1000; * 0.25 because cost was overestimated in model program;
-dswitchline_cost = s_dcost_switch_line * sf * 4 / 1000;
+dfullvis_cost = s_dfull_vis_cost * &sf * 4 / 1000;
+dcost_circ = s_dcost_circ * &sf * 4 / 1000; 
+dcost_condom_dn = s_dcost_condom_dn * &sf * 4 * 0.25 / 1000; * 0.25 because cost was overestimated in model program;
+dswitchline_cost = s_dcost_switch_line * &sf * 4 / 1000;
 if dswitchline_cost=. then dswitchline_cost=0;
 if s_dcost_drug_level_test=. then s_dcost_drug_level_test=0;
-dcost_drug_level_test = s_dcost_drug_level_test * sf * 4 / 1000;
+dcost_drug_level_test = s_dcost_drug_level_test * &sf * 4 / 1000;
 
-dcost_child_hiv = (s_birth_with_inf_child + s_child_infected_breastfeeding) * 1 * discount * sf * 4 / 1000; * unit cost of 1000 applied (hence the 1);
+dcost_child_hiv = (s_birth_with_inf_child + s_child_infected_breastfeeding) * 1 * discount * &sf * 4 / 1000; * unit cost of 1000 applied (hence the 1);
 
 dclin_cost = dadc_cost+dnon_tb_who3_cost+dcot_cost+dtb_cost;
 
@@ -395,8 +405,8 @@ s_hiv = s_hivge15 ;
 * p_npge2_l4p_1549w ;			p_npge2_l4p_1549w = s_npge2_l4p_1549w / s_alive1549_w ;
 
 
-* n_sw_1564;					n_sw_1564 = s_sw_1564 * sf;
-* n_sw_1549;					n_sw_1549 = s_sw_1549 * sf;
+* n_sw_1564;					n_sw_1564 = s_sw_1564 * &sf;
+* n_sw_1549;					n_sw_1549 = s_sw_1549 * &sf;
 * p_newp_sw;					if s_w_newp gt 0 then p_newp_sw = s_sw_newp / s_w_newp ;
 
 * rate_susc_np_1549_m;			*rate_susc_np_1549_m = s_susc_newp_1549_m / (s_alive1549_m - s_hiv1549m);
@@ -407,12 +417,12 @@ s_hiv = s_hivge15 ;
 * mean_num_tests_ly_w1549_;		*mean_num_tests_ly_w1549_ = s_tested_ly_w1549_ / (s_alive1549_w  - s_hiv1549w) ;
 
 * note these are now number tested per 3 months;
-* n_tested_m;					n_tested_m = s_tested_m * sf ;
-* n_tested_w;					n_tested_w = s_tested_f * sf ;
-* n_tested_sw;					n_tested_sw = s_tested_sw * sf ;
-* n_tested;						n_tested = s_tested * sf ;
+* n_tested_m;					n_tested_m = s_tested_m * &sf ;
+* n_tested_w;					n_tested_w = s_tested_f * &sf ;
+* n_tested_sw;					n_tested_sw = s_tested_sw * &sf ;
+* n_tested;						n_tested = s_tested * &sf ;
 
-* n_self_tested;				n_self_tested = s_self_tested * sf ;
+* n_self_tested;				n_self_tested = s_self_tested * &sf ;
 
 * test_prop_positive;			if s_tested gt 0 then test_prop_positive = s_diag_this_period / s_tested;
 
@@ -458,7 +468,7 @@ s_hiv = s_hivge15 ;
 
 * vaccine;
 
-* n_ever_vaccinated;			n_ever_vaccinated = max(0, s_ever_vaccinated * sf);
+* n_ever_vaccinated;			n_ever_vaccinated = max(0, s_ever_vaccinated * &sf);
 * p_agege15_ever_vaccinated;	p_agege15_ever_vaccinated = max(0, s_ever_vaccinated) / s_alive;
 * p_current_full_vaccine_eff;	p_current_full_vaccine_eff = s_current_full_vaccine_efficacy / s_alive;
 * p_current_half_vaccine_eff;	p_current_half_vaccine_eff = s_current_half_vaccine_efficacy / s_alive;
@@ -518,38 +528,38 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 
 * prop_sw_onprep; 				if (s_sw_1564 - s_hiv_sw) gt 0 then prop_sw_onprep = max(s_onprep_sw, 0) / (s_sw_1564 - s_hiv_sw) ;
 
-* n_prep_any;					n_prep_any = s_prep_any * sf;
-* n_prep_oral;					n_prep_oral = s_prep_oral * sf;
-* n_prep_cab;					n_prep_cab = s_prep_cab * sf;
-* n_prep_len;					n_prep_len = s_prep_len * sf;
+* n_prep_any;					n_prep_any = s_prep_any * &sf;
+* n_prep_oral;					n_prep_oral = s_prep_oral * &sf;
+* n_prep_cab;					n_prep_cab = s_prep_cab * &sf;
+* n_prep_len;					n_prep_len = s_prep_len * &sf;
 
-* n_prep_ever;					n_prep_ever = s_prep_any_ever * sf;
+* n_prep_ever;					n_prep_ever = s_prep_any_ever * &sf;
 * p_prep_any_ever;				p_prep_any_ever = s_prep_any_ever / s_alive;
 
-* n_elig_prep_w_1524 ;			n_elig_prep_w_1524  =  s_elig_prep_any_w_1524  * sf;
-* n_elig_prep_w_2534 ;			n_elig_prep_w_2534  =  s_elig_prep_any_w_2534  * sf;
-* n_elig_prep_w_3544 ;			n_elig_prep_w_3544  = s_elig_prep_any_w_3544  * sf;
+* n_elig_prep_w_1524 ;			n_elig_prep_w_1524  =  s_elig_prep_any_w_1524  * &sf;
+* n_elig_prep_w_2534 ;			n_elig_prep_w_2534  =  s_elig_prep_any_w_2534  * &sf;
+* n_elig_prep_w_3544 ;			n_elig_prep_w_3544  = s_elig_prep_any_w_3544  * &sf;
 
-* n_prep_w_1524  ;				n_prep_w_1524   =    s_prep_any_w_1524       * sf;
-* n_prep_w_2534  ;				n_prep_w_2534   =  s_prep_any_w_2534       * sf;
-* n_prep_w_3544  ;				n_prep_w_3544   = s_prep_any_w_3544  * sf;
+* n_prep_w_1524  ;				n_prep_w_1524   =    s_prep_any_w_1524       * &sf;
+* n_prep_w_2534  ;				n_prep_w_2534   =  s_prep_any_w_2534       * &sf;
+* n_prep_w_3544  ;				n_prep_w_3544   = s_prep_any_w_3544  * &sf;
 
 * av_prep_oral_eff_non_res_v;  	if s_prep_oral > 0 then av_prep_oral_eff_non_res_v = s_prep_oral_effect_non_res_v  / s_prep_oral;								  
 																	 
 * prop_art_or_prep;				prop_art_or_prep =  ( s_prep_any + s_onart - max(s_onart_as_tld_prep,0)) / s_alive ;
 
-* n_art_or_prep;				n_art_or_prep = ( s_prep_any + s_onart - max(s_onart_as_tld_prep,0)) * sf;
+* n_art_or_prep;				n_art_or_prep = ( s_prep_any + s_onart - max(s_onart_as_tld_prep,0)) * &sf;
 
 * p_prep_adhg80 ;				if s_prep_oral gt 0 then p_prep_adhg80 = s_prep_adhg80 / s_prep_oral ;
 
-* n_pop_wide_tld_as_art;		n_pop_wide_tld_as_art = s_pop_wide_tld_as_art *  sf;
+* n_pop_wide_tld_as_art;		n_pop_wide_tld_as_art = s_pop_wide_tld_as_art *  &sf;
 
 * prop_prep_cab ; 				if s_prep_any > 0 then prop_prep_cab = s_prep_cab / s_prep_any ;
 * prop_prep_len ; 				if s_prep_any > 0 then prop_prep_len = s_prep_len / s_prep_any ;
 
 * p_oral_pep_not_prep;			p_oral_pep_not_prep = s_pep_not_prep / s_prep_oral;
 
-* n_pop_wide_tld_prep;			n_pop_wide_tld_prep = s_pop_wide_tld_prep *  sf;
+* n_pop_wide_tld_prep;			n_pop_wide_tld_prep = s_pop_wide_tld_prep *  &sf;
 
 * ratio_cab_prep_on_tail;		if s_prep_cab > 0 then ratio_cab_prep_on_tail = s_currently_in_prep_cab_tail / s_prep_cab ;
 * ratio_len_prep_on_tail;		if s_prep_len > 0 then ratio_len_prep_on_tail = s_currently_in_prep_len_tail / s_prep_len ;
@@ -591,7 +601,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * p_emerge_inm_res_cab_tail_pr; p_emerge_inm_res_cab_tail_pr = s_emerge_inm_res_cab_tail_pr / s_cur_in_prep_cab_tail_prim  ; 
 
 * number of people developing insti drug resistance when in primary infection and in the period of prep initiation or re-initiation ;
-* n_prep_cab_init_reinit_prim_res;  n_prep_cab_reinit_prim_res = (s_prep_cab_reinit_prim_res + s_prep_cab_init_prim_res) * sf;
+* n_prep_cab_init_reinit_prim_res;  n_prep_cab_reinit_prim_res = (s_prep_cab_reinit_prim_res + s_prep_cab_init_prim_res) * &sf;
 
 
 * of people with hiv in cab tail period who do not have resistance, proportion developing resistance in given period; 
@@ -600,7 +610,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * of people on cab at time of infection, proportion developing resistance in primary infection period;
 * p_emerge_inm_res_cab_prim;	p_emerge_inm_res_cab_prim = s_cab_res_prep_cab_primary / s_prep_cab_inf_or_off_3m;
 
-* n_infected_inm;				n_infected_inm = s_infected_inm * sf ;
+* n_infected_inm;				n_infected_inm = s_infected_inm * &sf ;
 
 
 
@@ -620,7 +630,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * p_emerge_cam_res_len_tail_pr; p_emerge_cam_res_len_tail_pr = s_emerge_cam_res_len_tail_pr / s_cur_in_prep_len_tail_prim  ; 
 
 * number of people developing insti drug resistance when in primary infection and in the period of prep initiation or re-initiation ;
-* n_prep_len_init_reinit_prim_res;  n_prep_len_reinit_prim_res = (s_prep_len_reinit_prim_res + s_prep_len_init_prim_res) * sf;
+* n_prep_len_init_reinit_prim_res;  n_prep_len_reinit_prim_res = (s_prep_len_reinit_prim_res + s_prep_len_init_prim_res) * &sf;
 
 
 * of people with hiv in len tail period who do not have resistance, proportion developing resistance in given period; 
@@ -629,7 +639,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * of people on len at time of infection, proportion developing resistance in primary infection period;
 * p_emerge_cam_res_len_prim;	p_emerge_cam_res_len_prim = s_len_res_prep_len_primary / s_prep_len_inf_or_off_3m;
 
-* n_infected_cam;				n_infected_cam = s_infected_cam * sf ;
+* n_infected_cam;				n_infected_cam = s_infected_cam * &sf ;
 
 
 
@@ -641,60 +651,60 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * proportion of primary infections in which cam is present or arises due to len ;
 * p_len_res_primary	;			p_len_res_primary = s_len_res_primary / s_primary;
 
-* n_prep_any_start;				n_prep_any_start = s_prep_any_start * sf; 
-* n_prep_oral_start;			n_prep_oral_start = s_prep_oral_start * sf; 
-* n_prep_cab_start;				n_prep_cab_start = s_prep_cab_start * sf; 
-* n_prep_len_start;				n_prep_len_start = s_prep_len_start * sf; 
-* n_prep_vr_start;				n_prep_vr_start = s_prep_vr_start * sf; 
+* n_prep_any_start;				n_prep_any_start = s_prep_any_start * &sf; 
+* n_prep_oral_start;			n_prep_oral_start = s_prep_oral_start * &sf; 
+* n_prep_cab_start;				n_prep_cab_start = s_prep_cab_start * &sf; 
+* n_prep_len_start;				n_prep_len_start = s_prep_len_start * &sf; 
+* n_prep_vr_start;				n_prep_vr_start = s_prep_vr_start * &sf; 
 
-* n_start_restart_prep_cab; 		n_start_restart_prep_cab = s_start_restart_prep_cab * sf ;
-* n_start_restart_prep_cab_prim; 	n_start_restart_prep_cab_prim = s_start_restart_prep_cab_prim * sf ;
-* n_start_rest_prep_cab_hiv; 	n_start_rest_prep_cab_hiv = s_start_restart_prep_cab_hiv * sf ;
+* n_start_restart_prep_cab; 		n_start_restart_prep_cab = s_start_restart_prep_cab * &sf ;
+* n_start_restart_prep_cab_prim; 	n_start_restart_prep_cab_prim = s_start_restart_prep_cab_prim * &sf ;
+* n_start_rest_prep_cab_hiv; 	n_start_rest_prep_cab_hiv = s_start_restart_prep_cab_hiv * &sf ;
 
-* n_start_rest_prep_cab_hiv_cabr; 	n_start_rest_prep_cab_hiv_cabr = s_start_rest_prep_cab_hiv_cabr * sf ;
-* n_start_rest_prep_cab_prim_cabr; 	n_start_rest_prep_cab_prim_cabr = s_start_rest_prep_cab_prim_cabr * sf ;
-* n_em_inm_res_o_cab;				n_em_inm_res_o_cab = s_em_inm_res_o_cab * sf;
-
-
-* n_start_restart_prep_len; 		n_start_restart_prep_len = s_start_restart_prep_len * sf ;
-* n_start_restart_prep_len_prim; 	n_start_restart_prep_len_prim = s_start_restart_prep_len_prim * sf ;
-* n_start_rest_prep_len_hiv; 	n_start_rest_prep_len_hiv = s_start_restart_prep_len_hiv * sf ;
-
-* n_start_rest_prep_len_hiv_lenr; 	n_start_rest_prep_len_hiv_lenr = s_start_rest_prep_len_hiv_lenr * sf ;
-* n_start_rest_prep_len_prim_lenr; 	n_start_rest_prep_len_prim_lenr = s_start_rest_prep_len_prim_lenr * sf ;
-* n_em_inm_res_o_len;				n_em_inm_res_o_len = s_em_inm_res_o_len * sf;
+* n_start_rest_prep_cab_hiv_cabr; 	n_start_rest_prep_cab_hiv_cabr = s_start_rest_prep_cab_hiv_cabr * &sf ;
+* n_start_rest_prep_cab_prim_cabr; 	n_start_rest_prep_cab_prim_cabr = s_start_rest_prep_cab_prim_cabr * &sf ;
+* n_em_inm_res_o_cab;				n_em_inm_res_o_cab = s_em_inm_res_o_cab * &sf;
 
 
-* n_hiv1_prep;						n_hiv1_prep = s_hiv1_prep_any * sf;
-* n_hiv1_prep_oral;					n_hiv1_prep_oral = s_hiv1_prep_oral * sf;
-* n_hiv1_prep_cab;					n_hiv1_prep_cab = s_hiv1_prep_cab * sf;
-* n_hiv1_prep_len;					n_hiv1_prep_len = s_hiv1_prep_len * sf;
+* n_start_restart_prep_len; 		n_start_restart_prep_len = s_start_restart_prep_len * &sf ;
+* n_start_restart_prep_len_prim; 	n_start_restart_prep_len_prim = s_start_restart_prep_len_prim * &sf ;
+* n_start_rest_prep_len_hiv; 	n_start_rest_prep_len_hiv = s_start_restart_prep_len_hiv * &sf ;
+
+* n_start_rest_prep_len_hiv_lenr; 	n_start_rest_prep_len_hiv_lenr = s_start_rest_prep_len_hiv_lenr * &sf ;
+* n_start_rest_prep_len_prim_lenr; 	n_start_rest_prep_len_prim_lenr = s_start_rest_prep_len_prim_lenr * &sf ;
+* n_em_inm_res_o_len;				n_em_inm_res_o_len = s_em_inm_res_o_len * &sf;
+
+
+* n_hiv1_prep;						n_hiv1_prep = s_hiv1_prep_any * &sf;
+* n_hiv1_prep_oral;					n_hiv1_prep_oral = s_hiv1_prep_oral * &sf;
+* n_hiv1_prep_cab;					n_hiv1_prep_cab = s_hiv1_prep_cab * &sf;
+* n_hiv1_prep_len;					n_hiv1_prep_len = s_hiv1_prep_len * &sf;
 * p_hiv1_prep;						if s_prep_any gt 0 then p_hiv1_prep = s_hiv1_prep_any / s_prep_any ;
 * p_hiv1_prep_cab;					if s_prep_cab gt 0 then p_hiv1_prep_cab = s_hiv1_prep_cab / s_prep_cab ;
 * p_hiv1_prep_len;					if s_prep_len gt 0 then p_hiv1_prep_len = s_hiv1_prep_len / s_prep_len ;
 * p_hiv1_prep_oral;					if s_prep_oral gt 0 then p_hiv1_prep_oral = s_hiv1_prep_oral / s_prep_oral ;
 
-* n_infected_on_prep_cab; 			n_infected_on_prep_cab = s_infected_on_prep_cab * sf ;
-* n_em_inm_res_o_cab;				n_s_em_inm_res_o_cab = s_em_inm_res_o_cab * sf;
+* n_infected_on_prep_cab; 			n_infected_on_prep_cab = s_infected_on_prep_cab * &sf ;
+* n_em_inm_res_o_cab;				n_s_em_inm_res_o_cab = s_em_inm_res_o_cab * &sf;
 
 * p_cabr_start_rest_prep_cab;		p_cabr_start_rest_prep_cab = s_start_rest_prep_cab_hiv_cabr / s_em_inm_res_o_cab_off_3m ;
 
-* n_started_prep_cab_hiv;			n_started_prep_cab_hiv = s_started_prep_cab_hiv * 4 * sf ;
-* n_started_prep_any_hiv;			n_started_prep_any_hiv = s_started_prep_any_hiv * 4 * sf ;
+* n_started_prep_cab_hiv;			n_started_prep_cab_hiv = s_started_prep_cab_hiv * 4 * &sf ;
+* n_started_prep_any_hiv;			n_started_prep_any_hiv = s_started_prep_any_hiv * 4 * &sf ;
 
 
-* n_infected_on_prep_len; 			n_infected_on_prep_len = s_infected_on_prep_len * sf ;
-* n_em_cam_res_o_len;				n_s_em_cam_res_o_len = s_em_cam_res_o_len * sf;
+* n_infected_on_prep_len; 			n_infected_on_prep_len = s_infected_on_prep_len * &sf ;
+* n_em_cam_res_o_len;				n_s_em_cam_res_o_len = s_em_cam_res_o_len * &sf;
 
 * p_lenr_start_rest_prep_len;		p_lenr_start_rest_prep_len = s_start_rest_prep_len_hiv_lenr / s_em_cam_res_o_len_off_3m ;
 
-* n_started_prep_len_hiv;			n_started_prep_len_hiv = s_started_prep_len_hiv * 4 * sf ;
-* n_started_prep_any_hiv;			n_started_prep_any_hiv = s_started_prep_any_hiv * 4 * sf ;
+* n_started_prep_len_hiv;			n_started_prep_len_hiv = s_started_prep_len_hiv * 4 * &sf ;
+* n_started_prep_any_hiv;			n_started_prep_any_hiv = s_started_prep_any_hiv * 4 * &sf ;
 
 
 * prop_prep_tot5yrs;				prop_prep_tot5yrs = (s_tot_yrs_prep_oral_gt_5 + s_tot_yrs_prep_cab_gt_5) / (s_prep_oral_ever + s_prep_cab_ever) ;   
 
-* n_prep_primary_prevented;		n_prep_primary_prevented = s_prep_primary_prevented * sf;
+* n_prep_primary_prevented;		n_prep_primary_prevented = s_prep_primary_prevented * &sf;
 
 * p_prep_primary_prevented ; 	p_prep_primary_prevented = s_prep_primary_prevented /(s_prep_reinit_primary + s_prep_init_primary + s_prep_primary_prevented);
 
@@ -703,10 +713,10 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 
 * prop_prep_cab_at_inf_diag;	if s_prep_cab_at_infection + s_diagprim_prep_cab > 0 then prop_prep_cab_at_inf_diag =  s_diagprim_prep_cab /  (s_prep_cab_at_infection + s_diagprim_prep_cab);
 
-* n_o_cab_at_3m;				n_o_cab_at_3m = s_hiv_cab_3m * sf;  
-* n_o_cab_at_6m;				n_o_cab_at_6m = s_hiv_cab_6m * sf;  
-* n_o_cab_at_9m;				n_o_cab_at_9m = s_hiv_cab_9m * sf;  
-* n_o_cab_at_ge12m;				n_o_cab_at_ge12m = s_hiv_cab_ge12m * sf;  
+* n_o_cab_at_3m;				n_o_cab_at_3m = s_hiv_cab_3m * &sf;  
+* n_o_cab_at_6m;				n_o_cab_at_6m = s_hiv_cab_6m * &sf;  
+* n_o_cab_at_9m;				n_o_cab_at_9m = s_hiv_cab_9m * &sf;  
+* n_o_cab_at_ge12m;				n_o_cab_at_ge12m = s_hiv_cab_ge12m * &sf;  
 
 * of_all_o_cab_prop_dur_3m ;    if s_hiv_cab > 0 then of_all_o_cab_prop_dur_3m = s_hiv_cab_3m / s_hiv_cab ;
 * of_all_o_cab_prop_dur_6m ;    if s_hiv_cab > 0 then of_all_o_cab_prop_dur_6m = s_hiv_cab_6m / s_hiv_cab ;
@@ -715,31 +725,31 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 
 * p_prep_cab_hiv;				if s_prep_cab > 0 then p_prep_cab_hiv = s_hiv_cab / s_prep_cab ; 
 								  
-* n_emerge_inm_res_cab ;		n_emerge_inm_res_cab = s_emerge_inm_res_cab * sf;
+* n_emerge_inm_res_cab ;		n_emerge_inm_res_cab = s_emerge_inm_res_cab * &sf;
 * p_em_inm_res_ever_prep_cab ;	p_em_inm_res_ever_prep_cab = s_emerge_inm_res_cab / s_prep_cab_ever ;
 
-* n_switch_prep_from_oral ; 	n_switch_prep_from_oral = s_switch_prep_from_oral  * sf;
-* n_switch_prep_from_cab ;		n_switch_prep_from_cab = s_switch_prep_from_cab * sf ;
-* n_switch_prep_to_oral ; 		n_switch_prep_to_oral = s_switch_prep_to_oral * sf ;
-* n_switch_prep_to_cab ;		n_switch_prep_to_cab = s_switch_prep_to_cab * sf ;
+* n_switch_prep_from_oral ; 	n_switch_prep_from_oral = s_switch_prep_from_oral  * &sf;
+* n_switch_prep_from_cab ;		n_switch_prep_from_cab = s_switch_prep_from_cab * &sf ;
+* n_switch_prep_to_oral ; 		n_switch_prep_to_oral = s_switch_prep_to_oral * &sf ;
+* n_switch_prep_to_cab ;		n_switch_prep_to_cab = s_switch_prep_to_cab * &sf ;
 
 * here here ;
 
 * prop_prep_len_at_inf_diag;	if s_prep_len_at_infection + s_diagprim_prep_len > 0 then prop_prep_len_at_inf_diag =  s_diagprim_prep_len /  (s_prep_len_at_infection + s_diagprim_prep_len);
 
-* prep_past_2_years ;  		*	prep_past_2_years = (s_periods_prep_past_2_yrs_1 + s_periods_prep_past_2_yrs_2 + s_periods_prep_past_2_yrs_3 + s_periods_prep_past_2_yrs_4 + 
+* prep_past_2_years ;  			prep_past_2_years = (s_periods_prep_past_2_yrs_1 + s_periods_prep_past_2_yrs_2 + s_periods_prep_past_2_yrs_3 + s_periods_prep_past_2_yrs_4 + 
 								s_periods_prep_past_2_yrs_5 + s_periods_prep_past_2_yrs_6 + s_periods_prep_past_2_yrs_7 + s_periods_prep_past_2_yrs_8) ; 
 
-* prep_past_2_years;			prep_past_2_years = s_prep_past_2_years * sf;
+* prep_past_2_years;			prep_past_2_years = s_prep_past_2_years * &sf;
 
-* per_prep_during_past_2_yr_1;  per_prep_during_past_2_yr_1 = s_periods_prep_past_2_yrs_1 / s_prep_past_2_years;
-* per_prep_during_past_2_yr_2;  per_prep_during_past_2_yr_2 = s_periods_prep_past_2_yrs_2 / s_prep_past_2_years;
-* per_prep_during_past_2_yr_3;  per_prep_during_past_2_yr_3 = s_periods_prep_past_2_yrs_3 / s_prep_past_2_years;
-* per_prep_during_past_2_yr_4;  per_prep_during_past_2_yr_4 = s_periods_prep_past_2_yrs_4 / s_prep_past_2_years;
-* per_prep_during_past_2_yr_5;  per_prep_during_past_2_yr_5 = s_periods_prep_past_2_yrs_5 / s_prep_past_2_years;
-* per_prep_during_past_2_yr_6;  per_prep_during_past_2_yr_6 = s_periods_prep_past_2_yrs_6 / s_prep_past_2_years;
-* per_prep_during_past_2_yr_7;  per_prep_during_past_2_yr_7 = s_periods_prep_past_2_yrs_7 / s_prep_past_2_years;
-* per_prep_during_past_2_yr_8;  per_prep_during_past_2_yr_8 = s_periods_prep_past_2_yrs_8 / s_prep_past_2_years;
+* per_prep_dur_past_2_yr_1;  per_prep_dur_past_2_yr_1 = s_periods_prep_past_2_yrs_1 / s_prep_past_2_years;
+* per_prep_dur_past_2_yr_2;  per_prep_dur_past_2_yr_2 = s_periods_prep_past_2_yrs_2 / s_prep_past_2_years;
+* per_prep_dur_past_2_yr_3;  per_prep_dur_past_2_yr_3 = s_periods_prep_past_2_yrs_3 / s_prep_past_2_years;
+* per_prep_dur_past_2_yr_4;  per_prep_dur_past_2_yr_4 = s_periods_prep_past_2_yrs_4 / s_prep_past_2_years;
+* per_prep_dur_past_2_yr_5;  per_prep_dur_past_2_yr_5 = s_periods_prep_past_2_yrs_5 / s_prep_past_2_years;
+* per_prep_dur_past_2_yr_6;  per_prep_dur_past_2_yr_6 = s_periods_prep_past_2_yrs_6 / s_prep_past_2_years;
+* per_prep_dur_past_2_yr_7;  per_prep_dur_past_2_yr_7 = s_periods_prep_past_2_yrs_7 / s_prep_past_2_years;
+* per_prep_dur_past_2_yr_8;  per_prep_dur_past_2_yr_8 = s_periods_prep_past_2_yrs_8 / s_prep_past_2_years;
 
 
 * incidence_prep_elig;			if s_prep_elig_hivneg > 0 then incidence_prep_elig = (s_primary_prep_elig * 4 * 100) / s_prep_elig_hivneg ;
@@ -747,10 +757,10 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * incidence_prep_elig_nu; 		if s_prep_elig_hivneg > 0 then incidence_prep_elig_nu = ((s_primary_prep_elig - s_primary_prep) * 4 * 100) / (s_prep_elig_hivneg - s_prep_any) ;
 
 
-* n_o_len_at_3m;				n_o_len_at_3m = s_hiv_len_3m * sf;  
-* n_o_len_at_6m;				n_o_len_at_6m = s_hiv_len_6m * sf;  
-* n_o_len_at_9m;				n_o_len_at_9m = s_hiv_len_9m * sf;  
-* n_o_len_at_ge12m;				n_o_len_at_ge12m = s_hiv_len_ge12m * sf;  
+* n_o_len_at_3m;				n_o_len_at_3m = s_hiv_len_3m * &sf;  
+* n_o_len_at_6m;				n_o_len_at_6m = s_hiv_len_6m * &sf;  
+* n_o_len_at_9m;				n_o_len_at_9m = s_hiv_len_9m * &sf;  
+* n_o_len_at_ge12m;				n_o_len_at_ge12m = s_hiv_len_ge12m * &sf;  
 
 * of_all_o_len_prop_dur_3m ;    if s_hiv_len > 0 then of_all_o_len_prop_dur_3m = s_hiv_len_3m / s_hiv_len ;
 * of_all_o_len_prop_dur_6m ;    if s_hiv_len > 0 then of_all_o_len_prop_dur_6m = s_hiv_len_6m / s_hiv_len ;
@@ -759,16 +769,16 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 
 * p_prep_len_hiv;				if s_prep_len > 0 then p_prep_len_hiv = s_hiv_len / s_prep_len ; 
 								  
-* n_emerge_inm_res_len ;		n_emerge_inm_res_len = s_emerge_inm_res_len * sf;
+* n_emerge_inm_res_len ;		n_emerge_inm_res_len = s_emerge_inm_res_len * &sf;
 * p_em_inm_res_ever_prep_len ;	p_em_inm_res_ever_prep_len = s_emerge_inm_res_len / s_prep_len_ever ;
 
-* n_switch_prep_from_len ;		n_switch_prep_from_len = s_switch_prep_from_len * sf ;
-* n_switch_prep_to_len ;		n_switch_prep_to_len = s_switch_prep_to_len * sf ;
+* n_switch_prep_from_len ;		n_switch_prep_from_len = s_switch_prep_from_len * &sf ;
+* n_switch_prep_to_len ;		n_switch_prep_to_len = s_switch_prep_to_len * &sf ;
 
 
-* n_cur_res_cab;				n_cur_res_cab = s_cur_res_cab * sf ;
-* n_cur_res_len;				n_cur_res_len = s_cur_res_len * sf ;
-* n_cur_res_dol;				n_cur_res_dol = s_iime_ * sf ;
+* n_cur_res_cab;				n_cur_res_cab = s_cur_res_cab * &sf ;
+* n_cur_res_len;				n_cur_res_len = s_cur_res_len * &sf ;
+* n_cur_res_dol;				n_cur_res_dol = s_iime_ * &sf ;
 
 * prevalence1549m;				prevalence1549m = s_hiv1549m  / s_alive1549_m ;
 * prevalence1549w;				prevalence1549w = s_hiv1549w  / s_alive1549_w ;
@@ -885,7 +895,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 
 * mtct_birth_prop;				if s_give_birth_with_hiv > 0 then mtct_birth_prop = s_birth_with_inf_child / s_give_birth_with_hiv  ;
 * mtct_prop;					if s_give_birth_with_hiv > 0 then mtct_prop = (s_birth_with_inf_child + s_child_infected_breastfeeding) / s_give_birth_with_hiv  ;
-* n_mtct;						n_mtct = (s_birth_with_inf_child + s_child_infected_breastfeeding) * sf * 4;
+* n_mtct;						n_mtct = (s_birth_with_inf_child + s_child_infected_breastfeeding) * &sf * 4;
 
 * p_diag;						if s_hiv1564  > 0 then p_diag = s_diag / s_hiv     ;  
 * p_diag_m;						if s_hivge15m  > 0 then p_diag_m = s_diag_m / s_hivge15m ;  p_diag_m = p_diag_m * 100;
@@ -906,7 +916,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * p_ai_no_arv_c_rt65m;			if s_ai_naive_no_pmtct_ > 0 then p_ai_no_arv_c_rt65m = s_ai_naive_no_pmtct_c_rt65m_ / s_ai_naive_no_pmtct_;
 * p_ai_no_arv_c_rttams;			if s_ai_naive_no_pmtct_ > 0 then p_ai_no_arv_c_rttams = s_ai_naive_no_pmtct_c_rttams_ / s_ai_naive_no_pmtct_;
 * p_ai_no_arv_e_inm;			if s_ai_naive_no_pmtct_ > 0 then p_ai_no_arv_e_inm = s_ai_naive_no_pmtct_e_inm_ / s_ai_naive_no_pmtct_;
-* n_ai_naive_no_pmtct_e_inm;    n_ai_naive_no_pmtct_e_inm = s_ai_naive_no_pmtct_e_inm_ * sf;
+* n_ai_naive_no_pmtct_e_inm;    n_ai_naive_no_pmtct_e_inm = s_ai_naive_no_pmtct_e_inm_ * &sf;
 
 
 * p_artexp_diag;  				if s_diag > 0 then p_artexp_diag = s_artexp / s_diag;
@@ -922,9 +932,9 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * p_onart_m;					if s_hivge15m gt 0 then p_onart_m = s_onart_m / s_hivge15m;
 * p_onart;						if s_hivge15 gt 0 then p_onart = s_onart / s_hivge15; 
 
-* n_onart_w;					n_onart_w = s_onart_w * sf;
-* n_onart_m;					n_onart_m = s_onart_m * sf;
-* n_onart  ;					n_onart   = s_onart   * sf;
+* n_onart_w;					n_onart_w = s_onart_w * &sf;
+* n_onart_m;					n_onart_m = s_onart_m * &sf;
+* n_onart  ;					n_onart   = s_onart   * &sf;
 
 * p_nactive_art_start_lt2;		if s_art_start > 0 then p_nactive_art_start_lt2 = s_nactive_art_start_lt2 / s_art_start ; 
 * p_nactive_art_start_lt3;		if s_art_start > 0 then p_nactive_art_start_lt3 = s_nactive_art_start_lt3 / s_art_start ; 
@@ -955,10 +965,10 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 
 * p_len_plw;					p_len_plw = s_o_len_plw / (s_pregnant + s_breastfeeding) ;
 
-* n_started_lencab_vmgt1000;	n_started_lencab_vmgt1000 = s_started_lencab_vmgt1000 * sf;
-* n_started_lencab_offart;		n_started_lencab_offart = s_started_lencab_offart * sf;
-* n_started_lencab;				n_started_lencab = s_started_lencab * sf;	
-* n_offered_return_lencab; n_offered_return_lencab = s_offered_return_lencab_this_per * sf;
+* n_started_lencab_vmgt1000;	n_started_lencab_vmgt1000 = s_started_lencab_vmgt1000 * &sf;
+* n_started_lencab_offart;		n_started_lencab_offart = s_started_lencab_offart * &sf;
+* n_started_lencab;				n_started_lencab = s_started_lencab * &sf;	
+* n_offered_return_lencab; n_offered_return_lencab = s_offered_return_lencab_this_per * &sf;
 
 * p_started_lencab_vmgt1000;	p_started_lencab_vmgt1000 = s_started_lencab_vmgt1000 / s_started_lencab ;
 * p_started_lencab_offart;		p_started_lencab_offart = s_started_lencab_offart / s_started_lencab ;
@@ -1022,7 +1032,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 
 * p_k65m_all;					p_k65m_all = s_k65m_ / (s_alive_w + s_alive_m) ;
 * p_m184m_all;					p_m184m_all = s_m184m_ / (s_alive_w + s_alive_m) ;
-* n_k65m;						n_k65m = s_k65m_ * sf;
+* n_k65m;						n_k65m = s_k65m_ * &sf;
 
 * p_vlg1000_184m;				if s_vg1000 > 0 then p_vlg1000_184m = s_vlg1000_184m / s_vg1000 ;
 * p_vlg1000_65m;				if s_vg1000 > 0 then p_vlg1000_65m = s_vlg1000_65m / s_vg1000 ;
@@ -1113,7 +1123,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * p_pime;						p_pime = s_pime_ / s_hivge15 ;
 * p_nnme;						p_nnme = s_nnme_ / s_hivge15 ;
 
-* n_iime ;						n_iime = s_iime_ * sf * 4;
+* n_iime ;						n_iime = s_iime_ * &sf * 4;
 
 * TLD_SWITCH ;
 
@@ -1123,7 +1133,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * prop_uvl2_vl1000;				prop_uvl2_vl1000 =  s_vl1000_uvl2 /  s_uvl2_elig ;
 * prop_tldsw_o_dar;				prop_tldsw_o_dar = s_o_dar_tldsw / s_tldsw_elig;
 * prop_r_dol_ge_p5_uvl2;		prop_r_dol_ge_p5_uvl2 =  s_r_dol_ge_p5_uvl2 /  s_uvl2_elig ;
-* n_dead_hiv_uvl2;				n_dead_hiv_uvl2 = s_dead_hiv_uvl2 * sf * 4;
+* n_dead_hiv_uvl2;				n_dead_hiv_uvl2 = s_dead_hiv_uvl2 * &sf * 4;
 * hiv_death_rate_uvl2;			hiv_death_rate_uvl2 = (s_dead_hiv_uvl2 * 4) / s_uvl2_elig ; 
 * p_adh_lt80_iicu_tldsw;		p_adh_lt80_iicu_tldsw = s_adh_lt80_tldsw / s_onart_iicu_tldsw ;
 * p_onart_iicu_tldsw; 			p_onart_iicu_tldsw=  s_onart_iicu_tldsw	/ s_tldsw_elig;
@@ -1141,7 +1151,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * prop_uvl21_vl1000;			prop_uvl21_vl1000 =  s_vl1000_uvl21 /  s_uvl21_elig ;
 * prop_tldsw1_o_dar;			prop_tldsw1_o_dar = s_o_dar_tldsw1 / s_tldsw1_elig;
 * prop_r_dol_ge_p5_uvl21;		prop_r_dol_ge_p5_uvl21 =  s_r_dol_ge_p5_uvl21 /  s_uvl21_elig ;
-* n_dead_hiv_uvl21;				n_dead_hiv_uvl21 = n_dead_hiv_uvl21 * sf * 4;
+* n_dead_hiv_uvl21;				n_dead_hiv_uvl21 = n_dead_hiv_uvl21 * &sf * 4;
 * p_adh_lt80_iicu_tldsw1;		p_adh_lt80_iicu_tldsw1 = s_adh_lt80_tldsw1 / s_onart_iicu_tldsw1 ;
 * p_onart_iicu_tldsw1; 			p_onart_iicu_tldsw1=  s_onart_iicu_tldsw1	/ s_tldsw1_elig;
 * p_onart_iicu_uvl21; 			p_onart_iicu_uvl21=  s_onart_iicu_uvl21	/ s_uvl21_elig;
@@ -1156,7 +1166,7 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * prop_uvl22_vl1000;			prop_uvl22_vl1000 =  s_vl1000_uvl22 /  s_uvl22_elig ;
 * prop_tldsw2_o_dar;			prop_tldsw2_o_dar = s_o_dar_tldsw2 / s_tldsw2_elig;
 * prop_r_dol_ge_p5_uvl22;		prop_r_dol_ge_p5_uvl22 =  s_r_dol_ge_p5_uvl22 /  s_uvl22_elig ;
-* n_dead_hiv_uvl22;				n_dead_hiv_uvl22 = n_dead_hiv_uvl22 * sf * 4;
+* n_dead_hiv_uvl22;				n_dead_hiv_uvl22 = n_dead_hiv_uvl22 * &sf * 4;
 * p_adh_lt80_iicu_tldsw2;		p_adh_lt80_iicu_tldsw2 = s_adh_lt80_tldsw2 / s_onart_iicu_tldsw2 ;
 * p_onart_iicu_tldsw2; 			p_onart_iicu_tldsw2=  s_onart_iicu_tldsw2	/ s_tldsw2_elig;
 * p_onart_iicu_uvl22; 			p_onart_iicu_uvl22=  s_onart_iicu_uvl22	/ s_uvl22_elig;
@@ -1166,9 +1176,9 @@ s_hiv_cab = s_hiv_cab_3m + s_hiv_cab_6m + s_hiv_cab_9m + s_hiv_cab_ge12m;
 * p_vis_uvl22;					p_vis_uvl22 = s_vis_uvl21 / s_uvl22_elig;
 * p_tldsw2_elig_tldsw;			p_tldsw2_elig_tldsw = s_tldsw2_elig / s_tldsw_elig ;
 
-* n_incident_r_dol;				n_incident_r_dol = s_incident_r_dol * 4 *sf ;
+* n_incident_r_dol;				n_incident_r_dol = s_incident_r_dol * 4 * &sf ;
 * p_hivpos_new_dol_r;			p_hivpos_new_dol_r = s_incident_r_dol / s_hivge15 ;
-* n_uvl2_elig;					n_uvl2_elig = s_uvl2_elig * 4 * sf ;
+* n_uvl2_elig;					n_uvl2_elig = s_uvl2_elig * 4 * &sf ;
 * p_first_uvl2_dol_r; 			p_first_uvl2_dol_r = s_second_vlg1000_first_dol_r / s_second_vlg1000_first ;
 * deathr_dol_r_uvl2;			deathr_dol_r_uvl2 = (s_dead_dol_r_uvl2 * 4) / s_uvl2_elig ;
     
@@ -1498,94 +1508,94 @@ prev_cva_6079 = ((s_cva_prev_6069m + s_cva_prev_7079m + s_cva_prev_6069w + s_cva
 
 * n deaths and death rate by cause and hiv status - age 15+ ;
 
-			n_dead_hivpos_cause1 = s_dead_hivpos_cause1 * 4 * sf; 
+			n_dead_hivpos_cause1 = s_dead_hivpos_cause1 * 4 * &sf; 
 			rate_dead_hivpos_cause1 = (s_dead_hivpos_cause1 * 4 * 100) / s_hivge15 ;
-			n_dead_hivpos_tb = s_dead_hivpos_tb  * 4* sf; 
+			n_dead_hivpos_tb = s_dead_hivpos_tb  * 4* &sf; 
 			rate_dead_hivpos_tb = (s_dead_hivpos_tb * 4 * 100) / s_hivge15 ;
-			n_dead_hivpos_cause4 = s_dead_hivpos_cause4  * 4* sf; 
+			n_dead_hivpos_cause4 = s_dead_hivpos_cause4  * 4* &sf; 
 			rate_dead_hivpos_cause4 = (s_dead_hivpos_cause4 * 4 * 100) / s_hivge15 ;
-			n_dead_hivpos_crypm = s_dead_hivpos_crypm  * 4* sf; 
+			n_dead_hivpos_crypm = s_dead_hivpos_crypm  * 4* &sf; 
 			rate_dead_hivpos_crypm = (s_dead_hivpos_crypm * 4 * 100) / s_hivge15 ;
-			n_dead_hivpos_sbi = s_dead_hivpos_sbi  * 4* sf; 
+			n_dead_hivpos_sbi = s_dead_hivpos_sbi  * 4* &sf; 
 			rate_dead_hivpos_sbi = (s_dead_hivpos_sbi * 4 * 100) / s_hivge15 ;
-			n_dead_hivpos_oth_adc = s_dead_hivpos_oth_adc  * 4* sf; 
+			n_dead_hivpos_oth_adc = s_dead_hivpos_oth_adc  * 4* &sf; 
 			rate_dead_hivpos_oth_adc = (s_dead_hivpos_oth_adc * 4 * 100) / s_hivge15 ;
-			n_dead_hivpos_cause2 = s_dead_hivpos_cause2  * 4* sf; 
+			n_dead_hivpos_cause2 = s_dead_hivpos_cause2  * 4* &sf; 
 			rate_dead_hivpos_cause2 = (s_dead_hivpos_cause2 * 4 * 100) / s_hivge15 ;
-			n_dead_hivpos_cause3 = s_dead_hivpos_cause3  * 4* sf; 
+			n_dead_hivpos_cause3 = s_dead_hivpos_cause3  * 4* &sf; 
 			rate_dead_hivpos_cause3 = (s_dead_hivpos_cause3 * 4 * 100) / s_hivge15 ;
-			n_dead_hivpos_cvd = s_dead_hivpos_cvd  * 4* sf; 
+			n_dead_hivpos_cvd = s_dead_hivpos_cvd  * 4* &sf; 
 			rate_dead_hivpos_cvd = (s_dead_hivpos_cvd * 4 * 100) / s_hivge15 ;
-			n_dead_tb = s_dead_tb  * 4* sf; 
+			n_dead_tb = s_dead_tb  * 4* &sf; 
 			rate_dead_tb = (s_dead_tb * 4 * 100) / s_alive ;
-			n_dead_hivneg_cvd = s_dead_hivneg_cvd  * 4* sf; 
+			n_dead_hivneg_cvd = s_dead_hivneg_cvd  * 4* &sf; 
 			rate_dead_hivneg_cvd = (s_dead_hivneg_cvd * 4 * 100) / (s_alive - s_hivge15) ;
-			n_dead_hivneg_tb = s_dead_hivneg_tb  * 4* sf; 
+			n_dead_hivneg_tb = s_dead_hivneg_tb  * 4* &sf; 
 			rate_dead_hivneg_tb = (s_dead_hivneg_tb * 4 * 100) / (s_alive - s_hivge15) ;
-			n_dead_hivneg_cause2 = s_dead_hivneg_cause2  * 4* sf; 
+			n_dead_hivneg_cause2 = s_dead_hivneg_cause2  * 4* &sf; 
 			rate_dead_hivneg_cause2 = (s_dead_hivneg_cause2 * 4 * 100) / (s_alive - s_hivge15) ;
-			n_dead_hivneg_cause3 = s_dead_hivneg_cause3  * 4* sf; 
+			n_dead_hivneg_cause3 = s_dead_hivneg_cause3  * 4* &sf; 
 			rate_dead_hivneg_cause3 = (s_dead_hivneg_cause3 * 4 * 100) / (s_alive - s_hivge15) ;
-			n_dead_hivneg_cause4 = s_dead_hivneg_cause4  * 4* sf; 
+			n_dead_hivneg_cause4 = s_dead_hivneg_cause4  * 4* &sf; 
 			rate_dead_hivneg_cause4 = (s_dead_hivneg_cause4 * 4 * 100) / (s_alive - s_hivge15) ;
-			n_dead_hivneg_cause5 = s_dead_hivneg_cause5  * 4* sf; 
+			n_dead_hivneg_cause5 = s_dead_hivneg_cause5  * 4* &sf; 
 			rate_dead_hivneg_cause5 = (s_dead_hivneg_cause5 * 4 * 100) / (s_alive - s_hivge15) ;
 			rate_dead_allage = (s_dead_allage * 4 * 100) / s_alive ;
 			rate_dead_hivneg_anycause = (s_dead_hivneg_anycause * 4 * 100) / (s_alive - s_hivge15) ;
 			rate_dead_hivpos_anycause = (s_dead_hivpos_anycause * 4 * 100) / s_hivge15 ;
 
-* n_death_hiv;					n_death_hiv = s_death_hiv  * 4* sf;
-* n_death_hiv_m;				n_death_hiv_m = s_death_hiv_m  * 4* sf;
-* n_death_hiv_w;				n_death_hiv_w = s_death_hiv_w  * 4* sf;
+n_death_hiv = s_death_hiv * 4 * &sf;
+* n_death_hiv_m;				n_death_hiv_m = s_death_hiv_m  * 4* &sf;
+* n_death_hiv_w;				n_death_hiv_w = s_death_hiv_w  * 4* &sf;
 
-* n_adc;						n_adc = s_adc * 4 * sf;
+* n_adc;						n_adc = s_adc * 4 * &sf;
 
-* n_death_hiv_age_1524; 		n_death_hiv_age_1524 = s_death_hiv_age_1524 * 4 * sf;
-* n_death_covid;				n_death_covid = s_death_dcause3_allage  * 4* sf;
-* n_dead_hivrel_onart;			n_dead_hivrel_onart = s_dead_hivrel_onart * 4 * sf ;
-* n_death;						n_death = s_dead  * 4 * sf;
-* n_covid;						n_covid = s_covid  * 4 * sf;
-* n_death_hivneg_anycause;		n_death_hivneg_anycause = s_dead_hivneg_anycause  * 4 * sf;
-* n_death_hivpos_anycause;		n_death_hivpos_anycause = s_dead_hivpos_anycause  * 4 * sf;
+* n_death_hiv_age_1524; 		n_death_hiv_age_1524 = s_death_hiv_age_1524 * 4 * &sf;
+* n_death_covid;				n_death_covid = s_death_dcause3_allage  * 4* &sf;
+* n_dead_hivrel_onart;			n_dead_hivrel_onart = s_dead_hivrel_onart * 4 * &sf ;
+* n_death;						n_death = s_dead  * 4 * &sf;
+* n_covid;						n_covid = s_covid  * 4 * &sf;
+* n_death_hivneg_anycause;		n_death_hivneg_anycause = s_dead_hivneg_anycause  * 4 * &sf;
+* n_death_hivpos_anycause;		n_death_hivpos_anycause = s_dead_hivpos_anycause  * 4 * &sf;
 
 * n_death_2059_m;				n_death_2059_m = 	(s_dead2024m_all+ s_dead2529m_all+ s_dead3034m_all+ s_dead3539m_all+
-													s_dead4044m_all+ s_dead4549m_all+ s_dead5054m_all+ s_dead5559m_all)  * 4 * sf ;
+													s_dead4044m_all+ s_dead4549m_all+ s_dead5054m_all+ s_dead5559m_all)  * 4 * &sf ;
 * n_death_2059_w;				n_death_2059_w = 	(s_dead2024w_all+ s_dead2529w_all+ s_dead3034w_all+ s_dead3539w_all+
-													s_dead4044w_all+ s_dead4549w_all+ s_dead5054w_all+ s_dead5559w_all) * 4 * sf ;
+													s_dead4044w_all+ s_dead4549w_all+ s_dead5054w_all+ s_dead5559w_all) * 4 * &sf ;
 													
-* n_cd4_lt200;					n_cd4_lt200 = (s_cd4_g1 + s_cd4_g2 + s_cd4_g3) * sf; 
+* n_cd4_lt200;					n_cd4_lt200 = (s_cd4_g1 + s_cd4_g2 + s_cd4_g3) * &sf; 
 
-* n_cd4_lt50;					n_cd4_lt50 = s_cd4_g1 * sf; 
-* n_hiv;						n_hiv = s_hivge15 * sf;
-* n_alive;						n_alive = s_alive * sf;
+* n_cd4_lt50;					n_cd4_lt50 = s_cd4_g1 * &sf; 
+* n_hiv;						n_hiv = s_hivge15 * &sf;
+* n_alive;						n_alive = s_alive * &sf;
 
-* n_art_initiation;				n_art_initiation = s_art_initiation * 4 * sf;
-* n_restart;					n_restart = s_restart * 4 * sf;
-* n_line1_fail_this_period;		n_line1_fail_this_period = s_line1_fail_this_period * 4 * sf;
+* n_art_initiation;				n_art_initiation = s_art_initiation * 4 * &sf;
+* n_restart;					n_restart = s_restart * 4 * &sf;
+* n_line1_fail_this_period;		n_line1_fail_this_period = s_line1_fail_this_period * 4 * &sf;
 
 * n_need_cd4m;					n_need_cd4m = n_art_initiation + n_restart + n_line1_fail_this_period;
  
-* n_pcp_p;						n_pcp_p = s_pcp_p * sf;
+* n_pcp_p;						n_pcp_p = s_pcp_p * &sf;
 
 inc_adeathr_disrup_covid = inc_death_rate_aids_disrup_covid ;
 
 * number of women with hiv giving birth per year;
 
-n_give_birth_w_hiv = s_give_birth_with_hiv * sf * 4;
-n_birth_with_inf_child = s_birth_with_inf_child * sf * 4;
+n_give_birth_w_hiv = s_give_birth_with_hiv * &sf * 4;
+n_birth_with_inf_child = s_birth_with_inf_child * &sf * 4;
 s_pregnant_ntd = s_pregnant_ntd * (0.0022 / 0.0058);
-n_pregnant_ntd = s_pregnant_ntd    * sf * 4 ; 
-n_preg_odabe = s_pregnant_oth_dol_adv_birth_e * sf * 4;  * annual number;
-n_mcirc1549_ = s_mcirc_1549m * sf * 4;
-n_mcirc1549_3m = s_mcirc_1549m * sf;
-n_vmmc1549_ = s_vmmc1549m * sf * 4;
-n_vmmc1549_3m = s_vmmc1549m * sf;
-n_new_inf1549m = s_primary1549m * sf * 4;
-n_new_inf1549w = s_primary1549w * sf * 4;
-n_new_inf1549 = s_primary1549 * sf * 4;
-n_infection  = s_primary     * sf * 4;
+n_pregnant_ntd = s_pregnant_ntd    * &sf * 4 ; 
+n_preg_odabe = s_pregnant_oth_dol_adv_birth_e * &sf * 4;  * annual number;
+n_mcirc1549_ = s_mcirc_1549m * &sf * 4;
+n_mcirc1549_3m = s_mcirc_1549m * &sf;
+n_vmmc1549_ = s_vmmc1549m * &sf * 4;
+n_vmmc1549_3m = s_vmmc1549m * &sf;
+n_new_inf1549m = s_primary1549m * &sf * 4;
+n_new_inf1549w = s_primary1549w * &sf * 4;
+n_new_inf1549 = s_primary1549 * &sf * 4;
+n_infection  = s_primary     * &sf * 4;
 
-n_infection_incl_mtct = (s_primary + s_mtct)   * sf * 4;
+n_infection_incl_mtct = (s_primary + s_mtct)   * &sf * 4;
 
 * p_onartvisit0;				if s_onart gt 0 then p_onartvisit0 = s_onartvisit0 / s_onart ;
 
@@ -1596,6 +1606,12 @@ n_infection_incl_mtct = (s_primary + s_mtct)   * sf * 4;
 *=============================;
 
 keep run option cald
+pr_cam_len_prep_primary rel_pr_cam_len_prep_tail_primary
+prob_restart_htn_tx_s1 prob_restart_htn_tx_s2
+prob_start_htn_tx_s1 prob_start_htn_tx_s2
+prob_test_sbp_comm prob_test_sbp_diagnosed prob_test_sbp_undiagnosed
+prob_visit_htn_v1 prob_visit_htn_v2 prob_visit_htn_v3 prob_visit_htn_v4 prob_visit_htn_v5
+sf_2026
 prevalence1549m prevalence1549w prevalence1549 incidence1549 incidence1549w incidence1549m
 
 p_diag p_diag_m p_diag_w p_onart_diag p_onart_diag_m p_onart_diag_w
@@ -1661,7 +1677,7 @@ p_first_uvl2_dol_r deathr_dol_r_uvl2
 
 p_tested_incl_self
 
-sf sex_beh_trans_matrix_m sex_beh_trans_matrix_w sex_age_mixing_matrix_m sex_age_mixing_matrix_w p_rred_p
+sf_2026 sex_beh_trans_matrix_m sex_beh_trans_matrix_w sex_age_mixing_matrix_m sex_age_mixing_matrix_w p_rred_p
 p_hsb_p newp_factor eprate conc_ep ch_risk_diag ch_risk_diag_newp
 ych_risk_beh_newp ych2_risk_beh_newp ych_risk_beh_ep exp_setting_lower_p_vl1000
 external_exp_factor rate_exp_set_lower_p_vl1000 prob_pregnancy_base fold_change_w
@@ -1712,7 +1728,7 @@ lencab_uptake lencab_uptake_vlg1000 rate_return_for_lencab
 
 prep_len_effect_cam_partner
 
-date_prep_cab_intro pr_res_len by rr_mort_tdf_prep prep_dependent_prev_vg1000
+date_prep_cab_intro pr_res_len rr_mort_tdf_prep prep_dependent_prev_vg1000
 
 p_emerge_inm_res_cab_notpr
 
@@ -1742,8 +1758,8 @@ pr_ever_prep_cab_res_cab
 
 prep_past_2_years
 
-per_prep_during_past_2_yr_1 per_prep_during_past_2_yr_2 per_prep_during_past_2_yr_3 per_prep_during_past_2_yr_4
-per_prep_during_past_2_yr_5 per_prep_during_past_2_yr_6 per_prep_during_past_2_yr_7 per_prep_during_past_2_yr_8
+per_prep_dur_past_2_yr_1 per_prep_dur_past_2_yr_2 per_prep_dur_past_2_yr_3 per_prep_dur_past_2_yr_4
+per_prep_dur_past_2_yr_5 per_prep_dur_past_2_yr_6 per_prep_dur_past_2_yr_7 per_prep_dur_past_2_yr_8
 
 incidence_prep_elig incidence_prep_elig_nu
 
@@ -1866,16 +1882,63 @@ run;
 
 data a.l_base; set y;  
 
-
 data y; set a.l_base; 
+proc sort data=y(keep=run option) out=run_option_ids nodupkey;
+    by run option;
+run;
+proc sql noprint;
+    select min(option), max(option)
+        into :min_option trimmed, :max_option trimmed
+    from run_option_ids;
+quit;
 
   options nomprint;
   option nospool;
 
-***Macro var used to calcuate cumulative means across specified periods and transpose to one line per run;
+***Macro var creates run-wide and run-option summaries across specified periods;
 * user to decide what years and year ranges to include ;
 
 %macro var(v=);
+%local dsid varnum rc option_summary_ds option_i opt3 opt10 opt20 opt50 out3 out10 out20 out50;
+%let option_summary_count=%eval(&option_summary_count + 1);
+%let option_summary_ds=option_summary_&option_summary_count;
+%let option_summary_list=&option_summary_list &option_summary_ds;
+%let opt3=_3y_;
+%let opt10=_10y_;
+%let opt20=_20y_;
+%let opt50=_50y_;
+%if %eval(%length(&v)+%length(&opt10)+%length(&max_option)) > 32 %then %let opt10=_10_;
+%if %eval(%length(&v)+%length(&opt20)+%length(&max_option)) > 32 %then %let opt20=_20_;
+%if %eval(%length(&v)+%length(&opt50)+%length(&max_option)) > 32 %then %let opt50=_50_;
+%let out3=&v;
+%let out10=&v;
+%let out20=&v;
+%let out50=&v;
+%if %eval(%length(&out3)+%length(&opt3)+%length(&max_option)) > 32 %then %let out3=%substr(&v,1,%eval(32-%length(&opt3)-%length(&max_option)));
+%if %eval(%length(&out10)+%length(&opt10)+%length(&max_option)) > 32 %then %let out10=%substr(&v,1,%eval(32-%length(&opt10)-%length(&max_option)));
+%if %eval(%length(&out20)+%length(&opt20)+%length(&max_option)) > 32 %then %let out20=%substr(&v,1,%eval(32-%length(&opt20)-%length(&max_option)));
+%if %eval(%length(&out50)+%length(&opt50)+%length(&max_option)) > 32 %then %let out50=%substr(&v,1,%eval(32-%length(&opt50)-%length(&max_option)));
+%let dsid=%sysfunc(open(y,i));
+%let varnum=%sysfunc(varnum(&dsid,&v));
+%let rc=%sysfunc(close(&dsid));
+%if &varnum = 0 %then %do;
+    %put WARNING: &v is not present in Y; summaries are set missing.;
+    data &v;
+        set y(keep=run);
+        by run;
+        if first.run;
+        &v=.; &v._15=.; &v._19=.; &v._24=.; &v._25=.;
+%do option_i=&min_option %to &max_option;
+            &out3.&opt3.&option_i=.; &out10.&opt10.&option_i=.; &out20.&opt20.&option_i=.; &out50.&opt50.&option_i=.;
+        %end;
+    run;
+    data &option_summary_ds;
+        set run_option_ids;
+        &v._15=.; &v._19=.; &v._24=.; &v._25=.;
+        &v._3y=.; &v._10y=.; &v._20y=.; &v._50y=.;
+    run;
+%end;
+%else %do;
 
 data e;
     set y;
@@ -1885,7 +1948,7 @@ run;
 proc means noprint data=e;
     var &v;
     output out=y_15 mean=&v._15;
-    by run option;
+    by run;
     where 2013 <= cald < 2017;
 run;
 
@@ -1937,48 +2000,87 @@ proc means noprint data=e;
     by run option;
     where 2027.0 <= cald < 2077.00;
 run;
+data y_15_option;
+    merge run_option_ids(in=key) y_15;
+    by run;
+    if key;
+run;
+data y_19_option;
+    merge run_option_ids(in=key) y_19;
+    by run;
+    if key;
+run;
+data y_24_option;
+    merge run_option_ids(in=key) y_24;
+    by run;
+    if key;
+run;
+data y_25_option;
+    merge run_option_ids(in=key) y_25;
+    by run;
+    if key;
+run;
+data &option_summary_ds;
+    merge y_15_option y_19_option y_24_option y_25_option y_3y y_10y y_20y y_50y;
+    by run option;
+    drop _TYPE_ _FREQ_;
+run;
 
-proc sort data=y_3y;
-    by run;
-run;
-proc transpose data=y_3y out=t_3y prefix=&v._3y_;
-    var &v._3y;
-    by run;
+
+*Reshape option summaries to one row per run;
+data t_3y;
+    array _opt[&min_option:&max_option] &out3.&opt3.&min_option-&out3.&opt3.&max_option;
+    do until (last.run);
+        set y_3y;
+        by run;
+        if not missing(option) then _opt[option] = &v._3y;
+    end;
+    keep run &out3.&opt3.&min_option-&out3.&opt3.&max_option;
 run;
 
-proc sort data=y_10y;
-    by run;
-run;
-proc transpose data=y_10y out=t_10y prefix=&v._10y_;
-    var &v._10y;
-    by run;
-run;
-
-proc sort data=y_20y;
-    by run;
-run;
-proc transpose data=y_20y out=t_20y prefix=&v._20y_;
-    var &v._20y;
-    by run;
+data t_10y;
+    array _opt[&min_option:&max_option] &out10.&opt10.&min_option-&out10.&opt10.&max_option;
+    do until (last.run);
+        set y_10y;
+        by run;
+        if not missing(option) then _opt[option] = &v._10y;
+    end;
+    keep run &out10.&opt10.&min_option-&out10.&opt10.&max_option;
 run;
 
-proc sort data=y_50y;
-    by run;
+data t_20y;
+    array _opt[&min_option:&max_option] &out20.&opt20.&min_option-&out20.&opt20.&max_option;
+    do until (last.run);
+        set y_20y;
+        by run;
+        if not missing(option) then _opt[option] = &v._20y;
+    end;
+    keep run &out20.&opt20.&min_option-&out20.&opt20.&max_option;
 run;
-proc transpose data=y_50y out=t_50y prefix=&v._50y_;
-    var &v._50y;
-    by run;
+
+data t_50y;
+    array _opt[&min_option:&max_option] &out50.&opt50.&min_option-&out50.&opt50.&max_option;
+    do until (last.run);
+        set y_50y;
+        by run;
+        if not missing(option) then _opt[option] = &v._50y;
+    end;
+    keep run &out50.&opt50.&min_option-&out50.&opt50.&max_option;
 run;
 
 data &v;
     merge y_15 y_19 y_24 y_25 t_3y t_10y t_20y t_50y;
     by run;
-    drop _NAME_ _TYPE_ _FREQ_;
+    drop _TYPE_ _FREQ_;
 run;
 
 
 ***THIS MACRO CALCULATES THE MEANS OVER PERIOD AT EACH OF THE SPECIFIED TIME PERIODS ABOVE ANS STORES THESE IN INDIVIDUAL DATASETS;
+
+%end;
 %mend var;
+%let option_summary_count=0;
+%let option_summary_list=;
 
 %var(v=s_alive); %var(v=p_w_giv_birth_this_per); %var(v=p_newp_ge1); %var(v=p_newp_ge5);   %var(v=gender_r_newp); 
 %var(v=p_newp_sw); %var(v=prop_sw_newp0);  %var(v=p_newp_prep);
@@ -2087,7 +2189,7 @@ run;
 
 %var(v=p_len);  %var(v=p_cab);  %var(v=p_len_1524);  %var(v=p_cab_1524);  %var(v=p_onart_1524);   %var(v=incidence1524);  %var(v=p_onart_vl1000_w_1524);   
 %var(v=p_onart_vl1000_m_1524); %var(v=p_r_len);  %var(v=p_r_cab);  %var(v=p_r_len_1524);  %var(v=p_r_cab_1524); %var(v=n_started_lencab_vmgt1000);  
-%var(v=n_started_lencab);  %var_v=n_started_lencab_offart); %var(v=p_len_vl1000); %var(v=p_cab_vl1000);
+%var(v=n_started_lencab);   %var(v=p_len_vl1000); %var(v=p_cab_vl1000);
 %var(v=n_started_lencab_offart); %var(v=p_started_lencab_vmgt1000)  %var(v=p_started_lencab_offart);  %var(v=dvis_cost_no_lencab) ;
 %var(v=p_started_lencab_vls); %var(v=p_ever_len_o_len);  %var(v=n_offered_return_lencab);   %var(v=dvis_cost_lencab) ; %var(v=n_mtct);
 %var(v=p_ever_len_v_failed);  %var(v=p_diag_vl1000);  %var(v=p_len_plw); %var(v=p_len_w); %var(v=p_len_m);  %var(v=p_onartvisit0_vl1000);
@@ -2112,8 +2214,8 @@ run;
 
 %var(v=pr_ever_prep_cab_res_cab);   %var(v=pr_ev_prep_cab_res_cab_hiv); 
 
-%var(v=per_prep_during_past_2_yr_1);  %var(v=per_prep_during_past_2_yr_2);  %var(v=per_prep_during_past_2_yr_3);  %var(v=per_prep_during_past_2_yr_4); 
-%var(v=per_prep_during_past_2_yr_5);  %var(v=per_prep_during_past_2_yr_6);  %var(v=per_prep_during_past_2_yr_7);  %var(v=per_prep_during_past_2_yr_8); 
+%var(v=per_prep_dur_past_2_yr_1);  %var(v=per_prep_dur_past_2_yr_2);  %var(v=per_prep_dur_past_2_yr_3);  %var(v=per_prep_dur_past_2_yr_4); 
+%var(v=per_prep_dur_past_2_yr_5);  %var(v=per_prep_dur_past_2_yr_6);  %var(v=per_prep_dur_past_2_yr_7);  %var(v=per_prep_dur_past_2_yr_8); 
 
 %var(v=incidence_prep_elig);  %var(v=incidence_onprep);  %var(v=incidence_prep_elig_nu); 
 
@@ -2253,6 +2355,11 @@ pref_prep_oral_beta_s1  n_started_prep_cab_hiv  n_started_prep_len_hiv  n_starte
 n_prep_cab
 n_prep_len
 
+per_prep_dur_past_2_yr_1 per_prep_dur_past_2_yr_2
+per_prep_dur_past_2_yr_3 per_prep_dur_past_2_yr_4
+per_prep_dur_past_2_yr_5 per_prep_dur_past_2_yr_6
+per_prep_dur_past_2_yr_7 per_prep_dur_past_2_yr_8
+incidence_prep_elig incidence_onprep incidence_prep_elig_nu
 
 p_prep_adhg80  p_nactive_art_start_lt1p5  p_nactive_art_start_lt2  p_nactive_art_start_lt3  n_ai_naive_no_pmtct_e_inm
 prop_artexp_elig_tldsw  prop_tldsw_uvl2  prop_tldsw_elig_vl1000  prop_uvl2_vl1000  prop_tldsw_o_dar
@@ -2373,53 +2480,533 @@ dhtn_cost_totcvdquart  dhtn_cost_totcvdhalf  dhtn_cost_totcvddoub  dhtn_cost_tot
 
 proc sort; by run; run;
 
+/* Average available original parameters at cald=2026 by run. */
+%let parameter_vars = add_eff_adh_nnrti adh_effect_of_meas_alert adh_pattern an_lin_incr_test base_rate_stop_sexwork base_rate_sw cab_time_to_lower_threshold_g ch_risk_diag ch_risk_diag_newp circ_inc_rate clinic_not_aw_int_frac cm_1stvis_return_vlmg1000 conc_ep crag_cd4_l100 crag_cd4_l200 crag_eff_prob_diag_l crypm_base_prob_diag_l date_prep_cab_intro date_test_rate_plateau dol_higher_potency double_rate_gas_tox_taz effect_crypm_proph effect_sbi_proph effect_sw_prog_prep_any effect_tb_proph effect_visit_prob_diag_l eprate exp_setting_lower_p_vl1000 external_exp_factor fold_change_mut_risk fold_change_sti fold_change_w fold_change_yw fold_tr fold_tr_newp fx greater_disability_tox greater_tox_zdv gx hard_reach_higher_in_men higher_future_prep_oral_cov higher_newp_less_engagement hivtest_type_1_init_prep_cab hivtest_type_1_init_prep_len hivtest_type_1_prep_cab hivtest_type_1_prep_len inc_cat incr_death_rate_crypm incr_death_rate_oth_adc incr_death_rate_sbi incr_death_rate_tb incr_mort_risk_dol_weightg incr_rate_int_low_adh incr_res_risk_cab_inf_3m incr_test_rate_sympt lencab_uptake lencab_uptake_vlg1000 max_freq_testing n_alive newp_factor nnrti_res_no_effect p_emerge_inm_res_cab_notpr p_hard_reach_m p_hard_reach_w p_hsb_p p_nactive_art_start_lt1p5 p_nactive_art_start_lt2 p_nactive_art_start_lt3 p_rred_p poorer_cd4rise_fail_ii poorer_cd4rise_fail_nn pr_art_init pr_cam_len_prep_primary pr_inm_cab_prep_primary pr_res_dol pr_res_len pr_switch_line pref_prep_cablen_beta_s1 prep_any_strategy prep_cab_effect_inm_partner prep_cab_efficacy prep_dependent_prev_vg1000 prep_len_effect_cam_partner prep_len_efficacy prep_oral_efficacy prep_willingness_threshold prob_htn_link prob_loss_at_diag prob_lossdiag_adctb prob_lossdiag_non_tb_who3e prob_lost_art prob_pos_self_test_conf prob_pregnancy_base prob_prep_any_restart_choice prob_prep_any_visit_counsel prob_prep_cab_b prob_prep_len_b prob_prep_oral_b prob_restart_htn_tx_s1 prob_restart_htn_tx_s2 prob_return_adc prob_sbp_increase prob_start_htn_tx_s1 prob_start_htn_tx_s2 prob_strong_pref_lencab prob_test_sbp_comm prob_test_sbp_diagnosed prob_test_sbp_undiagnosed prob_visit_htn_v1 prob_visit_htn_v2 prob_visit_htn_v3 prob_visit_htn_v4 prob_visit_htn_v5 prob_vl_meas_done rate_choose_stop_prep_cab rate_choose_stop_prep_len rate_choose_stop_prep_oral rate_exp_set_lower_p_vl1000 rate_int_choice rate_loss_persistence rate_lost rate_res_ten rate_restart rate_return rate_return_for_lencab rate_self_test rate_test_onprep_any rate_test_startprep_any red_adh_multi_pill_pop red_adh_tb_adc red_adh_tox_pop reg_option_107_after_cab rel_pr_cam_len_prep_tail_primary rel_pr_inm_cab_prep_tail_primary rel_prep_oral_adh_younger rel_rate_death_crypm_diag_e rel_rate_death_oth_adc_diag_e rel_rate_death_sbi_diag_e rel_rate_death_tb_diag_e res_level_dol_cab_mut res_trans_factor_ii res_trans_factor_nn rr_int_tox rr_interrupt_pop_wide_tld rr_mort_tdf_prep rr_res_cab_dol rr_return_pop_wide_tld rred_a_p sbi_base_prob_diag_l sbp_cal_eff self_test_targeting sens_tests_prep_cab sens_tests_prep_len sens_ttype1_prep_cab_inf3m sens_ttype1_prep_cab_infge6m sens_ttype1_prep_cab_primary sens_ttype1_prep_len_inf3m sens_ttype1_prep_len_infge6m sens_ttype1_prep_len_primary sens_ttype3_prep_cab_inf3m sens_ttype3_prep_cab_infge6m sens_ttype3_prep_cab_primary sens_ttype3_prep_len_inf3m sens_ttype3_prep_len_infge6m sens_ttype3_prep_len_primary sex_age_mixing_matrix_m sex_age_mixing_matrix_w sex_beh_trans_matrix_m sex_beh_trans_matrix_w sf_2026 super_inf_res super_infection_pop sw_trans_matrix switch_for_tox tb_base_prob_diag_l tblam_cd4_l100 tblam_cd4_l200 tblam_eff_prob_diag_l test_targeting testt1_prep_cab_eff_on_res_prim testt1_prep_len_eff_on_res_prim tr_rate_undetec_vl ych_risk_beh_ep ych_risk_beh_newp ych2_risk_beh_newp zero_3tc_activity_m184 zero_tdf_activity_k65r;
 
-***Macro par used to add in values of all sampled parameters - values before intervention;
-%macro par(p=);
-proc means noprint data=y; var &p ; output out=y_ mean= &p; by run ; where cald = 2026; run;
-data &p ; set  y_ ; drop _TYPE_ _FREQ_;run;
+data parameter_source;
+    set y;
+    where cald = 2026;
+    keep run &parameter_vars;
+run;
+proc sort data=parameter_source; by run; run;
+proc means noprint data=parameter_source;
+    by run;
+    var &parameter_vars;
+    output out=a.wide_par2(drop=_TYPE_ _FREQ_) mean=&parameter_vars;
+run;
+data a.w_base;
+    merge &option_summary_list a.wide_par2;
+    by run;
+run;
+data a.w_search_2_combined_a;
+    merge wide_outputs a.wide_par2;
+    by run;
+run;
 
-%mend par; 
 
-/*ADD PROJECT SPECIFIC PARAMETERS OF INTEREST*/
+data a.w_search_2_filtered; set a.w_search_2_combined_a;
+
 /*
-%par(p=sf_2021); %par(p=dataset);
+proc print;  var per_prep_dur_past_2_yr_1_25  per_prep_dur_past_2_yr_1_10y_1
+incidence_prep_elig_25 incidence_onprep_25 incidence_prep_elig_nu_25
+incidence_prep_elig_10y_1 incidence_onprep_10y_1 
+; run;
 */
 
-run;
-
-data wide_par; merge 
-
-/* sf_2021 dataset */
-;
-
-proc contents; run;
-
-run;
-proc sort; by run;run;
+/*
+proc contents data=f; run;
+*/
 
 
-* To get one row per run;
+/*
 
-  data a.w_base; 
-* merge   wide_outputs  wide_par wide_par_after_int_option0  wide_par_after_int_option1  ; * this if you have parameter values changing after
-  baseline that you need to track the values of;
-  merge   wide_outputs  wide_par ;  
-  by run;run;
-proc contents;run;
+if nmiss(prevalence1549w_24, prevalence1549m_24, incidence1549m_24, incidence1549w_24, p_diag_m_24, p_diag_w_24, p_onart_diag_m_24, p_onart_diag_w_24, p_onart_vl1000_m_24, p_onart_vl1000_w_24) = 0;
+if prevalence1549w_24 < 0.35 ;
+if prevalence1549m_24 < 0.25 ;
+if incidence1549m_24 < 1.5;
+if incidence1549w_24 < 2.5;
+if max(incidence1549m_24, incidence1549w_24) > 0.05;
+if p_diag_m_24 > 0.70;
+if p_diag_w_24 > 0.75;
+if p_onart_diag_m_24 > 0.80;
+if p_onart_diag_w_24 > 0.85;
+if p_onart_vl1000_m_24 > 0.75;
+if p_onart_vl1000_w_24 > 0.80;
 
+*/
 
-ods html;
+/*
 
-proc means data=a.w_base n p50 p5 p95 mean;
-var
-
-;
-run;
-
-
-
-
-
+ods html file="&sasoutputdir/create_wide_summary.html" style=HTMLBlue;
+proc print noobs; var run; run;
 ods html close;
 
+*/
+
+d_p_tested_incl_self_10y_2 = p_tested_incl_self_10y_2 -  p_tested_incl_self_10y_1; 
+
+d_p_diag_10y_2_1 = p_diag_10y_2 - p_diag_10y_1;
+
+d_p_onart_diag_10y_2_1 = p_onart_diag_10y_2 - p_onart_diag_10y_1;
+
+d_p_onart_vl1000_10y_2_1 = p_onart_vl1000_10y_2 - p_onart_vl1000_10y_1;
+
+d_prop_1564_onprep_10y_2 = prop_1564_onprep_10y_2 - prop_1564_onprep_10y_1 ;
+
+
+
+d_n_death_hiv_10y_2_1 = n_death_hiv_10y_2 - n_death_hiv_10y_1;
+r_n_death_hiv_10y_2_1 = n_death_hiv_10y_2 / n_death_hiv_10y_1;
+d_n_death_hiv_50y_2_1 = n_death_hiv_50y_2 - n_death_hiv_50y_1;
+r_n_death_hiv_50y_2_1 = n_death_hiv_50y_2 / n_death_hiv_50y_1;
+d_n_death_hiv_10y_3_1 = n_death_hiv_10y_3 - n_death_hiv_10y_1;
+r_n_death_hiv_10y_3_1 = n_death_hiv_10y_3 / n_death_hiv_10y_1;
+d_n_death_hiv_50y_3_1 = n_death_hiv_50y_3 - n_death_hiv_50y_1;
+r_n_death_hiv_50y_3_1 = n_death_hiv_50y_3 / n_death_hiv_50y_1;
+
+
+* sensitivity analysis around cost;
+* dcab_cost_50y_2 = dcab_cost_50y_2 * 0.50;
+* dlen_cost_50y_2 = dlen_cost_50y_2 * 0.50;
+
+dart_cost_y_50y_1 = dzdv_cost_50y_1 + dten_cost_50y_1 + d3tc_cost_50y_1 + dnev_cost_50y_1 + dlpr_cost_50y_1 + ddar_cost_50y_1 + dtaz_cost_50y_1 +  defa_cost_50y_1
++ ddol_cost_50y_1 + dcab_cost_50y_1 + dlen_cost_50y_1;
+
+dart_cost_y_50y_2 = dzdv_cost_50y_2 + dten_cost_50y_2 + d3tc_cost_50y_2 + dnev_cost_50y_2 + dlpr_cost_50y_2 + ddar_cost_50y_2 + dtaz_cost_50y_2 +  defa_cost_50y_2
++ ddol_cost_50y_2 + dcab_cost_50y_2 + dlen_cost_50y_2;
+
+
+* checked that this the same as dcost_50y_1 etc so over-writing so can change individual costs;
+ 
+
+dcost_50y_1 = dart_cost_y_50y_1 + dadc_cost_50y_1 + dcd4_cost_50y_1 + dvl_cost_50y_1 + dvis_cost_50y_1 + dnon_tb_who3_cost_50y_1 + 
+					dcot_cost_50y_1 + dtb_cost_50y_1 + dres_cost_50y_1 + dtest_cost_50y_1 + d_t_adh_int_cost_50y_1 + dswitchline_cost_50y_1 + 
+					dcost_circ_50y_1 + dcost_condom_dn_50y_1 + dcost_child_hiv_50y_1 + dcost_non_aids_pre_death_50y_1 + dcost_drug_level_test_50y_1
+					+ dcost_prep_visit_50y_1 + dcost_prep_50y_1 + dcost_sw_program_50y_1  + dcost_self_test_50y_1
+					 ;			
+
+dcost_50y_2 = dart_cost_y_50y_2 + dadc_cost_50y_2 + dcd4_cost_50y_2 + dvl_cost_50y_2 + dvis_cost_50y_2 + dnon_tb_who3_cost_50y_2 + 
+					dcot_cost_50y_2 + dtb_cost_50y_2 + dres_cost_50y_2 + dtest_cost_50y_2 + d_t_adh_int_cost_50y_2 + dswitchline_cost_50y_2 + 
+					dcost_circ_50y_2 + dcost_condom_dn_50y_2 + dcost_child_hiv_50y_2 + dcost_non_aids_pre_death_50y_2 + dcost_drug_level_test_50y_2
+					+ dcost_prep_visit_50y_2 + dcost_prep_50y_2  + dcost_sw_program_50y_2 + dcost_self_test_50y_2
+					 ;
+
+dcost_50y_3 = dart_cost_y_50y_3 + dadc_cost_50y_3 + dcd4_cost_50y_3 + dvl_cost_50y_3 + dvis_cost_50y_3 + dnon_tb_who3_cost_50y_3 + 
+					dcot_cost_50y_3 + dtb_cost_50y_3 + dres_cost_50y_3 + dtest_cost_50y_3 + d_t_adh_int_cost_50y_3 + dswitchline_cost_50y_3 + 
+					dcost_circ_50y_3 + dcost_condom_dn_50y_3 + dcost_child_hiv_50y_3 + dcost_non_aids_pre_death_50y_3 + dcost_drug_level_test_50y_3
+					+ dcost_prep_visit_50y_3 + dcost_prep_50y_3  + dcost_sw_program_50y_3 + dcost_self_test_50y_3
+					 ;
+
+d_dcost_50y_2_1 = dcost_50y_2 - dcost_50y_1;
+d_dcost_10y_2_1 = dcost_10y_2 - dcost_10y_1;
+d_dcost_20y_2_1 = dcost_20y_2 - dcost_20y_1;
+
+d_ddaly_50y_2_1 = ddaly_50y_1 - ddaly_50y_2; * dalys averted;
+d_ddaly_10y_2_1 = ddaly_10y_1 - ddaly_10y_2; * dalys averted;
+d_ddaly_20y_2_1 = ddaly_20y_1 - ddaly_20y_2; * dalys averted;
+
+d_dcost_50y_3_1 = dcost_50y_3 - dcost_50y_1;
+d_dcost_10y_3_1 = dcost_10y_3 - dcost_10y_1;
+d_dcost_20y_3_1 = dcost_20y_3 - dcost_20y_1;
+
+d_ddaly_50y_3_1 = ddaly_50y_1 - ddaly_50y_3; * dalys averted;
+d_ddaly_10y_3_1 = ddaly_10y_1 - ddaly_10y_3; * dalys averted;
+d_ddaly_20y_3_1 = ddaly_20y_1 - ddaly_20y_3; * dalys averted;
+
+
+d_dcost_5p_50y_2_1 = dcost_5p_50y_2 - dcost_5p_50y_1;
+
+d_ddaly_5p_50y_2_1 = ddaly_5p_50y_1 - ddaly_5p_50y_2; * dalys averted;
+
+
+dalys_averted_2_1=0; if d_ddaly_50y_2_1 > 0 then dalys_averted_2_1=1;
+
+d_ddaly_gbd_50y_2_1 = ddaly_gbd_50y_1 - ddaly_gbd_50y_2; * dalys averted;
+dalys_averted_3_1=0; if d_ddaly_50y_3_1 > 0 then dalys_averted_3_1=1;
+
+d_ddaly_gbd_50y_3_1 = ddaly_gbd_50y_1 - ddaly_gbd_50y_3; * dalys averted;
+
+netdaly500_1 = ddaly_50y_1 + (dcost_50y_1 / 0.0005);
+netdaly500_2 = ddaly_50y_2 + (dcost_50y_2 / 0.0005);
+netdaly500_3 = ddaly_50y_3 + (dcost_50y_3 / 0.0005);
+
+min_netdaly500 = min(netdaly500_1, netdaly500_2, netdaly500_3 );
+min_netdaly500_1_2_3 = min(netdaly500_1, netdaly500_2, netdaly500_3);
+
+d_netdaly500_2_1 = netdaly500_1 - netdaly500_2; * net dalys averted ;
+d_netdaly500_3_1 = netdaly500_1 - netdaly500_3; * net dalys averted ;
+
+netdaly_gbd500_1 = ddaly_gbd_50y_1 + (dcost_50y_1 / 0.0005);
+netdaly_gbd500_2 = ddaly_gbd_50y_2 + (dcost_50y_2 / 0.0005);
+netdaly_gbd500_3 = ddaly_gbd_50y_3 + (dcost_50y_3 / 0.0005);
+
+min_netdaly_gbd500 = min(netdaly_gbd500_1, netdaly_gbd500_2);
+
+d_netdaly_gbd500_2_1 = netdaly_gbd500_1 - netdaly_gbd500_2; * net daly_gbds averted ;
+
+netdaly300_1 = ddaly_50y_1 + (dcost_50y_1 / 0.0003);
+netdaly300_2 = ddaly_50y_2 + (dcost_50y_2 / 0.0003);
+netdaly300_3 = ddaly_50y_3 + (dcost_50y_3 / 0.0003);
+
+netdaly300_10y_1 = ddaly_10y_1 + (dcost_10y_1 / 0.0003);
+netdaly300_10y_2 = ddaly_10y_2 + (dcost_10y_2 / 0.0003);
+netdaly300_20y_1 = ddaly_20y_1 + (dcost_20y_1 / 0.0003);
+netdaly300_20y_2 = ddaly_20y_2 + (dcost_20y_2 / 0.0003);
+
+netdaly300_5p_1 = ddaly_5p_50y_1 + (dcost_5p_50y_1 / 0.0003);
+netdaly300_5p_2 = ddaly_5p_50y_2 + (dcost_5p_50y_2 / 0.0003);
+
+min_netdaly300 = min(netdaly300_1, netdaly300_2);
+min_netdaly300_1_2 = min(netdaly300_1, netdaly300_2);
+
+if netdaly300_1 = min_netdaly300_1_2 then lowest_netdaly300_1_2=1;
+if netdaly300_2 = min_netdaly300_1_2 then lowest_netdaly300_1_2=2;
+
+d_netdaly300_2_1 = netdaly300_1 - netdaly300_2; * net dalys averted ;
+d_netdaly300_5p_2_1 = netdaly300_5p_1 - netdaly300_5p_2; * net dalys averted ;
+d_netdaly300_10y_2_1 = netdaly300_10y_1 - netdaly300_10y_2; * net dalys averted ;
+d_netdaly300_20y_2_1 = netdaly300_20y_1 - netdaly300_20y_2; * net dalys averted ;
+
+ce_300_1_2 = 0; if lowest_netdaly300_1_2 = 2 then ce_300_1_2 = 1; x_ce_300_1_2 = 1 - ce_300_1_2;
+
+netdaly150_1 = ddaly_50y_1 + (dcost_50y_1 / 0.00015);
+netdaly150_2 = ddaly_50y_2 + (dcost_50y_2 / 0.00015);
+netdaly150_3 = ddaly_50y_3 + (dcost_50y_3 / 0.00015);
+
+min_netdaly150 = min(netdaly150_1, netdaly150_2);
+min_netdaly150_1_2 = min(netdaly150_1, netdaly150_2);
+
+d_netdaly150_2_1 = netdaly150_1 - netdaly150_2; * net dalys averted ;
+
+if netdaly150_1 = min_netdaly150_1_2 then lowest_netdaly150_1_2=1;
+if netdaly150_2 = min_netdaly150_1_2 then lowest_netdaly150_1_2=2;
+
+ce_150_1_2 = 0; if lowest_netdaly150_1_2 = 2 then ce_150_1_2 = 1; x_ce_150_1_2 = 1 - ce_150_1_2;
+
+if netdaly500_1 = min_netdaly500 then lowest_netdaly=1;
+if netdaly500_2 = min_netdaly500 then lowest_netdaly=2;
+
+if netdaly500_1 = min_netdaly500_1_2 then lowest_netdaly500_1_2=1;
+if netdaly500_2 = min_netdaly500_1_2 then lowest_netdaly500_1_2=2;
+
+ce_500_1_2 = 0; if lowest_netdaly500_1_2 = 2 then ce_500_1_2 = 1; x_ce_500_1_2 = 1 - ce_500_1_2;
+
+if netdaly_gbd500_1 = min_netdaly_gbd500 then lowest_netdaly_gbd=1;
+if netdaly_gbd500_2 = min_netdaly_gbd500 then lowest_netdaly_gbd=2;
+
+if netdaly300_1 = min_netdaly300 then lowest_netdaly300=1;
+if netdaly300_2 = min_netdaly300 then lowest_netdaly300=2;
+if netdaly300_3 = min_netdaly300 then lowest_netdaly300=3;
+
+if netdaly150_1 = min_netdaly150 then lowest_netdaly150=1;
+if netdaly150_2 = min_netdaly150 then lowest_netdaly150=2;
+if netdaly150_3 = min_netdaly150 then lowest_netdaly150=3;
+
+min_ddaly_50y = min(ddaly_50y_1, ddaly_50y_2);
+min_ddaly_50y_1_2 = min(ddaly_50y_1, ddaly_50y_2);
+
+if ddaly_50y_1 = min_ddaly_50y then lowest_ddaly=1;
+if ddaly_50y_2 = min_ddaly_50y then lowest_ddaly=2;
+
+if ddaly_50y_1 = min_ddaly_50y_1_2 then lowest_ddaly_1_2=1;
+if ddaly_50y_2 = min_ddaly_50y_1_2 then lowest_ddaly_1_2=2;
+
+min_dcost_50y = min(dcost_50y_1, dcost_50y_2);
+min_dcost_50y_1_2 = min(dcost_50y_1, dcost_50y_2);
+
+if dcost_50y_1 = min_dcost_50y then lowest_dcost=1;
+if dcost_50y_2 = min_dcost_50y then lowest_dcost=2;
+
+if dcost_50y_1 = min_dcost_50y_1_2 then lowest_dcost_1_2=1;
+if dcost_50y_2 = min_dcost_50y_1_2 then lowest_dcost_1_2=2;
+
+dcost_clinical_care_hiv_50y_1 = dadc_cost_50y_1 + dnon_tb_who3_cost_50y_1 + dtb_cost_50y_1 + d_t_adh_int_cost_50y_1 + dswitchline_cost_50y_1 + dcot_cost_50y_1
++ dcost_non_aids_pre_death_50y_1 + dres_cost_50y_1;
+dcost_clinical_care_hiv_50y_2 = dadc_cost_50y_2 + dnon_tb_who3_cost_50y_2 + dtb_cost_50y_2 + d_t_adh_int_cost_50y_2 + dswitchline_cost_50y_2 + dcot_cost_50y_2
++ dcost_non_aids_pre_death_50y_2 + dres_cost_50y_2;
+dcost_clinical_care_hiv_50y_3 = dadc_cost_50y_3 + dnon_tb_who3_cost_50y_3 + dtb_cost_50y_3 + d_t_adh_int_cost_50y_3 + dswitchline_cost_50y_3 + dcot_cost_50y_3
++ dcost_non_aids_pre_death_50y_3 + dres_cost_50y_3;
+
+d_prop_elig_on_prep_3y_1_2 = prop_elig_on_prep_3y_2 - prop_elig_on_prep_3y_1;
+d_p_onart_diag_3y_1_2 = p_onart_diag_3y_2 - p_onart_diag_3y_1;
+d_p_diag_3y_1_2 = p_diag_3y_2 - p_diag_3y_1;
+d_p_onart_vl1000_3y_1_2 = p_onart_vl1000_3y_2 - p_onart_vl1000_3y_1;
+
+d_n_self_tested_10y_2_1 = n_self_tested_10y_2 - n_self_tested_10y_1 ;
+
+d_n_tested_10y_2_1 = n_tested_10y_2 - n_tested_10y_1 ;
+d_n_tested_3y_2_1 = n_tested_3y_2 - n_tested_3y_1 ;
+
+
+d_p_diag_10y_2_1 = p_diag_10y_2 - p_diag_10y_1;
+d_p_diag_10y_3_1 = p_diag_10y_3 - p_diag_10y_1;
+
+d_p_onart_diag_10y_2_1 = p_onart_diag_10y_2 - p_onart_diag_10y_1;
+d_p_onart_diag_10y_3_1 = p_onart_diag_10y_3 - p_onart_diag_10y_1;
+
+d_p_onart_vl1000_10y_2_1 = p_onart_vl1000_10y_2 - p_onart_vl1000_10y_1;
+d_p_onart_vl1000_10y_3_1 = p_onart_vl1000_10y_3 - p_onart_vl1000_10y_1;
+
+d_p_diag_ehr_10y_2_1 = p_diag_ehr_10y_2 - p_diag_ehr_10y_1;
+d_p_onart_diag_ehr_10y_2_1 = p_onart_diag_ehr_10y_2 - p_onart_diag_ehr_10y_1;
+d_p_onart_vl1000_ehr_10y_2_1 = p_onart_vl1000_ehr_10y_2 - p_onart_vl1000_ehr_10y_1;
+d_p_diag_ehr_10y_3_1 = p_diag_ehr_10y_3 - p_diag_ehr_10y_1;
+d_p_onart_diag_ehr_10y_3_1 = p_onart_diag_ehr_10y_3 - p_onart_diag_ehr_10y_1;
+d_p_onart_vl1000_ehr_10y_3_1 = p_onart_vl1000_ehr_10y_3 - p_onart_vl1000_ehr_10y_1;
+
+d_p_vl1000_10y_2_1 = p_vl1000_10y_2 - p_vl1000_10y_1;
+d_p_vl1000_10y_3_1 = p_vl1000_10y_3 - p_vl1000_10y_1;
+
+d_prevalence_vg1000_10y_2_1 = prevalence_vg1000_10y_2 - prevalence_vg1000_10y_1;
+
+r_prevalence_vg1000_10y_2_1 = prevalence_vg1000_10y_2 / prevalence_vg1000_10y_1;
+d_prevalence_vg1000_10y_3_1 = prevalence_vg1000_10y_3 - prevalence_vg1000_10y_1;
+
+r_prevalence_vg1000_10y_3_1 = prevalence_vg1000_10y_3 / prevalence_vg1000_10y_1;
+
+d_n_death_hiv_10y_2_1 = n_death_hiv_10y_2 - n_death_hiv_10y_1 ;
+
+r_n_death_hiv_10y_2_1 = n_death_hiv_10y_2 / n_death_hiv_10y_1 ;
+r_n_death_hiv_10y_3_1 = n_death_hiv_10y_3 / n_death_hiv_10y_1 ;
+
+r_incidence1549_10y_2_1 = incidence1549_10y_2 / incidence1549_10y_1 ;
+r_incidence1549_10y_3_1 = incidence1549_10y_3 / incidence1549_10y_1 ;
+
+r_mtct_prop_10y_2_1 = mtct_prop_10y_2 / mtct_prop_10y_1 ;
+r_mtct_prop_10y_3_1 = mtct_prop_10y_3 / mtct_prop_10y_1 ;
+
+r_n_mtct_10y_2_1 = n_mtct_10y_2 / n_mtct_10y_1 ;
+r_n_mtct_10y_3_1 = n_mtct_10y_3 / n_mtct_10y_1 ;
+
+p_diag_w_25 = p_diag_w_25 / 100;
+p_diag_m_25 = p_diag_m_25 / 100;
+
+if incidence1549m_25 < 0.15 then incidence1549m_25_g=1;
+if 0.15 <= incidence1549m_25 < 0.30 then incidence1549m_25_g=2;
+if 0.30 <= incidence1549m_25 < 0.45 then incidence1549m_25_g=3;
+if 0.45 <= incidence1549m_25 < 0.60 then incidence1549m_25_g=4;
+if 0.60 <= incidence1549m_25 < 0.75 then incidence1549m_25_g=5;
+if 0.75 <= incidence1549m_25        then incidence1549m_25_g=6;
+
+if prevalence1549_25 < 0.05 then prevalence1549_25_g=1;
+if 0.05 <= prevalence1549_25 < 0.10 then prevalence1549_25_g=2;
+if 0.10 <= prevalence1549_25 < 0.15 then prevalence1549_25_g=3;
+if 0.15 <= prevalence1549_25 < 0.20 then prevalence1549_25_g=4;
+if 0.20 <= prevalence1549_25        then prevalence1549_25_g=5;
+
+if p_diag_m_25 < 0.70 then p_diag_m_25_g=1;
+if 0.70 <= p_diag_m_25 < 0.75 then p_diag_m_25_g=2;
+if 0.75 <= p_diag_m_25 < 0.80 then p_diag_m_25_g=3;
+if 0.80 <= p_diag_m_25 < 0.85 then p_diag_m_25_g=4;
+if 0.85 <= p_diag_m_25 < 0.90 then p_diag_m_25_g=5;
+if 0.90 <= p_diag_m_25        then p_diag_m_25_g=6;
+
+if p_onart_diag_m_25 < 0.70 then p_onart_diag_m_25_g=1;
+if 0.70 <= p_onart_diag_m_25 < 0.75 then p_onart_diag_m_25_g=2;
+if 0.75 <= p_onart_diag_m_25 < 0.80 then p_onart_diag_m_25_g=3;
+if 0.80 <= p_onart_diag_m_25 < 0.85 then p_onart_diag_m_25_g=4;
+if 0.85 <= p_onart_diag_m_25 < 0.90 then p_onart_diag_m_25_g=5;
+if 0.90 <= p_onart_diag_m_25 < 0.95 then p_onart_diag_m_25_g=6;
+if 0.95 <= p_onart_diag_m_25        then p_onart_diag_m_25_g=7;
+
+if p_onart_vl1000_m_25 < 0.80 then p_onart_vl1000_m_25_g=1;
+if 0.80 <= p_onart_vl1000_m_25 < 0.85 then p_onart_vl1000_m_25_g=2;
+if 0.85 <= p_onart_vl1000_m_25 < 0.90 then p_onart_vl1000_m_25_g=3;
+if 0.90 <= p_onart_vl1000_m_25 < 0.95 then p_onart_vl1000_m_25_g=4;
+if 0.95 <= p_onart_vl1000_m_25        then p_onart_vl1000_m_25_g=5;
+
+
+if incidence1549w_25 < 0.15 then incidence1549w_25_g=1;
+if 0.15 <= incidence1549w_25 < 0.30 then incidence1549w_25_g=2;
+if 0.30 <= incidence1549w_25 < 0.45 then incidence1549w_25_g=3;
+if 0.45 <= incidence1549w_25 < 0.60 then incidence1549w_25_g=4;
+if 0.60 <= incidence1549w_25 < 0.75 then incidence1549w_25_g=5;
+if 0.75 <= incidence1549w_25        then incidence1549w_25_g=6;
+
+if p_diag_25 < 0.75 then p_diag_25_g=1;
+if 0.75 <= p_diag_25 < 0.80 then p_diag_25_g=2;
+if 0.80 <= p_diag_25 < 0.85 then p_diag_25_g=3;
+if 0.85 <= p_diag_25 < 0.90 then p_diag_25_g=4;
+if 0.90 <= p_diag_25        then p_diag_25_g=5;
+
+if p_onart_diag_25 < 0.80 then p_onart_diag_25_g=1;
+if 0.80 <= p_onart_diag_25 < 0.85 then p_onart_diag_25_g=2;
+if 0.85 <= p_onart_diag_25 < 0.90 then p_onart_diag_25_g=3;
+if 0.90 <= p_onart_diag_25 < 0.95 then p_onart_diag_25_g=4;
+if 0.95 <= p_onart_diag_25        then p_onart_diag_25_g=5;
+
+if p_onart_vl1000_25 < 0.80 then p_onart_vl1000_25_g=1;
+if 0.80 <= p_onart_vl1000_25 < 0.85 then p_onart_vl1000_25_g=2;
+if 0.85 <= p_onart_vl1000_25 < 0.90 then p_onart_vl1000_25_g=3;
+if 0.90 <= p_onart_vl1000_25 < 0.95 then p_onart_vl1000_25_g=4;
+if 0.95 <= p_onart_vl1000_25        then p_onart_vl1000_25_g=5;
+
+if prevalence_vg1000_25 < 0.005 then prevalence_vg1000_25_g=1;
+if 0.005 <= prevalence_vg1000_25 < 0.010 then prevalence_vg1000_25_g=2;
+if 0.010 <= prevalence_vg1000_25 < 0.015 then prevalence_vg1000_25_g=3;
+if 0.015 <= prevalence_vg1000_25 < 0.020 then prevalence_vg1000_25_g=4;
+if 0.020 <= prevalence_vg1000_25 < 0.025 then prevalence_vg1000_25_g=5;
+if 0.025 <= prevalence_vg1000_25 < 0.030 then prevalence_vg1000_25_g=6;
+if 0.030 <= prevalence_vg1000_25 < 0.035 then prevalence_vg1000_25_g=7;
+if 0.035 <= prevalence_vg1000_25 < 0.040 then prevalence_vg1000_25_g=8;
+if 0.040 <= prevalence_vg1000_25        then prevalence_vg1000_25_g=9;
+
+if p_diag_vl1000_25 < 0.80 then p_diag_vl1000_25_g=1;
+if 0.80 <= p_diag_vl1000_25 < 0.85 then p_diag_vl1000_25_g=2;
+if 0.85 <= p_diag_vl1000_25 < 0.90 then p_diag_vl1000_25_g=3;
+if 0.90 <= p_diag_vl1000_25 < 0.93 then p_diag_vl1000_25_g=4;
+if 0.93 <= p_diag_vl1000_25        then p_diag_vl1000_25_g=5;
+
+if p_diag_25 < 0.80 then p_diag_25_g=1;
+if 0.80 <= p_diag_25 < 0.85 then p_diag_25_g=2;
+if 0.85 <= p_diag_25 < 0.90 then p_diag_25_g=3;
+if 0.90 <= p_diag_25        then p_diag_25_g=4;
+
+if p_onart_vl1000_25 < 0.85 then p_onart_vl1000_25_g=1;
+if 0.85 <= p_onart_vl1000_25 < 0.90 then p_onart_vl1000_25_g=2;
+if 0.90 <= p_onart_vl1000_25 < 0.95 then p_onart_vl1000_25_g=3;
+if 0.95 <= p_onart_vl1000_25        then p_onart_vl1000_25_g=4;
+
+
+if p_onart_diag_25 < 0.85 then p_onart_diag_25_g=1;
+if 0.85 <= p_onart_diag_25 < 0.90 then p_onart_diag_25_g=2;
+if 0.90 <= p_onart_diag_25 < 0.95 then p_onart_diag_25_g=3;
+if 0.95 <= p_onart_diag_25        then p_onart_diag_25_g=4;
+
+
+if incidence1549_25 < 0.15 then incidence1549_25_g=1;
+if 0.15 <= incidence1549_25 < 0.30 then incidence1549_25_g=2;
+if 0.30 <= incidence1549_25 < 0.45 then incidence1549_25_g=3;
+if 0.45 <= incidence1549_25 < 0.60 then incidence1549_25_g=4;
+if 0.60 <= incidence1549_25 < 0.75 then incidence1549_25_g=5;
+if 0.75 <= incidence1549_25        then incidence1549_25_g=6;
+
+if p_vl1000_25 < 0.80 then p_vl1000_25_g=1;
+if 0.80 <= p_vl1000_25 < 0.85 then p_vl1000_25_g=2;
+if 0.85 <= p_vl1000_25 < 0.90 then p_vl1000_25_g=3;
+if 0.90 <= p_vl1000_25 < 0.95 then p_vl1000_25_g=4;
+if 0.95 <= p_vl1000_25        then p_vl1000_25_g=5;
+
+d_prop_elig_on_prep_10y_2 = prop_elig_on_prep_10y_2 - prop_elig_on_prep_10y_1;
+d_prop_elig_on_prep_10y_3 = prop_elig_on_prep_10y_3 - prop_elig_on_prep_10y_1;
+d_prop_elig_on_prep_ehr_10y_2 = prop_elig_on_prep_ehr_10y_2 - prop_elig_on_prep_ehr_10y_1;
+d_prop_elig_on_prep_ehr_10y_3 = prop_elig_on_prep_ehr_10y_3 - prop_elig_on_prep_ehr_10y_1;
+
+d_prop_1564_onprep_10y_2 = prop_1564_onprep_10y_2 - prop_1564_onprep_10y_1 ;
+d_prop_1564_onprep_10y_3 = prop_1564_onprep_10y_3 - prop_1564_onprep_10y_1 ;
+
+d_prop_elig_on_prep_50y_1_2 = prop_elig_on_prep_50y_2 - prop_elig_on_prep_50y_1;
+d_prop_elig_on_prep_50y_1_3 = prop_elig_on_prep_50y_3 - prop_elig_on_prep_50y_1;
+
+prevalence1549_percent_25 = prevalence1549_25 * 100;
+
+p_diag_percent_25 = p_diag_25 * 100;  
+p_onart_diag_percent_25 = p_onart_diag_25 * 100; 
+p_onart_vl1000_percent_25 = p_onart_vl1000_25 * 100;
+
+
+n_tested_all_10y_1 = n_tested_10y_1 + n_self_tested_10y_1;
+n_tested_all_10y_2 = n_tested_10y_2 + n_self_tested_10y_2;
+n_tested_all_10y_3 = n_tested_10y_3 + n_self_tested_10y_3;
+d_n_tested_all_10y_2 = n_tested_all_10y_2 - n_tested_all_10y_1 ;
+d_n_tested_all_10y_3 = n_tested_all_10y_3 - n_tested_all_10y_1 ;
+
+_incr_pref_prep_oral_comm_tld = incr_pref_prep_oral_comm_tld * 100;
+_rr_interrupt_comm_tld = rr_interrupt_comm_tld * 10;
+_rr_return_comm_tld = rr_return_comm_tld ;
+_effect_comm_tld_hard_reach = effect_comm_tld_hard_reach * 10; 
+
+_prob_pos_self_test_conf   = prob_pos_self_test_conf * 100;
+_rate_self_test = rate_self_test * 100 ;
+
+ratio_targeting_self_regular = log(self_test_targeting / test_targeting);
+
+cost_decline = cost_3y_2 / cost_19 ;
+
+cost_per_person_10y_2 = cost_10y_2 / n_alive_10y_2 ;
+cost_per_person_10y_3 = cost_10y_3 / n_alive_10y_2 ;
+
+
+
+run;
+ods html path="&sasoutputdir" file="create_wide_summary.html" style=HTMLBlue;
+title 'Characteristics of the setting scenarios in 2025 (median, 90% range)';
+ods noproctitle;
+proc means data=a.w_search_2_filtered   n p50  p5  p95 min max ;  
+var prevalence1549w_25 prevalence1549m_25 prevalence1549_25 incidence1549m_25 incidence1549w_25 incidence1549_25 
+p_diag_25 p_diag_w_25 p_diag_m_25 
+p_onart_diag_25 p_onart_diag_w_25  p_onart_diag_m_25  
+p_onart_vl1000_25 p_onart_vl1000_m_25 p_onart_vl1000_w_25
+p_vl1000_25 p_vl1000_w_25 p_vl1000_m_25 
+prevalence_vg1000_25   
+p_onart_cd4_l200_25
+p_onart_vl1000_w_1524_25 p_onart_vl1000_m_1524_25  
+s_alive_25
+p_hard_reach_25
+per_prep_dur_past_2_yr_1_25 per_prep_dur_past_2_yr_2_25 per_prep_dur_past_2_yr_3_25 per_prep_dur_past_2_yr_4_25
+per_prep_dur_past_2_yr_5_25 per_prep_dur_past_2_yr_6_25 per_prep_dur_past_2_yr_7_25 per_prep_dur_past_2_yr_8_25 
+
+incidence_prep_elig_25 incidence_onprep_25 incidence_prep_elig_nu_25 
+;
+run;
+
+
+proc means data=a.w_search_2_filtered median p5 p95 mean lclm uclm;
+var
+
+p_tested_incl_self_10y_1 p_tested_incl_self_10y_2  
+n_tested_10y_1 n_tested_10y_2
+p_diag_10y_1  p_diag_10y_2  
+
+prevalence_vg1000_10y_2  prevalence_vg1000_10y_1
+
+r_n_death_hiv_10y_2_1                                                           
+
+incidence1549_10y_2  incidence1549_10y_1 r_incidence1549_10y_2_1 
+
+r_n_mtct_10y_2_1
+
+prop_elig_on_prep_10y_1 prop_elig_on_prep_10y_2  d_prop_elig_on_prep_10y_2 
+
+prop_1564_onprep_10y_1 prop_1564_onprep_10y_2
+
+d_prop_1564_onprep_10y_2
+
+p_prep_adhg80_10y_1 p_prep_adhg80_10y_2  
+
+per_prep_dur_past_2_yr_1_10y_1 per_prep_dur_past_2_yr_2_10y_1 per_prep_dur_past_2_yr_3_10y_1 per_prep_dur_past_2_yr_4_10y_1
+per_prep_dur_past_2_yr_5_10y_1 per_prep_dur_past_2_yr_6_10y_1 per_prep_dur_past_2_yr_7_10y_1 per_prep_dur_past_2_yr_8_10y_1
+
+per_prep_dur_past_2_yr_1_10y_2 per_prep_dur_past_2_yr_2_10y_2 per_prep_dur_past_2_yr_3_10y_2 per_prep_dur_past_2_yr_4_10y_2
+per_prep_dur_past_2_yr_5_10y_2 per_prep_dur_past_2_yr_6_10y_2 per_prep_dur_past_2_yr_7_10y_2 per_prep_dur_past_2_yr_8_10y_2
+
+incidence_prep_elig_10y_1 incidence_onprep_10y_1 incidence_prep_elig_nu_10y_1
+incidence_prep_elig_10y_2 incidence_onprep_10y_2 incidence_prep_elig_nu_10y_2
+
+
+;
+run;
+
+
+title '50 year Costs and Cost-Effectiveness';
+
+
+proc means data=a.w_search_2_filtered n nmiss mean lclm uclm;
+var 
+
+r_n_death_hiv_50y_2_1 
+
+dcost_50y_1 dcost_50y_2 
+d_dcost_50y_2_1 
+dcab_cost_50y_1
+dlen_cost_50y_1
+
+ddaly_50y_1 ddaly_50y_2 
+d_ddaly_50y_2_1  
+
+netdaly300_1 netdaly300_2 
+netdaly150_1 netdaly150_2 
+
+;
+run;
+ods html close;
