@@ -17,14 +17,16 @@ pct <- function(x) {
 }
 
 #### Import Synthesis output ####
+#x <- read_sas("~/Library/CloudStorage/Box-Box/1.sapphire_modelling/search2026/search_13/out47595267.sas7bdat")
 #df_sas_wide <- read_sas("~/Library/CloudStorage/Box-Box/1.sapphire_modelling/synthesis/w_base_105_d3pct.sas7bdat")
-df_sas_wide <- read_sas("~/Library/CloudStorage/Box-Box/1.sapphire_modelling/search2026/search_7/w_base.sas7bdat")
+df_sas_wide <- read_sas("~/Library/CloudStorage/Box-Box/1.sapphire_modelling/search2026/search_13/w_base.sas7bdat")
 df_sas_wide <- df_sas_wide %>% mutate(source = ifelse(option ==0, "SOC",
-                                     ifelse(option ==1, "SEARCH", NA))) %>% 
-  filter(source == "SOC" | source == "SEARCH")
+                                               ifelse(option ==1, "SEARCH_severe", 
+                                               ifelse(option ==2, "SEARCH_all", NA)))) %>% 
+  filter(source %in% c("SOC", "SEARCH_severe", "SEARCH_all"))
 
 df_sas_wide <- rename(df_sas_wide, country = run) 
-sourcenames <- c("SOC", "SEARCH", "CHW", "CHW_link", "perfect", "GBD 2015", "central Africa", "eastern Africa", "southern Africa", "western Africa",  "Geldsetzer", "SEARCH 1.0 (Kenya/Uganda)", "NIDS (South Africa)")
+sourcenames <- c("SOC", "SEARCH_severe", "SEARCH_all", "CHW", "CHW_link", "perfect", "GBD 2015", "central Africa", "eastern Africa", "southern Africa", "western Africa",  "Geldsetzer", "SEARCH 1.0 (Kenya/Uganda)", "NIDS (South Africa)")
 df_sas_wide$source <- as.factor(df_sas_wide$source)
 df_sas_wide$source <- factor(df_sas_wide$source, levels = sourcenames)
 df_sas_wide <- df_sas_wide %>% 

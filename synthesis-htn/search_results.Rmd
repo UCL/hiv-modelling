@@ -50,12 +50,12 @@ fx_mean_range <- function(data, digits = 2) {
   return(result)
 }
 
-y <- c("2474")
+y <- c("50y")
 
 ```
 # Tables
 
-## Table 1. 
+## Table 1. Baseline
 Characteristics relating to hypertension in 3000 setting scenarios in 2015*
 
 ```{r table1}
@@ -88,11 +88,29 @@ t1_hiv %>% kable(booktabs = T) %>% kable_styling(font_size = 12, bootstrap_optio
 
 ```
 
-## Table 3. 
+## Table 2. Telehealth Eligibility
+```{r}
+t2vars = c("p_telehealth_pop", "p_telehealth_htn", "p_telehealth_sevhtn")
+df_sas |> filter(year == y, var %in% t2vars, age == "40+") |> 
+  group_by(var, age, source) %>%
+  summarize(mean_val = mean(value, na.rm = T),
+            q05 = quantile(value, 0.05, q = 0.05, na.rm = T), 
+            q95 = quantile(value, 0.95, q=0.95, na.rm = T)) %>%  
+  ungroup() %>% filter(!is.na(mean_val)) %>% 
+  mutate(mean_value = paste0(pct(mean_val), " (", pct(q05), " to ", pct(q95), ")")) %>% 
+  arrange(match(var, t2vars), match(age, t2vars)) %>% 
+  select(var, age, source, mean_value) %>% 
+  pivot_wider(names_from = source, values_from = mean_value) %>% 
+  kable(booktabs = T) %>% kable_styling(font_size = 12, bootstrap_options = c("striped", "hover", "condensed"), position = "center", full_width = FALSE)
+```
+
+
+## Table 3. Clinical Outcomes
 Hypertension care cascade and cardiovascular disease outcomes of hypertension policy scenarios over 50 years (2024-2074); Mean (90% range)
 
 ``` {r table3}
-t3age <- c("18+", "25-44", "45-64", "65+")
+t3age <- c("18+", "25-44", "45-64", "65+", "40+")
+t3age <- c("40+")
 
 x_over <- df_sas %>% filter(year == y, var %in% c("m_sbp_max_over", "m_sbp_over"), age %in% t3age) %>% 
   group_by(var, age, source) %>%
@@ -108,7 +126,7 @@ x_over %>% kable(booktabs = T) %>% kable_styling(font_size = 12, bootstrap_optio
 
 
 t3vars_m0 <- c("m_sbp")
-t3vars_pct <- c("p_htn_true", "p_hypert160", "p_dx_htn_true", "p_dx_htn_over", "p_on_tx_htn", "p_ever_tx_htn", "p_on_tx_htn_over", "p_hypert_control")
+t3vars_pct <- c("p_telehealth_eligible", "p_htn_true", "p_hypert160", "p_dx_htn_true", "p_dx_htn_over", "p_on_tx_htn", "p_ever_tx_htn", "p_on_tx_htn_over", "p_hypert_control")
 t3vars_m2 <- c("rate_ihd_modsev", "rate_ihd_modsev_htn", "rate_ihd_modsev_rr", "rate_ihd_modsev_htn_rr",
                "rate_cva_modsev", "rate_cva_modsev_htn", "rate_cva_modsev_rr", "rate_cva_modsev_htn_rr", 
                "rate_dead_cvd", "rate_dead_cvd_rr", 
@@ -137,17 +155,17 @@ x1 %>% kable(booktabs = T) %>% kable_styling(font_size = 12, bootstrap_options =
 
 ```
 
-## Table 4. 
+## Table 4. Cost and cost-effectiveness
 Cost and cost-effectiveness of hypertension policies per 10 million adults over 50 years (2024-2074); Mean (90% range)
 
 ``` {r table4}
 
 
-t3vars_m1 <- c("ddaly_averted", "dhtn_cost_scr", "dhtn_cost_clin", "dhtn_cost_drug", "dhtn_cost_cvd", "dhtn_cost_total",
+t3vars_m1 <- c("p_telehealth_eligible", "ddaly_averted", "dhtn_cost_scr", "dhtn_cost_clin", "dhtn_cost_drug", "dhtn_cost_cvd", "dhtn_cost_total",
                "htn_cost_scr", "htn_cost_clin", "htn_cost_drug", "htn_cost_cvd", "htn_cost_total")
 
 t3vars <- c(t3vars_m1)
-t3age <- c("18+", "25-44", "45-64", "65+", "All")
+t3age <- c("18+", "25-44", "45-64", "65+", "All", "ge40")
 
 x2 <- df_sas %>% filter(year == y, var %in% t3vars, age %in% t3age) %>% 
   group_by(var, age, source) %>%
@@ -209,52 +227,50 @@ x <- rbind(x1, x4)
 
 
 ```{r cost-effectiveness table prep}
-df_netdaly %>% 
-  select(m_sbp_4564_23, p_htn_true_4564_23, p_diagnosed_hypert_4564_23, p_on_tx_htn_4564_23, p_hypert_control_4564_23, rate_dead_cvd_4564_23, prevalence1549_23) %>% 
-  summary()
+
 
 df_netdaly_params <- df_netdaly %>% 
   filter(year == y) %>% 
-  mutate(sbp_cat = factor(ifelse(m_sbp_4564_23 <132, "<132",
-                          ifelse(m_sbp_4564_23 >=132 & m_sbp_4564_23 <136, "132 to <136", 
-                          ifelse(m_sbp_4564_23 >=136 & m_sbp_4564_23 <140, "136 to <140", 
-                          ifelse(m_sbp_4564_23 >=140 , ">=140", NA)))),
+  mutate(sbp_cat = factor(ifelse(m_sbp_4564_25 <132, "<132",
+                          ifelse(m_sbp_4564_25 >=132 & m_sbp_4564_25 <136, "132 to <136", 
+                          ifelse(m_sbp_4564_25 >=136 & m_sbp_4564_25 <140, "136 to <140", 
+                          ifelse(m_sbp_4564_25 >=140 , ">=140", NA)))),
                           levels = c("<132", "132 to <136", "136 to <140", ">=140"),
                           labels = c("<132", "132 to <136", "136 to <140", ">=140")),
-         hiv_cat = factor(ifelse(prevalence1549_23 <0.05, "<5%",
-                          ifelse(prevalence1549_23 >=0.05 & prevalence1549_23 <0.10, "5 to <10%", 
-                          ifelse(prevalence1549_23 >=0.10 & prevalence1549_23 <0.15, "10 to <15%", 
-                          ifelse(prevalence1549_23 >=0.15 , ">=15%", NA)))),
+         hiv_cat = factor(ifelse(prevalence1549_25 <0.05, "<5%",
+                          ifelse(prevalence1549_25 >=0.05 & prevalence1549_25 <0.10, "5 to <10%", 
+                          ifelse(prevalence1549_25 >=0.10 & prevalence1549_25 <0.15, "10 to <15%", 
+                          ifelse(prevalence1549_25 >=0.15 , ">=15%", NA)))),
                           levels = c("<5%", "5 to <10%", "10 to <15%", ">=15%"),
                           labels = c("<5%", "5 to <10%", "10 to <15%", ">=15%")),
-         htn_cat = factor(ifelse(p_htn_true_4564_23 <0.35, "<35%",
-                          ifelse(p_htn_true_4564_23 >=0.35 & p_htn_true_4564_23 <0.43, "35 to <43%", 
-                          ifelse(p_htn_true_4564_23 >=0.43 & p_htn_true_4564_23 <0.50, "43 to <50%", 
-                          ifelse(p_htn_true_4564_23 >=0.50 , ">=50%", NA)))),
+         htn_cat = factor(ifelse(p_htn_true_4564_25 <0.35, "<35%",
+                          ifelse(p_htn_true_4564_25 >=0.35 & p_htn_true_4564_25 <0.43, "35 to <43%", 
+                          ifelse(p_htn_true_4564_25 >=0.43 & p_htn_true_4564_25 <0.50, "43 to <50%", 
+                          ifelse(p_htn_true_4564_25 >=0.50 , ">=50%", NA)))),
                           levels = c("<35%", "35 to <43%", "43 to <50%", ">=50%"),
                           labels = c("<35%", "35 to <43%", "43 to <50%", ">=50%")),
-         dx_cat = factor(ifelse(p_diagnosed_hypert_4564_23 <0.22, "<22%",
-                         ifelse(p_diagnosed_hypert_4564_23 >=0.22 & p_diagnosed_hypert_4564_23 <0.28, "22 to <28%", 
-                         ifelse(p_diagnosed_hypert_4564_23 >=0.28 & p_diagnosed_hypert_4564_23 <0.36, "28 to <36%", 
-                         ifelse(p_diagnosed_hypert_4564_23 >=0.36 , ">=36%", NA)))),
-                         levels = c("<22%", "22 to <28%", "28 to <36%", ">=36%"),
-                         labels = c("<22%", "22 to <28%", "28 to <36%", ">=36%")),
-         tx_cat = factor(ifelse(p_on_tx_htn_4564_23  <0.04, "<4%",
-                         ifelse(p_on_tx_htn_4564_23 >=0.04 & p_on_tx_htn_4564_23 <0.06, "4 to <6%", 
-                         ifelse(p_on_tx_htn_4564_23 >=0.06 & p_on_tx_htn_4564_23 <0.09, "6 to <9%", 
-                         ifelse(p_on_tx_htn_4564_23 >=0.09 , ">=9%", NA)))),
-                         levels = c("<4%", "4 to <6%", "6 to <9%", ">=9%"),
-                         labels = c("<4%", "4 to <6%", "6 to <9%", ">=9%")),
-         ctrl_cat = factor(ifelse(p_hypert_control_4564_23 <0.02, "<2%",
-                           ifelse(p_hypert_control_4564_23 >=0.02 & p_hypert_control_4564_23 <0.04, "2 to <4%", 
-                           ifelse(p_hypert_control_4564_23 >=0.04 & p_hypert_control_4564_23 <0.06, "4 to <6%", 
-                           ifelse(p_hypert_control_4564_23 >=0.06 , ">=6%", NA)))),
-                           levels = c("<2%", "2 to <4%", "4 to <6%", ">=6%"),
-                           labels = c("<2%", "2 to <4%", "4 to <6%", ">=6%")),
-         cvd_cat = factor(ifelse(rate_dead_cvd_4564_23 < 0.4, "<400 per 100,000",
-                          ifelse(rate_dead_cvd_4564_23 >=0.4 & rate_dead_cvd_4564_23 <0.5, "400 to <500 per 100,000", 
-                          ifelse(rate_dead_cvd_4564_23 >=0.5 & rate_dead_cvd_4564_23 <0.6, "500 to <600 per 100,000", 
-                          ifelse(rate_dead_cvd_4564_23 >=0.6 , ">=600 per 100,000", NA)))),
+         dx_cat = factor(ifelse(p_diagnosed_hypert_4564_25 <0.50, "<50%",
+                         ifelse(p_diagnosed_hypert_4564_25 >=0.5 & p_diagnosed_hypert_4564_25 <0.58, "50 to <58%", 
+                         ifelse(p_diagnosed_hypert_4564_25 >=0.58 & p_diagnosed_hypert_4564_25 <0.65, "58 to <65%", 
+                         ifelse(p_diagnosed_hypert_4564_25 >=0.65 , ">=65%", NA)))),
+                         levels = c("<50%", "50 to <58%", "58 to <65%", ">=65%"),
+                         labels = c("<50%", "50 to <58%", "58 to <65%", ">=65%")),
+         tx_cat = factor(ifelse(p_on_tx_htn_4564_25 < 0.15, "<15%",
+                         ifelse(p_on_tx_htn_4564_25 >= 0.15 & p_on_tx_htn_4564_25 < 0.25, "15 to <25%", 
+                         ifelse(p_on_tx_htn_4564_25 >= 0.25 & p_on_tx_htn_4564_25 < 0.35, "25 to <35%", 
+                         ifelse(p_on_tx_htn_4564_25 >= 0.35, ">=35%", NA)))),
+                         levels = c("<15%", "15 to <25%", "25 to <35%", ">=35%"),
+                         labels = c("<15%", "15 to <25%", "25 to <35%", ">=35%")),
+         ctrl_cat = factor(ifelse(p_hypert_control_4564_25 < 0.10, "<10%",
+                           ifelse(p_hypert_control_4564_25 >= 0.10 & p_hypert_control_4564_25 < 0.20, "10 to <20%", 
+                           ifelse(p_hypert_control_4564_25 >= 0.20 & p_hypert_control_4564_25 < 0.30, "20 to <30%", 
+                           ifelse(p_hypert_control_4564_25 >= 0.30, ">=30%", NA)))),
+                           levels = c("<10%", "10 to <20%", "20 to <30%", ">=30%"),
+                           labels = c("<10%", "10 to <20%", "20 to <30%", ">=30%")),
+         cvd_cat = factor(ifelse(rate_dead_cvd_4564_25 < 0.4, "<400 per 100,000",
+                          ifelse(rate_dead_cvd_4564_25 >=0.4 & rate_dead_cvd_4564_25 <0.5, "400 to <500 per 100,000", 
+                          ifelse(rate_dead_cvd_4564_25 >=0.5 & rate_dead_cvd_4564_25 <0.6, "500 to <600 per 100,000", 
+                          ifelse(rate_dead_cvd_4564_25 >=0.6 , ">=600 per 100,000", NA)))),
                            levels = c("<400 per 100,000", "400 to <500 per 100,000", "500 to <600 per 100,000", ">=600 per 100,000"),
                            labels = c("<400 per 100,000", "400 to <500 per 100,000", "500 to <600 per 100,000", ">=600 per 100,000")),
          setting_cvd_tx = factor(setting_cvd_tx),
@@ -267,11 +283,15 @@ df_netdaly_paramsbase <- df_netdaly_params %>% filter(cost_cat == "Base case cos
 
 ```
 
-## Table 5
+## Table 5. Setting Scenarios
 Proportion of setting-scenarios where each hypertension policy is the most cost-effective over next 50 years (2024-2074), assuming a cost-effectiveness threshold of $500 USD per DALY averted
 
-```{r table5}
+Distribution of baseline setting-level characteristics: 
 
+```{r table5}
+df_netdaly %>% 
+  select(m_sbp_4564_25, p_htn_true_4564_25, p_diagnosed_hypert_4564_25, p_on_tx_htn_4564_25, p_hypert_control_4564_25, rate_dead_cvd_4564_25, prevalence1549_25) %>% 
+  summary()
 
 z1 <- df_netdaly_params %>% 
   group_by(source, cost_cat) %>% 
@@ -372,7 +392,7 @@ z1 <- df_netdaly_paramsbase %>%
   rename(prop = sbp_cat) %>% 
   rbind(z1)
 
-z1 <- z1 %>% select(parameter, prop, n, SOC, SEARCH)
+z1 <- z1 %>% select(parameter, prop, n, SOC, SEARCH_severe, SEARCH_all)
 write_csv(z1, paste0("./results/","cfparams_", y, ".csv"))
 z1  %>% kable(booktabs = T) %>% kable_styling(font_size = 12, bootstrap_options = c("striped", "hover", "condensed"), position = "center", full_width = FALSE)
 ```
@@ -415,9 +435,9 @@ plot_icer_base <- plot_icer %>%
   rename(policy = source) %>% 
   filter(cost_cat == "Base case cost assumptions") %>% 
   mutate(icer_text = ifelse(is.na(icer2), "SOC", paste0(policy, "\n", "$", icer2, "/DALY")),
-         nudge_y = ifelse(policy == "SEARCH", 6, NA))
+         nudge_y = ifelse(policy == "SEARCH_severe", 6, NA))
 
-ccc_icer <- plot_icer_base %>% filter(policy == "SEARCH") %>% ungroup() %>% select(icer2)
+
 
 # Create the overlayed plot
 fig3 <- ggplot() +

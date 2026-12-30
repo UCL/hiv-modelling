@@ -1,9 +1,8 @@
 library(tidyverse)
 require(haven)
 
-x <- read_sas("~/Library/CloudStorage/Box-Box/1.sapphire_modelling/HTN screening manuscript/data files/w_base_100.sas7bdat")
 out <- read_sas(
-  "~/Library/CloudStorage/Box-Box/1.sapphire_modelling/search2026/search_8/out743610420.sas7bdat"
+  "~/Library/CloudStorage/Box-Box/1.sapphire_modelling/search2026/out769832504.sas7bdat"
 ) %>%
   mutate(run = "New model")
 
