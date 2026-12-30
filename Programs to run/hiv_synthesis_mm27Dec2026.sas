@@ -8,8 +8,7 @@ libname a "&outputdir/";
 %let population = 100000 ; 
 %let year_interv = 2026.0 ;	
 
-options ps=1000 ls=220 cpucount=4 spool fullstimer ;
-
+options ps=1000 ls=220 cpucount=1 spool fullstimer compress=binary;
 /*
 Macro for sampling from a categorical distribution.
 
