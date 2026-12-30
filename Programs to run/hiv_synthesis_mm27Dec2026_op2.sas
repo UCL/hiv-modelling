@@ -1,13 +1,11 @@
-
 %let outputdir = %scan(&sysparm,1," ");
-  libname a "&outputdir/";   
+libname a "&outputdir/";
 %let tmpfilename = %scan(&sysparm,2," ");
-
 
 * proc printto log="C:\Loveleen\Synthesis model\unified_log";
   proc printto ; *   log="C:\Users\Toshiba\Documents\My SAS Files\outcome model\unified program\log";
 
-%let population = 1000 ; 
+%let population = 100000 ; 
 %let year_interv = 2026.0 ;	
 
 options ps=1000 ls=220 cpucount=4 spool fullstimer ;
@@ -2300,7 +2298,7 @@ if gender=1 and curr_mobile_tm1 ne 1 and adc ne 1 then do; u=rand('uniform');
 	if 36 <= age < 60 and u < prob_mobile3660_ then curr_mobile=1;
 	if age >=60 and u < prob_mobile60pl then curr_mobile=1;
 
-	if u<0.8 then curr_mobile=1;
+	if curr_mobile=1 and date_first_mobile ne . then date_first_mobile=caldate{t};
 
 	if curr_mobile=1 and u < mm_hardreach and hardreach_updated ne 1 then do;
 		hardreach_updated=1;
@@ -2444,7 +2442,7 @@ set_in_options=.;
 		prep_any_strategy=20;
 
 		u=rand('uniform');
-		if caldate_never_dot = &year_interv then do;
+		if caldate_never_dot = &year_interv or caldate_never_dot = date_first_mobile then do;
 			pref_prep_oral = 0.3;
 			pref_prep_cab=0.4;*start with everyone on cab (as this is higher than oral pref);
 			if  u< 0.4 then pref_prep_cab = 0.25;*40% still prefer oral;
@@ -19905,9 +19903,7 @@ if dcause=4 and caldate&j=death then cvd_death=1;
 hiv_cab = hiv_cab_3m + hiv_cab_6m + hiv_cab_9m + hiv_cab_ge12m ;
 hiv_len = hiv_len_3m + hiv_len_6m + hiv_len_9m + hiv_len_ge12m ;
 
-proc print;var serial_no cald option gender curr_mobile 	pref_prep_oral_sio	oral_prep_parameters_sio
-		cab_prep_parameters_sio pref_prep_oral pref_prep_cab rate_test_startprep_any_sio rate_test_startprep_any
-eff_rate_test_startprep_any prep_any_elig prep_any;where age ge 15 and death=.;run;
+
 
 * procs;
 
@@ -22427,9 +22423,8 @@ Inputs are:
 data a ;  set r1 ;
 data r1 ; set a ;
 
-
 * 	Option 0 ;
-%run_update_r1(&year_interv,&year_interv+2,0);
+%run_update_r1(&year_interv,&year_interv+50,0);
 
 /*
 * 	Option 1;
@@ -22451,7 +22446,7 @@ data r1; set a;
 */
 * 	Option 5;
 data r1; set a;
-%run_update_r1(&year_interv,&year_interv+2,5);
+%run_update_r1(&year_interv,&year_interv+50,5);
 /*
 * 	Option 6;
 data r1; set a;
@@ -22462,7 +22457,6 @@ data r1; set a;
 data r1; set a;
 %run_update_r1(&year_interv,&year_interv+50,7);
 */
-
 			
 														 
 
